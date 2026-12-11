@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Sistema: tu nivel diario</title>
+<meta name="claude:search" content="Aplicación personal de hábitos gamificada. Completas misiones diarias para ganar experiencia, subir de nivel y mejorar estadísticas, con penalización si fallas. Interfaz azul oscuro tipo ventana del sistema, como en Solo Leveling. Incluye registro de pesos del gimnasio con récords. Tu personaje evoluciona al subir de rango y la interfaz cambia de azul a violeta y dorado. También: RPG de hábitos, tracker de rutinas.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050914">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sistema">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link href="https://fonts.googleapis.com/css2?family=Rajdhani:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#050914;--panel:#0b1530;--line:#2a5bd7;--glow:#4aa3ff;--text:#dce8ff;--dim:#7d93c4;--ok:#38d9a9;--bad:#ff5d73;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 12% 0%,color-mix(in srgb,var(--line) 50%,transparent),transparent 55%),radial-gradient(ellipse at 95% 45%,#4b1fa860,transparent 55%),var(--bg);background-attachment:fixed;color:var(--text);font:500 17px/1.4 "Rajdhani","Segoe UI",system-ui,sans-serif;min-height:100vh}
+main{max-width:480px;margin:0 auto;padding:16px 16px 96px}
+.win{background:color-mix(in srgb,var(--panel) 72%,transparent);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:4px;padding:16px;margin-bottom:14px;box-shadow:0 0 18px color-mix(in srgb,var(--glow) 25%,transparent),inset 0 0 12px color-mix(in srgb,var(--glow) 10%,transparent)}
+h1,h2{margin:0 0 8px;font-weight:700;letter-spacing:.5px}h2::before{content:"";display:inline-block;width:8px;height:8px;background:var(--glow);margin-right:9px;box-shadow:0 0 8px var(--glow);transform:rotate(45deg)}*{-webkit-tap-highlight-color:transparent}button{touch-action:manipulation}#particulas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}body[data-tema="violeta"]{--line:#7a3cf0;--glow:#b57bff}body[data-tema="dorado"]{--line:#c99a1d;--glow:#ffd45c}
+h1{font-size:28px}h2{font-size:20px;color:var(--glow)}
+.nivel{display:flex;align-items:baseline;gap:12px}
+.nivel b{font-size:64px;line-height:1;color:var(--glow);text-shadow:0 0 14px var(--glow)}
+.rango{margin-left:auto;font-size:26px;font-weight:700;border:1px solid var(--glow);padding:2px 12px;border-radius:3px}
+.barra{height:12px;background:color-mix(in srgb,var(--line) 25%,transparent);border-radius:2px;overflow:hidden;margin:10px 0 4px}
+.barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--line),var(--glow));transition:width .5s}
+.dim{color:var(--dim);font-size:15px}
+.stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
+.stat:last-child{border:0}.stat b{color:var(--glow)}
+.mision{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
+.mision:last-child{border:0}
+.chk{width:40px;height:40px;flex:none;border:2px solid var(--glow);background:none;border-radius:3px;color:var(--bg);font-size:20px;cursor:pointer}
+.mision.hecha .chk{background:var(--ok);border-color:var(--ok)}
+.mision.hecha .tit{text-decoration:line-through;color:var(--dim)}
+.tit{flex:1}.xp{color:var(--ok);font-weight:700}
+.del{background:none;border:0;color:var(--dim);font-size:22px;cursor:pointer;min-width:40px;min-height:44px}
+input,select,textarea,.btn{font:inherit;color:var(--text);background:var(--bg);border:1px solid var(--line);border-radius:3px;padding:10px;width:100%;margin-top:8px}
+textarea{height:110px;font-size:13px}
+.btn{background:var(--line);color:#fff;font-weight:700;cursor:pointer}
+.btn.sec{background:none;color:var(--glow)}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav button{flex:1;padding:16px 0;background:none;border:0;color:var(--dim);font:700 17px "Rajdhani",system-ui,sans-serif;cursor:pointer}
+nav button.on{color:var(--glow);box-shadow:inset 0 2px 0 var(--glow)}
+.pant{display:none}.pant.on{display:block}
+#aviso{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;max-width:456px;margin:0 auto;z-index:5;pointer-events:none}
+#aviso div{background:var(--panel);border:1px solid var(--glow);padding:10px 14px;margin-bottom:6px;border-radius:3px;box-shadow:0 0 14px var(--glow)}
+#nivelup,#penal{position:fixed;inset:0;background:#050914ee;display:none;align-items:center;justify-content:center;text-align:center;z-index:9;padding:24px}
+#nivelup.on,#penal.on{display:flex}#penal .win{border-color:var(--bad);box-shadow:0 0 24px var(--bad)}#penal h2{color:var(--bad)}.pt{background:var(--line);color:#fff;border:0;border-radius:3px;font:inherit;font-weight:700;width:34px;height:34px;cursor:pointer}.sub{color:var(--dim);font-size:15px;margin:-4px 0 6px}.lado{position:relative;overflow:hidden}.lado>*{position:relative;z-index:1}.lado>svg.fondo{position:absolute;z-index:0;top:-10px;right:-34px;width:min(50%,210px);height:auto;overflow:visible;transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 0 6px var(--glow))}.lado>h2{max-width:68%}.hero{text-align:center;position:relative;overflow:hidden}.hero>*{position:relative;z-index:1}.hero>svg.rincon2{position:absolute;z-index:0;top:-6px;right:-30px;width:min(44%,170px);height:auto;transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 0 6px var(--glow))}.hero>svg.rincon{position:absolute;z-index:0;top:-6px;left:-30px;width:min(44%,170px);height:auto;transform:rotate(-8deg);pointer-events:none;filter:drop-shadow(0 0 6px var(--glow))}.hero svg{filter:drop-shadow(0 0 10px var(--glow))}.elige{display:flex;gap:8px}.ejer{padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}.ejer:last-child{border:0}.fila{display:flex;gap:8px;align-items:center;justify-content:space-between}.fila input{flex:1;min-width:0;margin-top:0}.ejer>.fila:last-child{margin-top:8px}.dias{display:flex;gap:6px;margin-top:8px}.dias label{flex:1;text-align:center;border:1px solid var(--line);border-radius:3px;padding:10px 0;cursor:pointer}.dias input{display:none}.dias label:has(input:checked){background:var(--line);color:#fff}.logros{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.logro{border:1px solid var(--line);padding:4px 10px;border-radius:3px;opacity:.4}.logro.on{opacity:1;color:var(--glow);box-shadow:0 0 8px var(--glow)}.btn.sec.on{background:var(--line);color:#fff}
+.carp{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 0;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent);color:var(--text);font:inherit;cursor:pointer}.carp:last-child{border:0}
+.carp .ico{flex:none;width:34px;height:24px;margin-top:6px;border:2px solid var(--glow);border-radius:2px 4px 3px 3px;position:relative;box-shadow:0 0 8px color-mix(in srgb,var(--glow) 50%,transparent)}
+.carp .ico::before{content:"";position:absolute;left:-2px;top:-8px;width:14px;height:6px;border:2px solid var(--glow);border-bottom:0;border-radius:3px 3px 0 0}
+.carp .flecha{color:var(--glow);font-size:26px}
+.volver{background:none;border:0;color:var(--glow);font:700 17px "Rajdhani",system-ui,sans-serif;cursor:pointer;padding:0 4px;min-height:44px;margin-bottom:6px}
+select.mover{width:auto;max-width:140px;margin:0;padding:6px 8px;font-size:14px}
+#nivelup .win,#penal .win{animation:pulso 1.2s ease-out}
+#nivelup b{display:block;font-size:80px;color:var(--glow);text-shadow:0 0 24px var(--glow)}
+@keyframes pulso{from{transform:scale(.8);opacity:0}to{transform:scale(1);opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+body{--ojo:#4aa3ff}body[data-tema="violeta"]{--ojo:#b57bff}body[data-tema="dorado"]{--ojo:#ffd45c}
+body[data-modo="claro"]{--bg:#e9efff;--panel:#ffffff;--line:#2a5bd7;--glow:#1d5fd1;--text:#0b1530;--dim:#46598a;--ok:#0b8a68;--bad:#d42a45;background:radial-gradient(ellipse at 12% 0%,color-mix(in srgb,var(--line) 22%,transparent),transparent 55%),radial-gradient(ellipse at 95% 45%,#8b6cf033,transparent 55%),var(--bg);background-attachment:fixed}
+body[data-modo="claro"][data-tema="violeta"]{--line:#6a2fd0;--glow:#6a2fd0}
+body[data-modo="claro"][data-tema="dorado"]{--line:#b8860b;--glow:#9a6600}
+body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,transparent)}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="fOj" x="-60%" y="-150%" width="220%" height="400%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
+<canvas id="particulas"></canvas>
+<div id="aviso"></div>
+<div id="nivelup"><div class="win"><h2>[Sistema] Has subido de nivel</h2><div id="nuEvo" style="display:flex;justify-content:center;align-items:center;gap:8px"></div><b id="nuNivel"></b><p id="nuRango" class="dim"></p><button class="btn" onclick="cerrarNivel()">Continuar</button></div></div>
+<div id="penal"><div class="win"><h2>[Zona de penalización]</h2><p id="penTxt"></p><button class="btn" onclick="$('penal').classList.remove('on')">Entendido</button></div></div>
+
+<main>
+  <section id="p-estado" class="pant on">
+    <div class="win">
+      <h1 id="nombre"></h1><div class="sub" id="titulo"></div>
+      <div class="nivel"><b id="nivel"></b><span class="dim">nivel</span><span class="rango" id="rango"></span></div>
+      <div class="barra"><i id="xpBarra"></i></div>
+      <div class="dim"><span id="xpTxt"></span> · racha: <span id="racha"></span> días</div>
+    </div>
+    <div class="win hero"><svg class="rincon2" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="gF3" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".55" stop-color="#050914"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></linearGradient><linearGradient id="gL3" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".55" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></linearGradient></defs><g fill="url(#gF3)" stroke="url(#gL3)" stroke-width="1.5" stroke-linejoin="round"><path d="M24 200 L40 158 L78 134 L122 134 L162 158 L178 200Z"/><path d="M78 100 L122 100 L128 132 L100 146 L72 132Z"/><path d="M62 94 L82 50 Q92 26 116 10 L126 16 Q110 30 114 48 L138 94 L170 104 L100 112 L30 104Z"/></g><ellipse cx="89" cy="122" rx="5" ry="5.5" filter="url(#fOj)" style="fill:var(--ojo)"/><ellipse cx="111" cy="122" rx="5" ry="5.5" filter="url(#fOj)" style="fill:var(--ojo)"/><path d="M82 117 Q80 114 77 114 M118 117 Q120 114 123 114" fill="none" style="stroke:var(--ojo)" stroke-width="1.6" stroke-linecap="round"/><path d="M32 60 L48 200" fill="none" style="stroke:var(--glow)" stroke-opacity=".85" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="50" r="9" filter="url(#fOj)" style="fill:var(--ojo)" fill-opacity=".7"/></svg><svg class="rincon" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="gF2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".55" stop-color="#050914"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></linearGradient><linearGradient id="gL2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".55" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></linearGradient></defs><g fill="url(#gF2)" stroke="url(#gL2)" stroke-width="1.5" stroke-linejoin="round"><path d="M8 200 L16 146 L50 114 L82 102 L118 102 L150 114 L184 146 L192 200Z"/><path d="M100 6 L132 28 L142 68 L132 104 L100 120 L68 104 L58 68 L68 28Z"/></g><path d="M70 62 Q100 44 130 62 L126 98 Q100 114 74 98Z" fill="#02050c" stroke="none"/><path d="M70 62 Q100 44 130 62" fill="none" style="stroke:var(--glow)" stroke-opacity=".6" stroke-width="1.5"/><path d="M74 67 L94 76 L92 82 L72 73Z M126 67 L106 76 L108 82 L128 73Z" filter="url(#fOj)" style="fill:var(--ojo)"/></svg><h2>[Personaje]</h2><div id="avatar"></div><div class="dim" id="fase"></div><div class="elige" id="elige"></div></div>
+    <div class="win"><h2>[Estadísticas]</h2><p class="dim" id="puntos"></p><div id="stats"></div></div>
+    <div class="win"><h2>[Registro]</h2><div class="dim" id="registro"></div><div class="logros" id="logros"></div></div>
+  </section>
+
+  <section id="p-misiones" class="pant">
+    <div class="win lado"><svg class="fondo" viewBox="0 -40 200 240" aria-hidden="true"><defs><linearGradient id="gF" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".6" stop-color="#050914"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></linearGradient><linearGradient id="gL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".6" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></linearGradient></defs><g fill="url(#gF)" stroke="url(#gL)" stroke-width="1.5" stroke-linejoin="round"><path d="M80 96 L56 84 L52 58 L40 80 L18 66 L28 96 L8 118 L30 150 L34 200 L166 200 L170 150 L192 118 L172 96 L182 66 L160 80 L148 58 L144 84 L120 96 L100 128Z"/><path d="M100 6 L114 30 L134 8 L128 46 L138 72 L120 94 L100 122 L80 94 L62 72 L72 46 L66 8 L86 30Z"/></g><path d="M79 49 L98 59 L96 64 L78 55Z M121 49 L102 59 L104 64 L122 55Z" filter="url(#fOj)" style="fill:var(--ojo)"/><path d="M90 12 L74 -6 L58 -18 L44 -22 M110 12 L126 -6 L142 -18 L156 -22" fill="none" style="stroke:var(--glow)" stroke-opacity=".85" stroke-width="1.5"/></svg><h2>[Misión diaria: prepárate para ser fuerte]</h2><div id="lista"></div>
+      <p class="dim" id="vacio" style="display:none">No hay misiones para hoy. Crea una abajo o cambia sus días.</p></div>
+    <div class="win"><h2 id="formTit">Nueva misión</h2>
+      <input id="nTitulo" placeholder="Por ejemplo: correr 20 minutos" maxlength="60">
+      <select id="nStat"></select>
+      <select id="nDif"><option value="fácil">Fácil (10 XP)</option><option value="media" selected>Media (25 XP)</option><option value="difícil">Difícil (50 XP)</option></select>
+      <div class="dias" id="nDias"></div>
+      <button class="btn" id="btnCrear" onclick="crearMision()">Crear misión</button></div>
+  </section>
+
+  <section id="p-gimnasio" class="pant">
+    <div id="gLista">
+      <div class="win hero"><h2>[Físico]</h2><div id="fisico"></div>
+        <div class="sub" id="fisFase" style="margin-top:6px"></div>
+        <div class="barra"><i id="fisBarra"></i></div>
+        <div class="dim" id="fisTxt"></div></div>
+      <div class="win"><h2>[Carpetas de entrenamiento]</h2><div id="carpetas"></div>
+        <p class="dim" id="cVacio">Crea tu primera carpeta abajo: por ejemplo Pecho, Pierna o Día A.</p></div>
+      <div class="win"><h2>Nueva carpeta</h2><input id="cNombre" placeholder="Por ejemplo: pierna" maxlength="30">
+        <button class="btn" onclick="crearCarpeta()">Crear carpeta</button></div>
+    </div>
+    <div id="gDentro" style="display:none">
+      <button class="volver" onclick="abrirCarpeta(null)">‹ Carpetas</button>
+      <div class="win"><h2 id="cTitulo"></h2><div class="dim" id="cResumen"></div><div id="ejercicios"></div><p class="dim" id="gVacio">Añade tu primer ejercicio abajo.</p></div>
+      <div class="win"><h2>Nuevo ejercicio</h2><input id="gNombre" placeholder="Por ejemplo: press banca" maxlength="40">
+        <button class="btn" onclick="crearEjercicio()">Añadir ejercicio</button></div>
+      <div class="win" id="cAjustes"><h2>Ajustes de la carpeta</h2>
+        <input id="cRenombrar" maxlength="30" placeholder="Nombre de la carpeta">
+        <button class="btn sec" onclick="renombrarCarpeta()">Cambiar nombre</button>
+        <button class="btn sec" id="btnBorrarC" onclick="borrarCarpeta()">Borrar carpeta</button>
+        <p class="dim">Al borrarla, sus ejercicios y récords no se pierden: pasan a «Sin carpeta».</p></div>
+    </div>
+  </section>
+
+  <section id="p-ajustes" class="pant">
+    <div class="win"><h2>Jugador</h2>
+      <input id="aNombre" maxlength="20" placeholder="Tu nombre">
+      <button class="btn" onclick="guardarNombre()">Guardar nombre</button>
+      <button class="btn sec" id="btnSonido" onclick="alternarSonido()"></button>
+      <button class="btn sec" id="btnModo" onclick="alternarModo()"></button></div>
+    <div class="win"><h2>Copia de seguridad</h2>
+      <p class="dim">Genera el texto, cópialo y pégalo en el otro dispositivo para importarlo.</p>
+      <textarea id="copia" placeholder="Aquí aparece tu progreso"></textarea>
+      <button class="btn" onclick="exportar()">Generar y copiar</button>
+      <button class="btn sec" onclick="importar()">Importar texto pegado</button></div>
+    <div class="win"><h2>Reiniciar</h2>
+      <button class="btn sec" id="btnReset" onclick="reiniciar()">Borrar todo el progreso</button></div>
+  </section>
+</main>
+
+<nav>
+  <button class="on" data-p="estado">Estado</button>
+  <button data-p="misiones">Misiones</button>
+  <button data-p="gimnasio">Gimnasio</button>
+  <button data-p="ajustes">Ajustes</button>
+</nav>
+
+<script>
+/* ============ 1. REGLAS DEL JUEGO (ajústalas a tu gusto) ============ */
+const STATS = ["Fuerza", "Estabilidad", "Vitalidad", "Inteligencia", "Disciplina"];
+const FISICO = [[0, "Principiante"], [5, "Constante"], [15, "Atleta"], [30, "Guerrero"], [50, "Bestia"], [80, "Monarca del hierro"]];   // puntos de físico para cada fase
+const PUNTOS_NIVEL = 3;                               // puntos de estadística libres por cada nivel
+const PR_XP = 15;                                    // XP por batir un récord personal
+const PERSONAJES = ["Cazador", "Hechicera", "Sombra"];   // personajes que puedes elegir
+const TITULOS = { E: "El cazador más débil", D: "Cazador en ascenso", C: "Cazador de mazmorras", B: "Cazador de élite", A: "Cazador de rango nacional", S: "Monarca" };
+const XP_DIF = { "fácil": 10, "media": 25, "difícil": 50 };
+const PENALIZACION = 30;                              // XP que pierdes por misión no cumplida
+const xpParaSubir = n => Math.round(100 * Math.pow(n, 1.5)); // XP necesaria en el nivel n
+const RANGOS = [[75,"S"],[50,"A"],[35,"B"],[20,"C"],[10,"D"],[1,"E"]];
+const rangoDe = n => RANGOS.find(r => n >= r[0])[1];
+
+/* ============ 2. GUARDADO (aislado: aquí se cambiará por Firebase) ============ */
+const Almacen = {
+  clave: "sistema-v1",
+  cargar() {
+    try { const t = localStorage.getItem(this.clave); return t ? JSON.parse(t) : null; }
+    catch (e) { return null; }
+  },
+  guardar(estado) {
+    try { localStorage.setItem(this.clave, JSON.stringify(estado)); } catch (e) {}
+  }
+};
+
+/* ============ 3. ESTADO ============ */
+const fecha = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const hoy = () => fecha(new Date());
+const enDia = (m, d) => !m.dias || m.dias.includes(d);          // ¿toca esta misión ese día de la semana? (0 = domingo)
+const deStr = t => { const [y, mo, d] = t.split("-").map(Number); return new Date(y, mo - 1, d); };   // fecha local, para que el día cambie a medianoche
+function estadoInicial() {
+  return {
+    nombre: "Jugador", nivel: 1, xp: 0, racha: 0, ultimoDia: hoy(),
+    puntos: 0, personaje: 0,
+    stats: { Fuerza: 1, Estabilidad: 1, Vitalidad: 1, Inteligencia: 1, Disciplina: 1 },
+    misiones: [
+      { id: 1, titulo: "Entrenar 30 minutos", stat: "Fuerza", dif: "media", hecha: false },
+      { id: 2, titulo: "Estudiar 1 hora", stat: "Inteligencia", dif: "media", hecha: false },
+      { id: 3, titulo: "Acostarme antes de medianoche", stat: "Vitalidad", dif: "fácil", hecha: false }
+    ]
+  };
+}
+let E = Almacen.cargar() || estadoInicial();
+function renombrarStat(viejo, nuevo) {               // conserva tus puntos y misiones cuando una estadística cambia de nombre
+  if (E.stats[viejo] === undefined) return;
+  E.stats[nuevo] = Math.max(E.stats[nuevo] || 0, E.stats[viejo]); delete E.stats[viejo];
+  E.misiones.forEach(m => { if (m.stat === viejo) m.stat = nuevo; });
+}
+function migrar() {                                 // rellena campos nuevos en datos de versiones anteriores
+  renombrarStat("Agilidad", "Estabilidad"); renombrarStat("Percepción", "Disciplina");
+  STATS.forEach(s => E.stats[s] = E.stats[s] || 1);
+  E.puntos = E.puntos || 0; E.personaje = E.personaje || 0; E.total = E.total || 0;
+  E.gym = E.gym || []; E.prs = E.prs || 0; E.carpetas = E.carpetas || [];
+  E.mejorRacha = Math.max(E.mejorRacha || 0, E.racha || 0);
+  if (E.sonido === undefined) E.sonido = true;
+  if (!["auto", "oscuro", "claro"].includes(E.modo)) E.modo = "auto";
+}
+migrar();
+
+/* ============ 4. LÓGICA ============ */
+function ganarXP(cant) {
+  const antes = rangoDe(E.nivel);
+  E.xp += cant;
+  let subio = false;
+  while (E.xp >= xpParaSubir(E.nivel)) { E.xp -= xpParaSubir(E.nivel); E.nivel++; E.puntos += PUNTOS_NIVEL; subio = true; }
+  if (subio) {
+    const ahora = rangoDe(E.nivel);
+    $("nuNivel").textContent = E.nivel;
+    $("nuEvo").innerHTML = ahora !== antes
+      ? avatar(E.personaje, "EDCBAS".indexOf(antes), 110) + '<span style="font-size:36px;color:var(--glow)">→</span>' + avatar(E.personaje, "EDCBAS".indexOf(ahora), 110) : "";
+    $("nuRango").textContent = (ahora !== antes ? "¡Evolución! Rango " + ahora + ". " : "Rango " + ahora + ". ") + "Tienes " + E.puntos + " puntos de estadística por repartir.";
+    $("nivelup").classList.add("on");
+    sonido("nivel");
+  }
+}
+function alternar(id) {
+  const m = E.misiones.find(x => x.id === id);
+  if (m.hecha) return aviso("[Sistema] Esa misión ya está completada");   // como en la serie, lo hecho no se deshace
+  m.hecha = true;
+  const xp = XP_DIF[m.dif];
+  E.total++; E.stats[m.stat]++;
+  sonido("ok");
+  ganarXP(xp);
+  aviso("[Sistema] Misión completada: +" + xp + " XP, " + m.stat + " +1");
+  guardar();
+}
+/* Al abrir la app: se evalúa cada día que ha pasado desde la última vez */
+function revisarDia() {
+  if (E.ultimoDia === hoy()) return;
+  const fin = deStr(hoy()); let dia = deStr(E.ultimoDia), falladas = 0, dias = 0, primero = true;
+  for (; dia < fin; dia.setDate(dia.getDate() + 1)) {
+    const prog = E.misiones.filter(m => enDia(m, dia.getDay()));
+    falladas += prog.filter(m => !(primero && m.hecha)).length;     // el primer día cuenta lo que sí hiciste
+    primero = false; dias++;
+  }
+  if (falladas === 0 && E.misiones.length) { E.racha += dias; E.mejorRacha = Math.max(E.mejorRacha, E.racha); }
+  else if (falladas > 0) E.racha = 0;
+  if (falladas > 0) {
+    E.xp = Math.max(0, E.xp - falladas * PENALIZACION);
+    $("penTxt").textContent = "No completaste la misión diaria (" + falladas + " sin cumplir). Penalización: -" + falladas * PENALIZACION + " XP.";
+    $("penal").classList.add("on");
+    sonido("penal");
+  }
+  E.misiones.forEach(m => m.hecha = false);
+  E.ultimoDia = hoy();
+  guardar();
+}
+let editando = null;
+function crearMision() {
+  const t = $("nTitulo").value.trim();
+  if (!t) return aviso("Escribe un título para la misión");
+  const dias = [...document.querySelectorAll("#nDias input:checked")].map(x => +x.value);
+  if (!dias.length) return aviso("Elige al menos un día");
+  const datos = { titulo: t, stat: $("nStat").value, dif: $("nDif").value, dias };
+  if (editando) Object.assign(E.misiones.find(m => m.id === editando), datos);
+  else E.misiones.push({ id: Date.now(), hecha: false, ...datos });
+  limpiarForm(); guardar();
+}
+function editarMision(id) {
+  const m = E.misiones.find(x => x.id === id); editando = id;
+  $("nTitulo").value = m.titulo; $("nStat").value = m.stat; $("nDif").value = m.dif;
+  document.querySelectorAll("#nDias input").forEach(x => x.checked = enDia(m, +x.value));
+  $("formTit").textContent = "Editar misión"; $("btnCrear").textContent = "Guardar cambios";
+  $("nTitulo").scrollIntoView({ behavior: "smooth", block: "center" });
+}
+function limpiarForm() {
+  editando = null; $("nTitulo").value = "";
+  document.querySelectorAll("#nDias input").forEach(x => x.checked = true);
+  $("formTit").textContent = "Nueva misión"; $("btnCrear").textContent = "Crear misión";
+}
+/* Sonido y vibración del Sistema (la vibración no funciona en iPhone) */
+/* Gimnasio: pesos, récords y progreso. Un récord da XP y +1 Fuerza (una vez al día por ejercicio) */
+const r1 = x => Math.round(x * 10) / 10;
+const mejoresPorDia = e => { const m = {}; e.reg.forEach(r => m[r.f] = Math.max(m[r.f] || 0, r.kg)); return Object.keys(m).sort().map(f => m[f]); };
+const signo = x => (x >= 0 ? "+" : "") + r1(x);
+function crearEjercicio() {
+  const n = $("gNombre").value.trim();
+  if (!n) return aviso("Escribe el nombre del ejercicio");
+  E.gym.push({ id: Date.now(), nombre: n, reg: [], carpeta: gAbierta || 0 }); $("gNombre").value = ""; guardar();
+}
+/* Carpetas del gimnasio (0 = «Sin carpeta»: ejercicios antiguos o de carpetas borradas) */
+let gAbierta = null, resetC = false;                  // null = lista de carpetas
+const ejDe = c => E.gym.filter(e => (e.carpeta || 0) === c);
+const fCorta = f => f.slice(8) + "/" + f.slice(5, 7);
+function crearCarpeta() {
+  const n = $("cNombre").value.trim();
+  if (!n) return aviso("Escribe el nombre de la carpeta");
+  const c = { id: Date.now(), nombre: n };
+  E.carpetas.push(c); $("cNombre").value = ""; Almacen.guardar(E);
+  aviso("[Sistema] Carpeta creada: " + n); abrirCarpeta(c.id);
+}
+function abrirCarpeta(id) {
+  gAbierta = id; resetC = false; $("btnBorrarC").textContent = "Borrar carpeta";
+  const c = E.carpetas.find(x => x.id === id); $("cRenombrar").value = c ? c.nombre : "";
+  pintar(); scrollTo(0, 0);
+}
+function renombrarCarpeta() {
+  const n = $("cRenombrar").value.trim(), c = E.carpetas.find(x => x.id === gAbierta);
+  if (!n || !c) return aviso("Escribe un nombre");
+  c.nombre = n; guardar(); aviso("Nombre cambiado");
+}
+function borrarCarpeta() {                            // doble pulsación para confirmar
+  const b = $("btnBorrarC");
+  if (!resetC) { resetC = true; b.textContent = "Pulsa otra vez para confirmar"; setTimeout(() => { resetC = false; b.textContent = "Borrar carpeta"; }, 4000); return; }
+  E.gym.forEach(e => { if (e.carpeta === gAbierta) e.carpeta = 0; });
+  E.carpetas = E.carpetas.filter(c => c.id !== gAbierta);
+  gAbierta = null; resetC = false; b.textContent = "Borrar carpeta"; guardar(); aviso("Carpeta borrada");
+}
+function moverEjercicio(id, c) {
+  const ej = E.gym.find(e => e.id === id); ej.carpeta = +c; guardar();
+  const dest = E.carpetas.find(x => x.id === +c);
+  aviso("[Sistema] " + ej.nombre + " movido a " + (dest ? dest.nombre : "Sin carpeta"));
+}
+function borrarEjercicio(id) { E.gym = E.gym.filter(e => e.id !== id); guardar(); }
+function registrar(id) {
+  const ej = E.gym.find(e => e.id === id);
+  const kg = parseFloat($("kg" + id).value.replace(",", ".")), rep = parseInt($("rep" + id).value, 10);
+  if (!(kg > 0) || !(rep > 0)) return aviso("Escribe el peso y las repeticiones");
+  const previo = Math.max(0, ...ej.reg.map(r => r.kg));
+  const esPR = ej.reg.length > 0 && kg > previo && !ej.reg.some(r => r.f === hoy() && r.pr);
+  ej.reg.push({ f: hoy(), kg, rep, pr: esPR });
+  if (esPR) {
+    E.prs++; E.stats.Fuerza++; sonido("ok"); ganarXP(PR_XP);
+    aviso("[Sistema] Nuevo récord en " + ej.nombre + ": +" + PR_XP + " XP, Fuerza +1");
+  } else aviso("[Sistema] Serie registrada: " + kg + " kg × " + rep);
+  guardar();
+}
+function spark(v) {                                   // mini gráfica con el mejor peso de cada día
+  if (v.length < 2) return '<div class="dim">Registra otra sesión para ver tu gráfica</div>';
+  v = v.slice(-12);
+  const mn = Math.min(...v), rg = (Math.max(...v) - mn) || 1;
+  const pts = v.map((y, i) => (i * 200 / (v.length - 1)).toFixed(1) + "," + (44 - (y - mn) / rg * 38).toFixed(1)).join(" ");
+  return '<svg viewBox="0 0 200 50" width="100%" height="56" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="var(--glow)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+}
+let ac;
+function sonido(tipo) {
+  if (!E.sonido) return;
+  try {
+    if (navigator.vibrate) navigator.vibrate(tipo === "penal" ? [200, 80, 200] : tipo === "nivel" ? [80, 60, 80, 60, 200] : 40);
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const notas = { ok: [660, 880], nivel: [440, 554, 659, 880], penal: [180, 140] }[tipo];
+    notas.forEach((f, i) => {
+      const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * 0.12;
+      o.type = tipo === "penal" ? "sawtooth" : "sine"; o.frequency.value = f;
+      g.gain.setValueAtTime(0.12, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.3);
+    });
+  } catch (e) {}
+}
+function alternarSonido() { E.sonido = !E.sonido; guardar(); }
+function modoReal() { return E.modo === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro") : E.modo; }
+function alternarModo() { const m = ["auto", "oscuro", "claro"]; E.modo = m[(m.indexOf(E.modo) + 1) % 3]; guardar(); }
+function borrarMision(id) { E.misiones = E.misiones.filter(m => m.id !== id); guardar(); }
+function repartir(s) { if (E.puntos > 0) { E.puntos--; E.stats[s]++; guardar(); } }
+function elegir(i) { E.personaje = i; guardar(); }
+
+/* ============ 5. INTERFAZ ============ */
+const $ = id => document.getElementById(id);
+function guardar() { Almacen.guardar(E); pintar(); }
+function pintar() {
+  $("nombre").textContent = E.nombre;
+  $("nivel").textContent = E.nivel;
+  $("rango").textContent = rangoDe(E.nivel);
+  const need = xpParaSubir(E.nivel);
+  $("xpBarra").style.width = (E.xp / need * 100) + "%";
+  $("xpTxt").textContent = E.xp + " / " + need + " XP";
+  $("racha").textContent = E.racha;
+  $("titulo").textContent = "Rango " + rangoDe(E.nivel) + ": " + TITULOS[rangoDe(E.nivel)];
+  const fase = "EDCBAS".indexOf(rangoDe(E.nivel)), sig = RANGOS.slice().reverse().find(r => r[0] > E.nivel);
+  $("avatar").innerHTML = avatar(E.personaje, fase);
+  document.body.dataset.tema = fase >= 5 ? "dorado" : fase >= 3 ? "violeta" : "azul";   // la interfaz cambia de color con el rango
+  const LOGROS = [["Primera misión", E.total >= 1], ["10 misiones", E.total >= 10], ["Racha de 7 días", E.mejorRacha >= 7], ["Primer récord", E.prs >= 1], ["Nivel 10", E.nivel >= 10], ["Rango C", fase >= 2], ["Rango S", fase >= 5]];
+  $("registro").textContent = "Misiones completadas: " + E.total + " · Mejor racha: " + E.mejorRacha + " días · Récords de peso: " + E.prs;
+  $("logros").innerHTML = LOGROS.map(l => '<span class="logro' + (l[1] ? " on" : "") + '">' + l[0] + '</span>').join("");
+  pintarGym();
+  document.body.dataset.modo = modoReal();
+  $("btnModo").textContent = "Apariencia: " + { auto: "automática (según tu móvil)", oscuro: "oscura", claro: "clara" }[E.modo];
+  $("btnSonido").textContent = "Sonido y vibración: " + (E.sonido ? "activados" : "desactivados");
+  $("fase").textContent = "Evolución " + (fase + 1) + " de 6 · " + (sig ? "la siguiente llega en el nivel " + sig[0] : "evolución máxima");
+  $("elige").innerHTML = PERSONAJES.map((n, i) => '<button class="btn sec' + (i === E.personaje ? ' on' : '') + '" onclick="elegir(' + i + ')">' + n + '</button>').join("");
+  $("puntos").textContent = E.puntos > 0 ? "Tienes " + E.puntos + " puntos por repartir" : "Sube de nivel para ganar " + PUNTOS_NIVEL + " puntos";
+  $("stats").innerHTML = STATS.map(s => '<div class="stat"><span>' + s + '</span><b>' + E.stats[s] + '</b>' + (E.puntos > 0 ? '<button class="pt" onclick="repartir(\'' + s + '\')" aria-label="Subir ' + s + '">+</button>' : '') + '</div>').join("");
+  const hoyL = E.misiones.filter(m => enDia(m, new Date().getDay()));
+  $("lista").innerHTML = hoyL.map(m =>
+    '<div class="mision' + (m.hecha ? " hecha" : "") + '">' +
+    '<button class="chk" onclick="alternar(' + m.id + ')">' + (m.hecha ? "✓" : "") + '</button>' +
+    '<div class="tit">' + esc(m.titulo) + '<div class="dim">' + m.stat + ' · ' + m.dif + '</div></div>' +
+    '<span class="xp">+' + XP_DIF[m.dif] + '</span>' +
+    '<button class="del" onclick="editarMision(' + m.id + ')" aria-label="Editar misión">✎</button>' +
+    '<button class="del" onclick="borrarMision(' + m.id + ')" aria-label="Borrar misión">×</button></div>').join("");
+  $("vacio").style.display = hoyL.length ? "none" : "block";
+}
+/* Físico: cada día entrenado da 1 punto y cada récord 2. La silueta gana músculo en cada fase */
+function puntosFisico() {
+  const dias = new Set(E.gym.flatMap(e => e.reg.map(r => r.f))).size;
+  return { dias, pts: dias + 2 * E.prs };
+}
+function silueta(t) {                                 // t = 0 (principiante) ... 5 (monarca del hierro)
+  const k = t / 5, sh = 30 + 26 * k, ch = sh - 6, wa = 20 + 6 * k, nk = 7 + 6 * k, a = 7 + 9 * k,
+    del = 4 + 6 * k, th = 12 + 8 * k, lx = 16 + 6 * k, inn = Math.max(2, lx - th);
+  const n = v => Math.round(v * 10) / 10;
+  const lados = (f, sep) => [-1, 1].map(s => f(v => n(100 + s * v), s)).join(sep || "");   // X(v): v = distancia al centro
+  const trazos = f => lados(f, " ");
+  /* Cuerpo: se dibuja dos veces (contorno brillante + relleno de sombra) para que parezca una sola silueta */
+  const cuerpo =
+    lados(X => `<path d="M${X(0)} 58 L${X(sh - 6)} 64 Q${X(sh + 3)} 70 ${X(sh)} 84 Q${X(ch + 2)} 100 ${X(ch)} 110 Q${X(wa + 4)} 126 ${X(wa)} 140 L${X(wa + 3)} 158 L${X(0)} 178Z"/>` +
+      `<path d="M${X(nk)} 46 Q${X(nk + 8)} 58 ${X(sh - 4)} 64 L${X(sh - 4)} 74 L${X(0)} 74Z"/>` +
+      `<path d="M${X(sh - 4)} 84 Q${X(sh + 6 + a)} 98 ${X(sh + 8 + a * .6)} 128 L${X(sh + 1)} 130 Q${X(sh - 4 - a * .4)} 110 ${X(sh - 4)} 84Z"/>` +
+      `<path d="M${X(sh + 8 + a * .6)} 126 Q${X(sh + 15 + a * .8)} 142 ${X(sh + 13)} 168 L${X(sh + 3)} 168 Q${X(sh - 2)} 146 ${X(sh + 1)} 127Z"/>` +
+      `<ellipse cx="${X(sh + 8)}" cy="174" rx="${n(7 + 2 * k)}" ry="${n(8 + 2 * k)}"/>` +
+      `<path d="M${X(sh - 12)} 63 Q${X(sh + del + 2)} 60 ${X(sh + del)} 88 Q${X(sh + 2)} 96 ${X(sh - 6)} 90Z"/>` +
+      `<path d="M${X(inn)} 160 L${X(lx + th - 2)} 154 Q${X(lx + th + 3)} 186 ${X(lx + th - 3)} 222 L${X(lx + th * .4)} 234 L${X(lx - th * .5)} 234 Q${X(inn)} 200 ${X(inn)} 160Z"/>` +
+      `<path d="M${X(lx - th * .5)} 230 L${X(lx + th * .45)} 230 Q${X(lx + th * .95)} 244 ${X(lx + th * .4)} 268 L${X(lx + 3)} 282 L${X(lx - 7)} 282 Q${X(lx - th * .6)} 252 ${X(lx - th * .5)} 230Z"/>`) +
+    `<path d="M${n(100 - nk)} 40 L${n(100 - nk - 1)} 64 L${n(100 + nk + 1)} 64 L${n(100 + nk)} 40Z"/>` +
+    `<path d="M86 30 Q86 12 100 12 Q114 12 114 30 Q114 44 100 52 Q86 44 86 30Z"/>` +
+    `<path d="M84 37 L77 27 L85 27 L79 14 L90 19 L90 5 L100 14 L108 2 L111 15 L122 8 L117 22 L125 24 L116 31 L116 38 Q112 24 100 24 Q88 24 84 37Z"/>` +
+    `<path d="M86 21 L89 34 L94 26 L98 35 L102 25 L107 33 L110 22 L114 30 L113 18Z"/>`;
+  /* Tentáculos de sombra que salen de la espalda */
+  const tent = (X, x0, y0, dx, dy, w) => `M${X(x0 - w)} ${y0} C${X(x0 + dx * .7)} ${n(y0 + dy * .05)} ${X(x0 + dx * .2)} ${n(y0 + dy * .95)} ${X(x0 + dx)} ${y0 + dy} C${X(x0 + dx * .35 + w)} ${n(y0 + dy * .75)} ${X(x0 + dx * .85 + w)} ${n(y0 + dy * .15)} ${X(x0 + w)} ${y0}Z`;
+  const ten = [];
+  if (t >= 2) ten.push(trazos(X => tent(X, sh - 6, 76, 30, -40, 4)), tent(v => n(100 + v), sh - 4, 90, 26, -20, 3));
+  if (t >= 3) ten.push(trazos(X => tent(X, sh - 2, 100, 44, -26, 3)), tent(v => n(100 - v), sh - 10, 68, 56, -66, 5), tent(v => n(100 + v), 14, 24, 28, -26, 2.5));
+  if (t >= 4) ten.push(trazos(X => tent(X, wa + 2, 146, 46, 34, 4)), tent(v => n(100 - v), 12, 20, 34, -22, 2.5), tent(v => n(100 + v), ch, 110, 52, 10, 3));
+  if (t >= 5) ten.push(trazos(X => tent(X, sh - 14, 72, 76, -76, 6)), trazos(X => tent(X, lx + th - 4, 196, 50, 44, 4)), tent(v => n(100 + v), sh - 8, 82, 66, -54, 4), tent(v => n(100 - v), wa, 120, 62, -8, 3));
+  /* Músculos marcados: aparecen al subir de fase */
+  const lin = [];
+  if (t >= 1) lin.push(`M100 64 L100 ${t >= 3 ? 152 : 108}`, trazos(X => `M${X(nk)} 62 Q${X(sh * .5)} 66 ${X(sh - 8)} 64`));
+  if (t >= 2) lin.push(trazos(X => `M${X(1)} 106 Q${X(ch * .6)} 114 ${X(ch - 2)} 92`), trazos(X => `M${X(sh - 4)} 70 Q${X(sh - 2)} 84 ${X(sh + 2)} 92`),
+    trazos(X => `M${X(sh + a * .4)} 98 Q${X(sh + 2 + a * .3)} 112 ${X(sh + 4)} 124`));
+  if (t >= 3) lin.push(trazos(X => `M${X(2)} 120 Q${X(9)} 118 ${X(13)} 121 M${X(2)} 132 Q${X(9)} 130 ${X(13)} 133 M${X(2)} 144 Q${X(8)} 142 ${X(12)} 145`),
+    trazos(X => `M${X(wa + 3)} 118 Q${X(wa - 2)} 134 ${X(14)} 156`), trazos(X => `M${X(ch - 1)} 100 L${X(ch - 7)} 104 M${X(ch - 2)} 108 L${X(ch - 8)} 112`),
+    trazos(X => `M${X(lx + th * .7)} 168 Q${X(lx)} 196 ${X(lx - 2)} 226 M${X(lx + th * .6)} 204 Q${X(lx + th * .2)} 220 ${X(lx)} 230 M${X(lx - 5)} 236 Q${X(lx)} 240 ${X(lx + 5)} 236`));
+  if (t >= 4) lin.push(trazos(X => `M${X(sh + 10)} 134 Q${X(sh + 8)} 150 ${X(sh + 9)} 164`), trazos(X => `M${X(lx + th * .2)} 242 Q${X(lx + th * .4)} 254 ${X(lx + 2)} 264`),
+    trazos(X => `M${X(nk - 2)} 44 L${X(2)} 62`));
+  /* Venas de energía: grietas brillantes que se extienden por el cuerpo */
+  const L = v => n(100 - v), R = v => n(100 + v), ven = [];
+  if (t >= 1) ven.push(`M100 68 L96 80 L102 88 L97 102`);
+  if (t >= 2) ven.push(`M${L(sh + 2)} 92 L${L(sh + 6)} 102 L${L(sh + 3)} 112 L${L(sh + 9)} 124 L${L(sh + 8)} 140 L${L(sh + 12)} 156`,
+    `M${R(ch - 4)} 76 L${R(ch * .6)} 86 L${R(ch * .4)} 82 L108 92 L96 96`);
+  if (t >= 3) ven.push(`M${R(sh + 2)} 96 L${R(sh + 7)} 108 L${R(sh + 4)} 118 L${R(sh + 10)} 132 L${R(sh + 9)} 150`,
+    `M100 104 L104 116 L99 128 L103 140 L100 152 M103 116 L112 122 L116 134`, `M${L(lx)} 170 L${L(lx + 4)} 186 L${L(lx - 2)} 198 L${L(lx + 3)} 214 L${L(lx)} 228`);
+  if (t >= 4) ven.push(`M92 60 L89 50 L93 44`, `M${R(lx)} 176 L${R(lx - 3)} 190 L${R(lx + 3)} 204 L${R(lx)} 222`, `M${R(ch - 6)} 72 L84 100`, `M${L(ch - 10)} 76 L${L(ch * .3)} 88`,
+    `M${L(sh + 8)} 128 L${L(sh + 14)} 136 M${R(sh + 8)} 120 L${R(sh + 14)} 126`);
+  if (t >= 5) ven.push(`M${L(sh - 4)} 68 L${L(sh + 6)} 74 L${L(sh + 2)} 84`, `M${R(sh - 4)} 68 L${R(sh + 6)} 76 L${R(sh + 1)} 86`, `M${L(lx)} 240 L${L(lx + 4)} 254 L${L(lx)} 266`,
+    `M${R(lx)} 242 L${R(lx - 3)} 256 L${R(lx + 2)} 268`, `M100 152 L96 164 L100 176`, `M${L(wa)} 132 L${L(wa - 6)} 146 L${L(wa - 2)} 156`);
+  /* Rayos en los puños */
+  const ray = [];
+  if (t >= 4) ray.push(trazos(X => `M${X(sh + 12)} 172 L${X(sh + 20)} 180 L${X(sh + 16)} 188 L${X(sh + 28)} 200 L${X(sh + 22)} 206 L${X(sh + 34)} 222`));
+  if (t >= 5) ray.push(trazos(X => `M${X(sh + 4)} 180 L${X(sh - 2)} 194 L${X(sh + 6)} 202 L${X(sh)} 218 L${X(sh + 8)} 236 M${X(sh + 22)} 206 L${X(sh + 36)} 204`),
+    `M${L(sh + 10)} 150 L${L(sh + 22)} 142 L${L(sh + 18)} 134 L${L(sh + 30)} 124`);
+  const BRASAS = [[30, 40], [170, 30], [18, 120], [184, 100], [40, 210], [164, 196], [62, 14], [150, 58], [10, 172], [192, 150], [84, 0], [132, 250], [24, 76], [178, 236], [52, 112], [148, 130]];
+  const glow = "style=\"stroke:var(--glow)\"";
+  const o = [`<defs><filter id="sVen" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter>` +
+    `<filter id="sHum" x="-50%" y="-80%" width="200%" height="260%"><feGaussianBlur stdDeviation="5"/></filter>` +
+    `<radialGradient id="sAur"><stop offset="0" style="stop-color:var(--glow);stop-opacity:.45"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></radialGradient>` +
+    `<linearGradient id="sCue" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="290"><stop offset="0" stop-color="#0d1328"/><stop offset="1" stop-color="#020308"/></linearGradient></defs>`];
+  if (t >= 3) o.push(`<ellipse cx="100" cy="150" rx="${n(sh + 56)}" ry="150" fill="url(#sAur)" opacity="${n(.5 + .25 * (t - 3))}"/>`);
+  /* Sombras guerreras (desde la fase 3): un espadachín y un elfo que surgen de la oscuridad hasta verse completos en la fase 6 */
+  if (t >= 2) {
+    const ESPADACHIN = '<path d="M30 54 L12 242 L38 228 L50 248 L62 228 L88 242 L70 54Z"/>' +                                   // capa rasgada
+      '<path d="M38 118 L35 182 L31 254 L47 254 L49 182 L50 130Z M62 118 L65 182 L69 254 L53 254 L51 182 L50 130Z"/>' +    // piernas
+      '<path d="M33 110 L67 110 L74 152 L26 152Z"/>' +                                                                 // faldar
+      '<path d="M34 50 L66 50 L71 100 L61 118 L39 118 L29 100Z"/>' +                                                   // coraza
+      '<path d="M28 60 L20 92 L42 120 L48 114 L33 90 L37 66Z M72 60 L80 92 L58 120 L52 114 L67 90 L63 66Z"/>' +         // brazos sobre la espada
+      '<path d="M16 58 Q18 42 34 46 L44 54 L36 70 L20 70Z M84 58 Q82 42 66 46 L56 54 L64 70 L80 70Z"/>' +              // hombreras
+      '<path d="M18 50 L10 40 L24 46Z M82 50 L90 40 L76 46Z"/>' +                                                      // pinchos
+      '<path d="M37 18 Q50 2 63 18 L65 40 L57 48 L43 48 L35 40Z"/>' +                                                  // yelmo
+      '<path d="M38 20 L26 6 L40 16Z M62 20 L74 6 L60 16Z"/>';                                                         // cuernos del yelmo
+    const ESP_LUZ =                                                                                                     // detalles de la armadura y el espadón clavado delante
+      '<path d="M30 54 L25 150 M70 54 L75 150 M34 50 L66 50 L71 100 L61 118 L39 118 L29 100Z M16 58 Q18 42 34 46 L44 54 L36 70 L20 70Z M84 58 Q82 42 66 46 L56 54 L64 70 L80 70Z M28 66 L20 92 L42 120 M72 66 L80 92 L58 120 M33 110 L67 110 L74 152 L26 152Z M41 112 L38 152 M59 112 L62 152 M33 184 L48 182 M67 184 L52 182 M50 152 L50 254 M37 30 L63 30 M50 18 L50 30" fill="none" style="stroke:var(--glow)" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<path d="M46 106 L54 106 L54 122 L46 122Z M30 122 L70 122 L70 129 L30 129Z M45 129 L55 129 L54 244 L50 256 L46 244Z" fill="#1a1533" style="stroke:var(--glow)" stroke-width="1.6" stroke-linejoin="round"/>' +
+      '<path d="M50 132 L50 246" style="stroke:var(--glow)" stroke-width="1.4" filter="url(#sVen)"/><path d="M50 132 L50 246" stroke="#fff" stroke-opacity=".7" stroke-width=".6"/>' +
+      '<path d="M42 31 L48 33 L48 35 L42 33Z M58 31 L52 33 L52 35 L58 33Z" filter="url(#fOj)" style="fill:var(--ojo)"/>' +
+      '<path d="M50 54 L50 104 M38 74 Q50 80 62 74" fill="none" style="stroke:var(--glow)" stroke-opacity=".4"/>';
+    const ELFO = '<path d="M36 50 L16 236 L34 224 L44 242 L50 228 L56 242 L66 224 L84 236 L64 50Z"/>' +                       // capa
+      '<path d="M60 34 L72 28 L82 74 L70 78Z M70 30 L72 20 L75 29Z M74 28 L78 19 L79 28Z"/>' +                       // carcaj con flechas
+      '<path d="M44 120 L41 254 L50 254 L50 132Z M56 120 L59 254 L50 254 L50 132Z"/>' +                               // piernas
+      '<path d="M44 40 L56 40 L65 52 L62 100 L57 122 L43 122 L38 100 L35 52Z"/>' +                                    // torso
+      '<path d="M36 54 L25 84 L21 110 L28 112 L34 87 L43 60Z M64 54 L75 86 L77 112 L70 113 L66 88 L57 60Z"/>' +        // brazos
+      '<path d="M38 24 Q39 6 50 6 Q61 6 62 24 L67 74 L58 62 L56 38 L44 38 L42 62 L33 74Z"/>' +                         // melena larga
+      '<ellipse cx="50" cy="27" rx="10" ry="13"/>' +                                                                   // cabeza
+      '<path d="M41 25 L22 11 L41 31Z M59 25 L78 11 L59 31Z"/>';                                                      // orejas de elfo
+    const ELF_LUZ =                                                                                                     // detalles: capa, torso, cinturón, melena, orejas
+      '<path d="M36 50 L29 150 M64 50 L71 150 M44 40 L56 40 L65 52 L62 100 L57 122 L43 122 L38 100 L35 52Z M38 100 L62 100 M36 58 L25 84 L21 110 M64 58 L75 86 L77 112 M50 122 L50 254 M44 38 L42 62 M56 38 L58 62 M47 44 L50 60 L53 44 M41 25 L22 11 L41 31 M59 25 L78 11 L59 31" fill="none" style="stroke:var(--glow)" stroke-opacity=".6" stroke-width="1.2" stroke-linejoin="round"/>' +
+      '<ellipse cx="50" cy="27" rx="10" ry="13" fill="none" style="stroke:var(--glow)" stroke-opacity=".5"/>' +
+      '<path d="M22 40 Q-4 104 22 168" fill="none" style="stroke:var(--glow)" stroke-width="2.4"/><path d="M22 40 L22 168" style="stroke:var(--glow)" stroke-width=".7" opacity=".7"/>' +   // arco
+      '<path d="M76 112 L78 150 M78 150 L75 144 M78 150 L81 144" fill="none" style="stroke:var(--glow)" stroke-width="1.1" opacity=".8"/>' +   // flecha en la mano
+      '<path d="M40 18 Q50 13 60 18" fill="none" style="stroke:var(--glow)" stroke-width="1.4"/>' +                    // diadema
+      '<path d="M44 27 L48 28.5 L48 30 L44 28.5Z M56 27 L52 28.5 L52 30 L56 28.5Z" filter="url(#fOj)" style="fill:var(--ojo)"/>';
+    const r = [0, 0, .45, .68, .88, 1.2][t], op = [0, 0, .4, .6, .8, 1][t];                    // cuánto se ha revelado y con qué intensidad
+    const sombra = (forma, luz, x) => `<g transform="translate(${x} 69) scale(.82)"><g style="fill:var(--glow);stroke:var(--glow)" stroke-width="3" stroke-linejoin="round">${forma}</g><g fill="url(#sCue)">${forma}</g>${luz}</g>`;
+    o.push(`<mask id="sMsk${t}"><rect x="-80" y="-20" width="360" height="320" fill="url(#sRev${t})"/></mask>` +
+      `<linearGradient id="sRev${t}" gradientUnits="userSpaceOnUse" x1="0" y1="66" x2="0" y2="284"><stop offset="${n(r - .2)}" stop-color="#fff"/><stop offset="${n(r)}" stop-color="#000"/></linearGradient>` +
+      `<g mask="url(#sMsk${t})" opacity="${op}">${sombra(ESPADACHIN, ESP_LUZ, -62)}${sombra(ELFO, ELF_LUZ, 180)}</g>`);
+  }
+  if (ten.length) o.push(`<path d="${ten.join(" ")}" fill="#04040a" ${glow} stroke-opacity=".75" stroke-width="1.4"/>`);
+  o.push(`<g style="fill:var(--glow);stroke:var(--glow)" stroke-width="2.6" stroke-linejoin="round">${cuerpo}</g>`);   // contorno brillante
+  o.push(`<g fill="url(#sCue)">${cuerpo}</g>`);                                                                         // relleno de sombra
+  if (lin.length) o.push(`<path d="${lin.join(" ")}" fill="none" ${glow} stroke-opacity=".4" stroke-width="1.3" stroke-linecap="round"/>`);
+  if (ven.length) o.push(`<path d="${ven.join(" ")}" fill="none" ${glow} stroke-width="4" stroke-opacity=".7" filter="url(#sVen)"/>` +
+    `<path d="${ven.join(" ")}" fill="none" ${glow} stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/>` +
+    `<path d="${ven.join(" ")}" fill="none" stroke="#fff" stroke-opacity=".75" stroke-width=".6"/>`);
+  if (ray.length) o.push(`<path d="${ray.join(" ")}" fill="none" ${glow} stroke-width="5" filter="url(#sVen)"/>` +
+    `<path d="${ray.join(" ")}" fill="none" stroke="#fff" stroke-width="1.3" stroke-linejoin="round"/>`);
+  o.push(`<path d="M86 28 Q100 22 114 28 L114 37 Q100 32 86 37Z" fill="#000" opacity=".55"/>`);                          // sombra sobre los ojos
+  if (t >= 3) o.push(`<path d="M91 32 Q80 27 70 14 Q82 24 92 34.5Z" filter="url(#fOj)" style="fill:var(--ojo)" opacity=".75"/>`);   // estela del ojo
+  o.push(`<path d="M90 31 L98 34 L97 36.5 L89 33.5Z M110 31 L102 34 L103 36.5 L111 33.5Z" filter="url(#fOj)" style="fill:var(--ojo)"/>`);
+  o.push(`<g filter="url(#sHum)" opacity="${n(.75 + .05 * t)}"><ellipse cx="100" cy="282" rx="${50 + 8 * t}" ry="16" fill="#0e0c1c"/><ellipse cx="${n(100 - lx)}" cy="268" rx="16" ry="14" fill="#100d20"/><ellipse cx="${n(100 + lx)}" cy="270" rx="16" ry="14" fill="#100d20"/><ellipse cx="${n(70 - 4 * t)}" cy="258" rx="10" ry="18" fill="#14112a" opacity=".7"/><ellipse cx="${n(132 + 4 * t)}" cy="254" rx="9" ry="20" fill="#14112a" opacity=".7"/>` +
+    (t >= 2 ? `<ellipse cx="-22" cy="282" rx="44" ry="12" fill="#0e0c1c"/><ellipse cx="222" cy="282" rx="44" ry="12" fill="#0e0c1c"/>` : "") +
+    `<ellipse cx="66" cy="276" rx="24" ry="10" fill="#14112a"/><ellipse cx="136" cy="278" rx="26" ry="10" fill="#14112a"/>` +
+    (t >= 2 ? `<ellipse cx="100" cy="280" rx="${30 + 6 * t}" ry="6" style="fill:var(--glow)" opacity=".25"/>` : "") + `</g>`);
+  if (t >= 3) o.push(BRASAS.slice(0, 4 + (t - 3) * 6).map((b, i) => `<circle cx="${b[0]}" cy="${b[1]}" r="${1 + (i % 3) * .5}" style="fill:var(--glow)" filter="url(#fOj)"/>`).join(""));
+  const vb = t >= 2 ? '-66 -14 332 310" width="300' : '-24 -14 248 310" width="230';
+  return '<svg viewBox="' + vb + '" role="img" aria-label="Tu físico, fase ' + (t + 1) + ' de 6" style="overflow:visible">' + o.join("") + '</svg>';
+}
+function pintarFisico() {
+  const { dias, pts } = puntosFisico();
+  let t = 0; FISICO.forEach((f, i) => { if (pts >= f[0]) t = i; });
+  const sig = FISICO[t + 1];
+  $("fisico").innerHTML = silueta(t);
+  $("fisFase").textContent = "Fase " + (t + 1) + " de 6: " + FISICO[t][1];
+  $("fisBarra").style.width = (sig ? (pts - FISICO[t][0]) / (sig[0] - FISICO[t][0]) * 100 : 100) + "%";
+  $("fisTxt").textContent = dias + (dias === 1 ? " día" : " días") + " entrenados · " + E.prs + " récords · " +
+    (sig ? (sig[0] - pts) + " puntos para la siguiente fase" : "físico máximo");
+}
+function pintarGym() {
+  if (gAbierta && !E.carpetas.some(c => c.id === gAbierta)) gAbierta = null;
+  pintarFisico();
+  const fuera = gAbierta === null;
+  $("gLista").style.display = fuera ? "block" : "none";
+  $("gDentro").style.display = fuera ? "none" : "block";
+  const grupos = E.carpetas.map(c => [c.id, c.nombre]);
+  if (ejDe(0).length) grupos.push([0, "Sin carpeta"]);
+  $("cVacio").style.display = grupos.length ? "none" : "block";
+  $("carpetas").innerHTML = grupos.map(([id, n]) => {
+    const ej = ejDe(id), fechas = ej.flatMap(e => e.reg.map(r => r.f)).sort(), ult = fechas[fechas.length - 1];
+    return '<button class="carp" onclick="abrirCarpeta(' + id + ')"><span class="ico"></span><span class="tit">' + esc(n) +
+      '<div class="dim">' + ej.length + (ej.length === 1 ? " ejercicio" : " ejercicios") + (ult ? " · último entreno " + fCorta(ult) : "") + '</div></span><span class="flecha">›</span></button>';
+  }).join("");
+  if (fuera) return;
+  const c = E.carpetas.find(x => x.id === gAbierta), lista = ejDe(gAbierta);
+  $("cTitulo").textContent = "[" + (c ? c.nombre : "Sin carpeta") + "]";
+  $("cAjustes").style.display = c ? "block" : "none";
+  $("gVacio").style.display = lista.length ? "none" : "block";
+  const recs = lista.filter(e => e.reg.length).length;
+  $("cResumen").textContent = lista.length ? recs + " de " + lista.length + " ejercicios con registros" : "";
+  const opciones = [[0, "Sin carpeta"], ...E.carpetas.map(x => [x.id, x.nombre])];
+  $("ejercicios").innerHTML = lista.map(e => {
+    const v = mejoresPorDia(e), ult = e.reg[e.reg.length - 1], rec = Math.max(0, ...e.reg.map(r => r.kg));
+    const mover = E.carpetas.length ? '<select class="mover" aria-label="Mover a otra carpeta" onchange="moverEjercicio(' + e.id + ',this.value)">' +
+      opciones.map(([id, n]) => '<option value="' + id + '"' + (id === (e.carpeta || 0) ? " selected" : "") + '>' + esc(n) + '</option>').join("") + '</select>' : "";
+    return '<div class="ejer"><div class="fila"><b style="flex:1">' + esc(e.nombre) + '</b>' + mover + '<button class="del" onclick="borrarEjercicio(' + e.id + ')" aria-label="Borrar ejercicio">×</button></div>' +
+      '<div class="dim">' + (ult ? "Récord: " + rec + " kg · Último: " + ult.kg + " kg × " + ult.rep + (v.length > 1 ? " · Progreso: " + signo(v[v.length - 1] - v[0]) + " kg" : "") : "Sin registros todavía") + '</div>' + spark(v) +
+      '<div class="fila"><input id="kg' + e.id + '" inputmode="decimal" placeholder="kg" value="' + (ult ? ult.kg : "") + '"><input id="rep' + e.id + '" inputmode="numeric" placeholder="reps" value="' + (ult ? ult.rep : "") + '">' +
+      '<button class="btn" style="width:auto;margin:0;padding:10px 16px" onclick="registrar(' + e.id + ')">Registrar</button></div></div>';
+  }).join("");
+}
+/* Personaje: dibujo SVG propio que evoluciona con el rango (t = 0 para E ... 5 para S) */
+function avCazador(c, t) {
+  const o = [];
+  if (t >= 5) o.push('<path d="M4 142 L8 90 L18 108 L24 74 L34 142Z M86 142 L96 74 L102 108 L112 90 L116 142Z" fill="#05070d" opacity=".85"/>');
+  if (t >= 3) o.push('<path d="M38 58 L14 138 L106 138 L82 58Z" fill="' + c + '" opacity=".3" stroke="' + c + '" stroke-opacity=".6"/>');
+  o.push('<path d="M44 108 L58 108 L57 140 L40 140Z M62 108 L76 108 L80 140 L63 140Z" fill="#0c1428" stroke="' + c + '" stroke-opacity=".7"/>');
+  o.push('<path d="M36 62 L26 70 L22 104 L32 106 L40 80Z M84 62 L94 70 L98 104 L88 106 L80 80Z" fill="#101b3a" stroke="' + c + '"/>');
+  o.push('<path d="M38 60 L82 60 L86 112 L34 112Z" fill="#0f1a38" stroke="' + c + '" stroke-width="2"/>');
+  if (t >= 2) o.push('<path d="M48 64 L72 64 L68 92 L52 92Z" fill="' + c + '" opacity=".75"/>');
+  o.push('<path d="M60 64 L60 112" stroke="' + c + '" stroke-opacity=".5"/>');
+  o.push('<path d="M36 52 L52 46 L58 64 L44 76Z M84 52 L68 46 L62 64 L76 76Z" fill="#0a1226" stroke="' + c + '"/>');
+  if (t >= 1) o.push('<path d="M26 58 L44 54 L42 66 L24 68Z M94 58 L76 54 L78 66 L96 68Z" fill="' + c + '"/>');
+  o.push('<path d="M91 34 L95 34 L96 100 L93 108 L90 100Z" fill="#dbe9ff" stroke="' + c + '"/><rect x="86" y="100" width="14" height="4" fill="' + c + '"/><rect x="91" y="104" width="4" height="12" fill="#0a1226"/>');
+  o.push('<circle cx="27" cy="108" r="5" fill="#d9b99a"/><circle cx="93" cy="110" r="5" fill="#d9b99a"/>');
+  o.push('<path d="M49 30 Q49 52 60 58 Q71 52 71 30Z" fill="#d9b99a"/>');
+  o.push('<path d="M44 38 L40 16 L50 24 L52 6 L60 22 L68 6 L70 24 L80 16 L76 38 Q70 26 60 28 Q50 26 44 38Z" fill="#090d19" stroke="' + c + '" stroke-opacity=".5"/>');
+  o.push('<path d="M47 34 Q60 28 73 34 L73 44 Q60 40 47 44Z" fill="#04060c" opacity=".92"/>');
+  o.push('<path d="M50 38 L58 41.5 L57 44 L49 40.5Z M70 38 L62 41.5 L63 44 L71 40.5Z" fill="' + c + '" filter="url(#fOj)"/>');
+  o.push('<path d="M55 51 L65 50" stroke="#6b4a3a" stroke-width="1.5" stroke-linecap="round"/>');
+  if (t >= 5) o.push('<path d="M44 20 L50 8 L56 16 L60 4 L64 16 L70 8 L76 20Z" fill="' + c + '"/>');
+  return o.join("");
+}
+function avHechicera(c, t) {
+  const o = [];
+  if (t >= 5) o.push('<circle cx="16" cy="72" r="3" fill="' + c + '"/><circle cx="106" cy="56" r="2.5" fill="' + c + '"/><circle cx="12" cy="112" r="2" fill="' + c + '"/><circle cx="110" cy="104" r="3" fill="' + c + '"/>');
+  if (t >= 3) o.push('<path d="M40 66 L8 142 L112 142 L80 66Z" fill="' + c + '" opacity=".3"/>');
+  o.push('<path d="M42 44 Q38 84 32 108 L52 90 L68 90 L88 108 Q82 84 78 44Z" fill="#241247"/>');
+  o.push('<rect x="93" y="24" width="3" height="118" rx="1.5" fill="#8a6a3a"/><circle cx="94.5" cy="20" r="' + (5.5 + (t >= 3 ? 2 : 0)) + '" fill="' + c + '" filter="url(#fOj)"/>');
+  o.push('<path d="M42 66 L78 66 L98 142 L22 142Z" fill="#1a0f3d" stroke="' + c + '" stroke-width="2"/>');
+  o.push('<path d="M54 66 L66 66 L72 142 L48 142Z" fill="#2c1a5e" stroke="' + c + '" stroke-opacity=".6"/>');
+  o.push('<path d="M40 100 L80 100" stroke="' + c + '" stroke-width="3"/>');
+  if (t >= 2) o.push('<path d="M60 74 L66 82 L60 92 L54 82Z" fill="' + c + '" filter="url(#fOj)"/>');
+  if (t >= 1) o.push('<ellipse cx="38" cy="70" rx="10" ry="6" fill="' + c + '"/><ellipse cx="82" cy="70" rx="10" ry="6" fill="' + c + '"/>');
+  o.push('<path d="M36 70 L24 100 L34 104 L46 78Z M84 70 L96 100 L86 104 L74 78Z" fill="#1a0f3d" stroke="' + c + '"/>');
+  o.push('<circle cx="29" cy="104" r="4.5" fill="#e8cdb8"/><circle cx="94" cy="104" r="4.5" fill="#e8cdb8"/>');
+  o.push('<ellipse cx="60" cy="52" rx="13" ry="15" fill="#e8cdb8"/>');
+  o.push('<path d="M22 40 Q60 26 98 40 Q60 52 22 40Z" fill="#150c33" stroke="' + c + '" stroke-width="1.5"/>');
+  o.push('<path d="M44 38 L52 18 Q58 6 74 2 Q80 2 80 6 Q68 10 68 22 L78 38Z" fill="#150c33" stroke="' + c + '" stroke-width="1.5"/>');
+  o.push('<path d="M45 34 L77 34" stroke="' + c + '" stroke-width="3"/><circle cx="61" cy="34" r="2.5" fill="' + c + '" filter="url(#fOj)"/>');
+  o.push('<path d="M47 46 Q60 52 73 46 L73 50 Q60 56 47 50Z" fill="#05030d" opacity=".6"/>');
+  o.push('<circle cx="54" cy="55" r="3.4" fill="' + c + '" filter="url(#fOj)"/><circle cx="66" cy="55" r="3.4" fill="' + c + '" filter="url(#fOj)"/>');
+  o.push('<path d="M49 52 Q47 49 44 49 M71 52 Q73 49 76 49" fill="none" stroke="' + c + '" stroke-width="1.4" stroke-linecap="round"/>');
+  o.push('<path d="M57 63 Q60 65 63 63" fill="none" stroke="#8a4a5a" stroke-width="1.4" stroke-linecap="round"/>');
+  return o.join("");
+}
+function avSombra(c, t) {
+  const o = [];
+  if (t >= 5) o.push('<path d="M10 142 Q6 100 20 80 Q18 104 30 120Z M110 142 Q114 100 100 80 Q102 104 90 120Z" fill="' + c + '" opacity=".35"/>');
+  if (t >= 3) o.push('<path d="M40 58 L18 140 L30 132 L38 142 L50 132 L60 142 L70 132 L82 142 L90 132 L102 140 L80 58Z" fill="#071418" stroke="' + c + '" stroke-opacity=".6"/>');
+  o.push('<path d="M46 106 L58 106 L56 140 L42 140Z M62 106 L74 106 L78 140 L64 140Z" fill="#0b1f24" stroke="' + c + '" stroke-opacity=".7"/>');
+  o.push('<path d="M42 60 L78 60 L80 110 L40 110Z" fill="#0d262c" stroke="' + c + '" stroke-width="2"/>');
+  o.push('<path d="M42 62 L78 98 M78 62 L42 98" stroke="' + c + '" stroke-opacity=".5" stroke-width="2"/>');
+  if (t >= 2) o.push('<path d="M52 64 L68 64 L64 80 L56 80Z" fill="' + c + '" opacity=".8"/>');
+  if (t >= 1) o.push('<path d="M30 60 L46 56 L44 68 L28 70Z M90 60 L74 56 L76 68 L92 70Z" fill="#123941" stroke="' + c + '"/>');
+  o.push('<path d="M38 62 L28 74 L26 96 L36 98 L42 78Z M82 62 L92 74 L94 96 L84 98 L78 78Z" fill="#0d262c" stroke="' + c + '"/>');
+  o.push('<path d="M31 96 L27 98 L16 62 L22 64Z M89 96 L93 98 L104 62 L98 64Z" fill="#dbe9ff" stroke="' + c + '"/>');
+  o.push('<circle cx="30" cy="98" r="4.5" fill="#0a1a1e" stroke="' + c + '"/><circle cx="90" cy="98" r="4.5" fill="#0a1a1e" stroke="' + c + '"/>');
+  o.push('<path d="M40 56 Q36 14 60 8 Q84 14 80 56 L70 62 Q60 68 50 62Z" fill="#0d262c" stroke="' + c + '" stroke-width="2"/>');
+  o.push('<path d="M47 28 Q60 22 73 28 L72 54 Q60 60 48 54Z" fill="#020a0c"/>');
+  o.push('<path d="M49 46 L71 46 L69 58 Q60 64 51 58Z" fill="#0d262c" stroke="' + c + '" stroke-opacity=".6"/>');
+  o.push('<path d="M50 35 L58 39 L57 42 L49 38Z M70 35 L62 39 L63 42 L71 38Z" fill="' + c + '" filter="url(#fOj)"/>');
+  if (t >= 4) o.push('<path d="M52 12 L56 2 L60 10 L64 2 L68 12Z" fill="' + c + '" opacity=".85"/>');
+  return o.join("");
+}
+function avatar(p, t, w) {
+  const c = ["#4aa3ff", "#b57bff", "#2fe0c0"][p];
+  let s = '<svg viewBox="0 0 120 150" width="' + (w || 170) + '" role="img" aria-label="Tu personaje">';
+  if (t >= 4) s += '<circle cx="60" cy="80" r="62" fill="' + c + '" opacity=".12"/>';
+  s += '<ellipse cx="60" cy="143" rx="38" ry="5" fill="' + (t >= 4 ? c : "#000") + '" opacity=".35"/>';
+  s += [avCazador, avHechicera, avSombra][p](c, t);
+  return s + '</svg>';
+}
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function aviso(txt) {
+  const d = document.createElement("div"); d.textContent = txt; $("aviso").appendChild(d);
+  setTimeout(() => d.remove(), 3200);
+}
+function cerrarNivel() { $("nivelup").classList.remove("on"); }
+
+/* Navegación entre pantallas */
+document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
+  if (b.dataset.p === "gimnasio" && b.classList.contains("on") && gAbierta !== null) abrirCarpeta(null);   // pulsar otra vez: volver a las carpetas
+  document.querySelectorAll("nav button").forEach(x => x.classList.toggle("on", x === b));
+  document.querySelectorAll(".pant").forEach(p => p.classList.toggle("on", p.id === "p-" + b.dataset.p));
+  if (b.dataset.p === "ajustes") $("aNombre").value = E.nombre;
+});
+
+/* Ajustes */
+function guardarNombre() { E.nombre = $("aNombre").value.trim() || "Jugador"; guardar(); aviso("Nombre guardado"); }
+function exportar() {
+  const t = $("copia"); t.value = JSON.stringify(E); t.select();
+  if (navigator.clipboard) navigator.clipboard.writeText(t.value).then(() => aviso("Copiado"), () => aviso("Copia el texto manualmente"));
+  else aviso("Copia el texto manualmente");
+}
+function importar() {
+  try {
+    const d = JSON.parse($("copia").value);
+    if (!d.stats || !d.misiones || !d.nivel) throw 0;
+    E = d; migrar(); guardar(); aviso("Progreso importado");
+  } catch (e) { aviso("El texto no es una copia válida"); }
+}
+let reset = false;
+function reiniciar() {                      // confirmación dentro de la página (sin confirm())
+  const b = $("btnReset");
+  if (!reset) { reset = true; b.textContent = "Pulsa otra vez para confirmar"; setTimeout(() => { reset = false; b.textContent = "Borrar todo el progreso"; }, 4000); return; }
+  E = estadoInicial(); migrar(); gAbierta = null; reset = false; b.textContent = "Borrar todo el progreso"; guardar();
+}
+
+/* Instalable y sin conexión (PWA) */
+if ("serviceWorker" in navigator && location.protocol.startsWith("http")) navigator.serviceWorker.register("sw.js").catch(() => {});
+
+/* Arranque */
+$("nStat").innerHTML = STATS.map(s => "<option>" + s + "</option>").join("");
+$("nDias").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => '<label><input type="checkbox" value="' + d + '" checked>' + "DLMXJVS"[d] + '</label>').join("");
+revisarDia();
+try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", pintar); } catch (e) {}
+pintar();
+
+/* Partículas flotantes de fondo (se desactivan si el móvil pide menos movimiento) */
+(function () {
+  const cv = $("particulas"), cx = cv.getContext("2d");
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const ps = Array.from({ length: 45 }, () => ({ x: Math.random(), y: Math.random(), r: Math.random() * 2 + 0.5, v: Math.random() * 0.0004 + 0.0001 }));
+  function dibujar() {
+    if (cv.width !== innerWidth) cv.width = innerWidth;
+    if (cv.height !== innerHeight) cv.height = innerHeight;
+    cx.clearRect(0, 0, cv.width, cv.height);
+    cx.fillStyle = getComputedStyle(document.body).getPropertyValue("--glow").trim() || "#4aa3ff";
+    cx.globalAlpha = 0.5;
+    ps.forEach(q => { q.y -= q.v; if (q.y < 0) q.y = 1; cx.beginPath(); cx.arc(q.x * cv.width, q.y * cv.height, q.r, 0, 7); cx.fill(); });
+    requestAnimationFrame(dibujar);
+  }
+  dibujar();
+})();
+</script>
+</body>
+</html>
