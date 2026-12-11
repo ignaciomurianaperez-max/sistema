@@ -50,6 +50,11 @@ nav button.on{color:var(--glow);box-shadow:inset 0 2px 0 var(--glow)}
 #aviso{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;max-width:456px;margin:0 auto;z-index:5;pointer-events:none}
 #aviso div{background:var(--panel);border:1px solid var(--glow);padding:10px 14px;margin-bottom:6px;border-radius:3px;box-shadow:0 0 14px var(--glow)}
 #nivelup,#penal{position:fixed;inset:0;background:#050914ee;display:none;align-items:center;justify-content:center;text-align:center;z-index:9;padding:24px}
+#tuto{position:fixed;inset:0;background:#050914ee;display:none;align-items:center;justify-content:center;z-index:10;padding:20px}#tuto.on{display:flex}
+#tuto .win{background:var(--panel);width:100%;max-width:420px;max-height:calc(100vh - 40px);overflow-y:auto;animation:pulso .5s ease-out}
+#tuto ul{margin:6px 0 4px;padding-left:20px}#tuto li{margin:6px 0}#tuto li::marker{color:var(--glow)}#tuto b{color:var(--glow)}
+.tuPuntos{display:flex;justify-content:center;gap:8px;margin:14px 0 6px}.tuPuntos i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--glow)}.tuPuntos i.on{background:var(--glow);box-shadow:0 0 8px var(--glow)}
+#tuto .fila .btn{margin-top:0}#tuto .volver{display:block;margin:8px auto 0}
 #nivelup.on,#penal.on{display:flex}#penal .win{border-color:var(--bad);box-shadow:0 0 24px var(--bad)}#penal h2{color:var(--bad)}.pt{background:var(--line);color:#fff;border:0;border-radius:3px;font:inherit;font-weight:700;width:34px;height:34px;cursor:pointer}.sub{color:var(--dim);font-size:15px;margin:-4px 0 6px}.lado{position:relative;overflow:hidden}.lado>*{position:relative;z-index:1}.lado>svg.fondo{position:absolute;z-index:0;top:-10px;right:-34px;width:min(50%,210px);height:auto;overflow:visible;transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 0 6px var(--glow))}.lado>h2{max-width:68%}.hero{text-align:center;position:relative;overflow:hidden}.hero>*{position:relative;z-index:1}.hero>svg.rincon2{position:absolute;z-index:0;top:-6px;right:-30px;width:min(44%,170px);height:auto;transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 0 6px var(--glow))}.hero>svg.rincon{position:absolute;z-index:0;top:-6px;left:-30px;width:min(44%,170px);height:auto;transform:rotate(-8deg);pointer-events:none;filter:drop-shadow(0 0 6px var(--glow))}.hero svg{filter:drop-shadow(0 0 10px var(--glow))}.elige{display:flex;gap:8px}.ejer{padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}.ejer:last-child{border:0}.fila{display:flex;gap:8px;align-items:center;justify-content:space-between}.fila input{flex:1;min-width:0;margin-top:0}.ejer>.fila:last-child{margin-top:8px}.dias{display:flex;gap:6px;margin-top:8px}.dias label{flex:1;text-align:center;border:1px solid var(--line);border-radius:3px;padding:10px 0;cursor:pointer}.dias input{display:none}.dias label:has(input:checked){background:var(--line);color:#fff}.logros{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.logro{border:1px solid var(--line);padding:4px 10px;border-radius:3px;opacity:.4}.logro.on{opacity:1;color:var(--glow);box-shadow:0 0 8px var(--glow)}.btn.sec.on{background:var(--line);color:#fff}
 .carp{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 0;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent);color:var(--text);font:inherit;cursor:pointer}.carp:last-child{border:0}
 .carp .ico{flex:none;width:34px;height:24px;margin-top:6px;border:2px solid var(--glow);border-radius:2px 4px 3px 3px;position:relative;box-shadow:0 0 8px color-mix(in srgb,var(--glow) 50%,transparent)}
@@ -74,6 +79,12 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
 <div id="aviso"></div>
 <div id="nivelup"><div class="win"><h2>[Sistema] Has subido de nivel</h2><div id="nuEvo" style="display:flex;justify-content:center;align-items:center;gap:8px"></div><b id="nuNivel"></b><p id="nuRango" class="dim"></p><button class="btn" onclick="cerrarNivel()">Continuar</button></div></div>
 <div id="penal"><div class="win"><h2>[Zona de penalización]</h2><p id="penTxt"></p><button class="btn" onclick="$('penal').classList.remove('on')">Entendido</button></div></div>
+<div id="tuto" role="dialog" aria-modal="true" aria-labelledby="tuTit"><div class="win">
+  <div class="dim" id="tuPaso"></div><h2 id="tuTit"></h2><div id="tuTxt"></div>
+  <div class="tuPuntos" id="tuPuntos"></div>
+  <div class="fila"><button class="btn sec" id="tuAtras" onclick="pasoTuto(-1)">Anterior</button><button class="btn" id="tuSig" onclick="pasoTuto(1)">Siguiente</button></div>
+  <button class="volver" id="tuSaltar" onclick="cerrarTuto()">Saltar tutorial</button>
+</div></div>
 
 <main>
   <section id="p-estado" class="pant on">
@@ -128,7 +139,8 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
       <input id="aNombre" maxlength="20" placeholder="Tu nombre">
       <button class="btn" onclick="guardarNombre()">Guardar nombre</button>
       <button class="btn sec" id="btnSonido" onclick="alternarSonido()"></button>
-      <button class="btn sec" id="btnModo" onclick="alternarModo()"></button></div>
+      <button class="btn sec" id="btnModo" onclick="alternarModo()"></button>
+      <button class="btn sec" onclick="abrirTuto()">Ver el tutorial otra vez</button></div>
     <div class="win"><h2>Copia de seguridad</h2>
       <p class="dim">Genera el texto, cópialo y pégalo en el otro dispositivo para importarlo.</p>
       <textarea id="copia" placeholder="Aquí aparece tu progreso"></textarea>
@@ -643,6 +655,57 @@ function aviso(txt) {
 }
 function cerrarNivel() { $("nivelup").classList.remove("on"); }
 
+/* Tutorial: sale una sola vez (la primera vez que abres la app). Se puede volver a ver desde Ajustes */
+const TUTO = [
+  ["[Sistema] Has sido elegido como Jugador",
+    "<p>Esta aplicación convierte tus hábitos y tu entrenamiento en un juego. Cumples misiones, ganas <b>XP</b>, subes de <b>nivel</b> y tu personaje se hace más fuerte.</p>" +
+    "<p>Tiene 4 pestañas en la barra de abajo. Te las explico en un momento.</p>"],
+  ["Pestaña Estado",
+    "<ul><li><b>Nivel y rango</b>: tu nivel, la barra de XP y la racha de días cumpliendo. El rango va de E a S.</li>" +
+    "<li><b>Personaje</b>: elige entre Cazador, Hechicera o Sombra. Evoluciona al subir de rango y la interfaz cambia de azul a violeta y a dorado.</li>" +
+    "<li><b>Estadísticas</b>: Fuerza, Estabilidad, Vitalidad, Inteligencia y Disciplina. Cada nivel te da " + PUNTOS_NIVEL + " puntos para repartir con el botón +.</li>" +
+    "<li><b>Registro</b>: tus totales y los logros desbloqueados.</li></ul>"],
+  ["Pestaña Misiones",
+    "<ul><li>Son tus <b>misiones diarias</b>. Márcala con el cuadro cuando la cumplas: ganas XP y +1 en su estadística. Lo hecho no se deshace.</li>" +
+    "<li>Crea las tuyas abajo: elige la estadística, la dificultad (fácil " + XP_DIF["fácil"] + ", media " + XP_DIF.media + " y difícil " + XP_DIF["difícil"] + " XP) y los días de la semana.</li>" +
+    "<li>Edítalas con ✎ y bórralas con ×.</li>" +
+    "<li><b>Cuidado</b>: cada misión que no cumplas te quita " + PENALIZACION + " XP al día siguiente y tu racha vuelve a 0.</li></ul>"],
+  ["Pestaña Gimnasio: tu físico",
+    "<ul><li>Arriba está tu <b>silueta</b>. Gana músculo y energía en 6 fases, hasta Monarca del hierro.</li>" +
+    "<li>Cada día que registras una serie suma 1 punto, y cada <b>récord</b> suma 2.</li>" +
+    "<li>Desde la fase 3 aparecen a tu lado tus <b>sombras guerreras</b>, que se completan en la última fase.</li></ul>"],
+  ["Gimnasio: carpetas",
+    "<ul><li>Organiza tus ejercicios en <b>carpetas</b>, por ejemplo Pecho, Pierna o Día A. Créalas con «Nueva carpeta».</li>" +
+    "<li>Entra en una carpeta para añadir ejercicios. En cada ejercicio escribe los <b>kg</b> y las <b>repeticiones</b> y pulsa Registrar. Verás tu récord, tu progreso y una gráfica.</li>" +
+    "<li>Si superas tu récord ganas +" + PR_XP + " XP y Fuerza +1 (una vez al día por ejercicio).</li>" +
+    "<li>Usa el desplegable de cada ejercicio para <b>moverlo</b> a otra carpeta. Si borras una carpeta, sus ejercicios pasan a «Sin carpeta» y no pierdes nada.</li>" +
+    "<li>Vuelve a la lista con «‹ Carpetas» o pulsando otra vez Gimnasio.</li></ul>"],
+  ["Pestaña Ajustes",
+    "<ul><li>Cambia tu <b>nombre</b>, el sonido y la vibración, y la apariencia (clara u oscura).</li>" +
+    "<li><b>Copia de seguridad</b>: genera un texto con tu progreso y pégalo en otro dispositivo para pasarlo.</li>" +
+    "<li>Desde aquí puedes volver a ver este tutorial cuando quieras.</li></ul>" +
+    "<p>Ya lo sabes todo, Jugador. <b>Prepárate para ser fuerte.</b></p>"]
+];
+let tuPaso = 0;
+function abrirTuto() { tuPaso = 0; pintarTuto(); $("tuto").classList.add("on"); }
+function pasoTuto(d) {
+  if (tuPaso + d >= TUTO.length) return cerrarTuto();
+  tuPaso = Math.max(0, tuPaso + d); pintarTuto();
+}
+function pintarTuto() {
+  const [tit, txt] = TUTO[tuPaso], ult = tuPaso === TUTO.length - 1;
+  $("tuPaso").textContent = "Tutorial · " + (tuPaso + 1) + " de " + TUTO.length;
+  $("tuTit").textContent = tit; $("tuTxt").innerHTML = txt;
+  $("tuPuntos").innerHTML = TUTO.map((_, i) => '<i class="' + (i === tuPaso ? "on" : "") + '"></i>').join("");
+  $("tuAtras").style.visibility = tuPaso ? "visible" : "hidden";
+  $("tuSig").textContent = ult ? "Empezar" : "Siguiente";
+  $("tuSaltar").style.visibility = ult ? "hidden" : "visible";
+}
+function cerrarTuto() {
+  $("tuto").classList.remove("on");
+  if (!E.tutorial) { E.tutorial = true; guardar(); }
+}
+
 /* Navegación entre pantallas */
 document.querySelectorAll("nav button").forEach(b => b.onclick = () => {
   if (b.dataset.p === "gimnasio" && b.classList.contains("on") && gAbierta !== null) abrirCarpeta(null);   // pulsar otra vez: volver a las carpetas
@@ -681,6 +744,7 @@ $("nDias").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => '<label><input type="check
 revisarDia();
 try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", pintar); } catch (e) {}
 pintar();
+if (!E.tutorial) abrirTuto();                         // solo la primera vez
 
 /* Partículas flotantes de fondo (se desactivan si el móvil pide menos movimiento) */
 (function () {
