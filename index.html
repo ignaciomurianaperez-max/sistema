@@ -771,58 +771,16 @@ revisarDia();
 try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", pintar); } catch (e) {}
 pintar();
 
-/* Pantalla de inicio: al pulsar Comenzar la estatua ríe y se pasa a la app (el tutorial sale después, solo la primera vez) */
+/* Pantalla de inicio: al pulsar Comenzar la estatua se ilumina y sonríe, y se pasa a la app (el tutorial sale después, solo la primera vez) */
 function comenzar() {
   const ini = $("inicio");
   if (ini.classList.contains("rie")) return;
   ini.classList.add("rie");
   $("inTxt").textContent = "[Sistema] Bienvenido, " + E.nombre + ".";
-  risa();
   setTimeout(() => {
     ini.classList.add("fuera");
     setTimeout(() => { ini.style.display = "none"; if (!E.tutorial) abrirTuto(); }, 900);
   }, 3300);
-}
-function risa() {
-  if (!E.sonido) return;
-  if (navigator.vibrate) navigator.vibrate([120, 80, 120, 200, 60, 60, 60, 60, 60, 60, 60, 60, 300]);
-  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}   // desbloquea el audio dentro del toque (iPhone)
-  const audio = new Audio("audio/risa.mp3");               // si pones tu propio audio en audio/risa.mp3 se usa ese
-  audio.play().catch(risaSintetica);
-}
-function risaSintetica() {                                  // risa grave y maligna generada con Web Audio: «je… je… ja ja ja ja jaaa»
-  try {
-    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-    const sr = ac.sampleRate, t0 = ac.currentTime + 0.05;
-    const salida = ac.createGain(); salida.gain.value = 0.55; salida.connect(ac.destination);
-    const eco = ac.createConvolver(), ir = ac.createBuffer(2, sr * 2.4, sr);   // reverberación de templo
-    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); }
-    eco.buffer = ir; const humedo = ac.createGain(); humedo.gain.value = 0.4;
-    salida.connect(eco); eco.connect(humedo); humedo.connect(ac.destination);
-    const ws = ac.createWaveShaper(), curva = new Float32Array(1024);              // un poco de distorsión para que suene ronca
-    for (let i = 0; i < 1024; i++) curva[i] = Math.tanh(3 * (i / 512 - 1));
-    ws.curve = curva;
-    [[650, 5, 1], [1080, 6, .7], [2600, 8, .25]].forEach(([f, q, g]) => {        // formantes de la vocal «a»
-      const bp = ac.createBiquadFilter(), gg = ac.createGain();
-      bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q; gg.gain.value = g * 2.2;
-      ws.connect(bp); bp.connect(gg); gg.connect(salida);
-    });
-    const ruido = ac.createBuffer(1, sr, sr), rd = ruido.getChannelData(0);
-    for (let i = 0; i < sr; i++) rd[i] = Math.random() * 2 - 1;
-    const SILABAS = [[0, .24, 112], [.44, .24, 110], [.82, .17, 132], [1.02, .16, 142], [1.21, .16, 148], [1.4, .16, 146], [1.59, .16, 140], [1.78, .16, 134], [1.97, .16, 126], [2.17, .85, 122]];
-    SILABAS.forEach(([ini, dur, p]) => {
-      const t = t0 + ini, env = ac.createGain();
-      env.gain.setValueAtTime(0.0001, t); env.gain.exponentialRampToValueAtTime(0.5, t + 0.025); env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
-      env.connect(ws);
-      [[p, "sawtooth", .6], [p / 2, "sawtooth", .5], [p * 1.01, "square", .15]].forEach(([f, tipo, g]) => {   // voz + octava grave
-        const o = ac.createOscillator(), og = ac.createGain();
-        o.type = tipo; o.frequency.setValueAtTime(f * 1.08, t); o.frequency.exponentialRampToValueAtTime(f * (dur > .5 ? .62 : .88), t + dur);
-        og.gain.value = g; o.connect(og); og.connect(env); o.start(t); o.stop(t + dur + 0.05);
-      });
-      const n = ac.createBufferSource(), ng = ac.createGain();                     // aliento
-      n.buffer = ruido; ng.gain.value = .35; n.connect(ng); ng.connect(env); n.start(t); n.stop(t + dur + 0.05);
-    });
-  } catch (e) {}
 }
 
 /* Partículas flotantes de fondo (se desactivan si el móvil pide menos movimiento) */
