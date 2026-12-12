@@ -71,11 +71,37 @@ body[data-modo="claro"]{--bg:#e9efff;--panel:#ffffff;--line:#2a5bd7;--glow:#1d5f
 body[data-modo="claro"][data-tema="violeta"]{--line:#6a2fd0;--glow:#6a2fd0}
 body[data-modo="claro"][data-tema="dorado"]{--line:#b8860b;--glow:#9a6600}
 body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,transparent)}
+/* Pantalla de inicio: la estatua seria en la penumbra; al pulsar Comenzar, se ilumina y ríe */
+#inicio{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 20px) 24px calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center;color:#dce8ff;background:radial-gradient(ellipse at 50% 38%,#0d1a3a,#02040a 68%);transition:opacity .9s ease}
+#inicio.fuera{opacity:0;pointer-events:none}
+#inicio::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 40%,#ff2a4a55,transparent 65%);opacity:0;transition:opacity .4s}
+#inicio.rie::after{opacity:1;animation:destello .35s 6 alternate}
+.estatua{position:relative;width:min(84vw,54vh,420px);aspect-ratio:1;-webkit-mask:radial-gradient(circle at 50% 45%,#000 50%,transparent 71%);mask:radial-gradient(circle at 50% 45%,#000 50%,transparent 71%)}
+.estatua img{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.42) saturate(.5) contrast(1.15);transition:filter 1.4s ease}
+.estatua .sombra{position:absolute;inset:0;background:linear-gradient(to top,#02040a 49%,#02040aee 56%,transparent 64%);transition:opacity 1.1s ease .15s}
+.estatua .ojo{position:absolute;top:35.6%;width:4.6%;aspect-ratio:1;border-radius:50%;background:#ffd27a;box-shadow:0 0 10px 4px #ff8a00,0 0 26px 8px #ff6a0066;transform:translate(-50%,-50%);opacity:.6;animation:latido 3.2s ease-in-out infinite;transition:transform .5s,opacity .5s}
+#inicio.rie .estatua{animation:temblor .09s linear infinite}
+#inicio.rie .estatua img{filter:brightness(1.08) saturate(1.25) contrast(1.1)}
+#inicio.rie .estatua .sombra{opacity:0}
+#inicio.rie .estatua .ojo{opacity:1;transform:translate(-50%,-50%) scale(1.9);animation:none}
+#inicio h1{font-size:40px;letter-spacing:10px;margin:0;color:#4aa3ff;text-shadow:0 0 18px #4aa3ff}
+#inicio p{margin:0;color:#7d93c4;min-height:1.4em}
+#inicio .btn{width:auto;min-width:220px;padding:14px 34px;font-size:20px;letter-spacing:3px;text-transform:uppercase;background:#2a5bd7;border-color:#4aa3ff;box-shadow:0 0 18px #4aa3ff88;margin-top:6px}
+#inicio.rie .btn{opacity:0;transition:opacity .3s}
+@keyframes latido{50%{opacity:.95;box-shadow:0 0 14px 6px #ff8a00,0 0 34px 10px #ff6a0088}}
+@keyframes temblor{0%{transform:translate(0,0)}25%{transform:translate(-2px,1px)}50%{transform:translate(2px,-1px)}75%{transform:translate(-1px,-2px)}100%{transform:translate(1px,2px)}}
+@keyframes destello{from{opacity:.25}to{opacity:1}}
 </style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="fOj" x="-60%" y="-150%" width="220%" height="400%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
 <canvas id="particulas"></canvas>
+<div id="inicio">
+  <div class="estatua"><img src="img/estatua.jpg" alt="La estatua del templo"><div class="sombra"></div><span class="ojo" style="left:39.5%"></span><span class="ojo" style="left:61.6%"></span></div>
+  <h1>SISTEMA</h1>
+  <p id="inTxt">[Sistema] Has sido elegido. ¿Aceptas?</p>
+  <button class="btn" id="btnComenzar" onclick="comenzar()">Comenzar</button>
+</div>
 <div id="aviso"></div>
 <div id="nivelup"><div class="win"><h2>[Sistema] Has subido de nivel</h2><div id="nuEvo" style="display:flex;justify-content:center;align-items:center;gap:8px"></div><b id="nuNivel"></b><p id="nuRango" class="dim"></p><button class="btn" onclick="cerrarNivel()">Continuar</button></div></div>
 <div id="penal"><div class="win"><h2>[Zona de penalización]</h2><p id="penTxt"></p><button class="btn" onclick="$('penal').classList.remove('on')">Entendido</button></div></div>
@@ -744,7 +770,60 @@ $("nDias").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => '<label><input type="check
 revisarDia();
 try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", pintar); } catch (e) {}
 pintar();
-if (!E.tutorial) abrirTuto();                         // solo la primera vez
+
+/* Pantalla de inicio: al pulsar Comenzar la estatua ríe y se pasa a la app (el tutorial sale después, solo la primera vez) */
+function comenzar() {
+  const ini = $("inicio");
+  if (ini.classList.contains("rie")) return;
+  ini.classList.add("rie");
+  $("inTxt").textContent = "[Sistema] Bienvenido, " + E.nombre + ".";
+  risa();
+  setTimeout(() => {
+    ini.classList.add("fuera");
+    setTimeout(() => { ini.style.display = "none"; if (!E.tutorial) abrirTuto(); }, 900);
+  }, 3300);
+}
+function risa() {
+  if (!E.sonido) return;
+  if (navigator.vibrate) navigator.vibrate([120, 80, 120, 200, 60, 60, 60, 60, 60, 60, 60, 60, 300]);
+  try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); ac.resume(); } catch (e) {}   // desbloquea el audio dentro del toque (iPhone)
+  const audio = new Audio("audio/risa.mp3");               // si pones tu propio audio en audio/risa.mp3 se usa ese
+  audio.play().catch(risaSintetica);
+}
+function risaSintetica() {                                  // risa grave y maligna generada con Web Audio: «je… je… ja ja ja ja jaaa»
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const sr = ac.sampleRate, t0 = ac.currentTime + 0.05;
+    const salida = ac.createGain(); salida.gain.value = 0.55; salida.connect(ac.destination);
+    const eco = ac.createConvolver(), ir = ac.createBuffer(2, sr * 2.4, sr);   // reverberación de templo
+    for (let c = 0; c < 2; c++) { const d = ir.getChannelData(c); for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 3); }
+    eco.buffer = ir; const humedo = ac.createGain(); humedo.gain.value = 0.4;
+    salida.connect(eco); eco.connect(humedo); humedo.connect(ac.destination);
+    const ws = ac.createWaveShaper(), curva = new Float32Array(1024);              // un poco de distorsión para que suene ronca
+    for (let i = 0; i < 1024; i++) curva[i] = Math.tanh(3 * (i / 512 - 1));
+    ws.curve = curva;
+    [[650, 5, 1], [1080, 6, .7], [2600, 8, .25]].forEach(([f, q, g]) => {        // formantes de la vocal «a»
+      const bp = ac.createBiquadFilter(), gg = ac.createGain();
+      bp.type = "bandpass"; bp.frequency.value = f; bp.Q.value = q; gg.gain.value = g * 2.2;
+      ws.connect(bp); bp.connect(gg); gg.connect(salida);
+    });
+    const ruido = ac.createBuffer(1, sr, sr), rd = ruido.getChannelData(0);
+    for (let i = 0; i < sr; i++) rd[i] = Math.random() * 2 - 1;
+    const SILABAS = [[0, .24, 112], [.44, .24, 110], [.82, .17, 132], [1.02, .16, 142], [1.21, .16, 148], [1.4, .16, 146], [1.59, .16, 140], [1.78, .16, 134], [1.97, .16, 126], [2.17, .85, 122]];
+    SILABAS.forEach(([ini, dur, p]) => {
+      const t = t0 + ini, env = ac.createGain();
+      env.gain.setValueAtTime(0.0001, t); env.gain.exponentialRampToValueAtTime(0.5, t + 0.025); env.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      env.connect(ws);
+      [[p, "sawtooth", .6], [p / 2, "sawtooth", .5], [p * 1.01, "square", .15]].forEach(([f, tipo, g]) => {   // voz + octava grave
+        const o = ac.createOscillator(), og = ac.createGain();
+        o.type = tipo; o.frequency.setValueAtTime(f * 1.08, t); o.frequency.exponentialRampToValueAtTime(f * (dur > .5 ? .62 : .88), t + dur);
+        og.gain.value = g; o.connect(og); og.connect(env); o.start(t); o.stop(t + dur + 0.05);
+      });
+      const n = ac.createBufferSource(), ng = ac.createGain();                     // aliento
+      n.buffer = ruido; ng.gain.value = .35; n.connect(ng); ng.connect(env); n.start(t); n.stop(t + dur + 0.05);
+    });
+  } catch (e) {}
+}
 
 /* Partículas flotantes de fondo (se desactivan si el móvil pide menos movimiento) */
 (function () {

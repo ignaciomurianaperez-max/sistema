@@ -1,6 +1,6 @@
 /* Service worker de Sistema. Sube el número de VERSION cuando publiques cambios para forzar la actualización. */
-const VERSION = "sistema-v2";
-const ARCHIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png"];
+const VERSION = "sistema-v3";
+const ARCHIVOS = ["./", "./index.html", "./manifest.webmanifest", "./img/estatua.jpg","./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
