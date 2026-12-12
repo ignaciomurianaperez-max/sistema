@@ -119,6 +119,8 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
       <div class="nivel"><b id="nivel"></b><span class="dim">nivel</span><span class="rango" id="rango"></span></div>
       <div class="barra"><i id="xpBarra"></i></div>
       <div class="dim"><span id="xpTxt"></span> · racha: <span id="racha"></span> días</div>
+      <div class="barra"><i id="enBarra" style="background:linear-gradient(90deg,#14806a,var(--ok))"></i></div>
+      <div class="dim" id="enTxt"></div>
     </div>
     <div class="win hero"><svg class="rincon2" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="gF3" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".55" stop-color="#050914"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></linearGradient><linearGradient id="gL3" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".55" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></linearGradient></defs><g fill="url(#gF3)" stroke="url(#gL3)" stroke-width="1.5" stroke-linejoin="round"><path d="M24 200 L40 158 L78 134 L122 134 L162 158 L178 200Z"/><path d="M78 100 L122 100 L128 132 L100 146 L72 132Z"/><path d="M62 94 L82 50 Q92 26 116 10 L126 16 Q110 30 114 48 L138 94 L170 104 L100 112 L30 104Z"/></g><ellipse cx="89" cy="122" rx="5" ry="5.5" filter="url(#fOj)" style="fill:var(--ojo)"/><ellipse cx="111" cy="122" rx="5" ry="5.5" filter="url(#fOj)" style="fill:var(--ojo)"/><path d="M82 117 Q80 114 77 114 M118 117 Q120 114 123 114" fill="none" style="stroke:var(--ojo)" stroke-width="1.6" stroke-linecap="round"/><path d="M32 60 L48 200" fill="none" style="stroke:var(--glow)" stroke-opacity=".85" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="50" r="9" filter="url(#fOj)" style="fill:var(--ojo)" fill-opacity=".7"/></svg><svg class="rincon" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="gF2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".55" stop-color="#050914"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></linearGradient><linearGradient id="gL2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".55" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></linearGradient></defs><g fill="url(#gF2)" stroke="url(#gL2)" stroke-width="1.5" stroke-linejoin="round"><path d="M8 200 L16 146 L50 114 L82 102 L118 102 L150 114 L184 146 L192 200Z"/><path d="M100 6 L132 28 L142 68 L132 104 L100 120 L68 104 L58 68 L68 28Z"/></g><path d="M70 62 Q100 44 130 62 L126 98 Q100 114 74 98Z" fill="#02050c" stroke="none"/><path d="M70 62 Q100 44 130 62" fill="none" style="stroke:var(--glow)" stroke-opacity=".6" stroke-width="1.5"/><path d="M74 67 L94 76 L92 82 L72 73Z M126 67 L106 76 L108 82 L128 73Z" filter="url(#fOj)" style="fill:var(--ojo)"/></svg><h2>[Personaje]</h2><div id="avatar"></div><div class="dim" id="fase"></div><div class="elige" id="elige"></div></div>
     <div class="win"><h2>[Estadísticas]</h2><p class="dim" id="puntos"></p><div id="stats"></div></div>
@@ -191,6 +193,11 @@ const FISICO = [[0, "Principiante"], [5, "Constante"], [15, "Atleta"], [30, "Gue
 const PUNTOS_NIVEL = 5;                               // puntos de estadística libres por cada nivel
 const BONO_NIVEL = 1;                                 // al subir de nivel, TODAS las estadísticas suben esto
 const PUNTOS_DIARIA = 3;                              // puntos libres al completar la misión diaria (todas las misiones de hoy), una vez al día
+/* Energía: cada misión cuesta esfuerzo y fallar te desgasta. A 0 quedas agotado (XP a la mitad). La misión diaria la recupera por completo */
+const ENERGIA_BASE = 100, ENERGIA_POR_VIT = 10;       // máximo = base + 10 por cada punto de Vitalidad por encima de 1
+const COSTE_ENERGIA = { "fácil": 5, "media": 10, "difícil": 20 };   // energía que gasta cada misión
+const ENERGIA_PENAL = 15;                             // energía que pierdes por cada misión no cumplida
+const XP_AGOTADO = 0.5;                               // multiplicador de XP cuando la energía está a 0
 const PR_XP = 15;                                    // XP por batir un récord personal
 const PERSONAJES = ["Cazador", "Hechicera", "Sombra"];   // personajes que puedes elegir
 const TITULOS = { E: "El cazador más débil", D: "Cazador en ascenso", C: "Cazador de mazmorras", B: "Cazador de élite", A: "Cazador de rango nacional", S: "Monarca" };
@@ -199,6 +206,7 @@ const PENALIZACION = 30;                              // XP que pierdes por misi
 const xpParaSubir = n => Math.round(100 * Math.pow(n, 1.5)); // XP necesaria en el nivel n
 const RANGOS = [[75,"S"],[50,"A"],[35,"B"],[20,"C"],[10,"D"],[1,"E"]];
 const rangoDe = n => RANGOS.find(r => n >= r[0])[1];
+const energiaMax = () => ENERGIA_BASE + ENERGIA_POR_VIT * (E.stats.Vitalidad - 1);
 
 /* ============ 2. GUARDADO (aislado: aquí se cambiará por Firebase) ============ */
 const Almacen = {
@@ -243,6 +251,8 @@ function migrar() {                                 // rellena campos nuevos en 
   E.mejorRacha = Math.max(E.mejorRacha || 0, E.racha || 0);
   if (E.sonido === undefined) E.sonido = true;
   if (!["auto", "oscuro", "claro"].includes(E.modo)) E.modo = "auto";
+  if (typeof E.energia !== "number") E.energia = energiaMax();
+  E.energia = Math.max(0, Math.min(E.energia, energiaMax()));
 }
 migrar();
 
@@ -266,11 +276,13 @@ function alternar(id) {
   const m = E.misiones.find(x => x.id === id);
   if (m.hecha) return aviso("[Sistema] Esa misión ya está completada");   // como en la serie, lo hecho no se deshace
   m.hecha = true;
-  const xp = XP_DIF[m.dif];
+  const agotado = E.energia <= 0;
+  const xp = Math.round(XP_DIF[m.dif] * (agotado ? XP_AGOTADO : 1));
+  E.energia = Math.max(0, E.energia - COSTE_ENERGIA[m.dif]);
   E.total++; E.stats[m.stat]++;
   sonido("ok");
   ganarXP(xp);
-  aviso("[Sistema] Misión completada: +" + xp + " XP, " + m.stat + " +1");
+  aviso("[Sistema] Misión completada: +" + xp + " XP" + (agotado ? " (agotado: la mitad)" : "") + ", " + m.stat + " +1");
   revisarDiaria();
   guardar();
 }
@@ -284,8 +296,8 @@ const CAJA = [
 function revisarDiaria() {
   const lista = E.misiones.filter(m => enDia(m, new Date().getDay()));
   if (!lista.length || !lista.every(m => m.hecha) || E.diaria === hoy()) return;
-  E.diaria = hoy(); E.diarias++; E.puntos += PUNTOS_DIARIA;
-  aviso("[Sistema] ¡Misión diaria completada! +" + PUNTOS_DIARIA + " puntos por repartir", 6000);
+  E.diaria = hoy(); E.diarias++; E.puntos += PUNTOS_DIARIA; E.energia = energiaMax();
+  aviso("[Sistema] ¡Misión diaria completada! +" + PUNTOS_DIARIA + " puntos por repartir y energía recuperada", 6000);
   aviso("[Sistema] Caja misteriosa: " + CAJA[Math.floor(Math.random() * CAJA.length)](), 6000);
 }
 /* Al abrir la app: se evalúa cada día que ha pasado desde la última vez */
@@ -301,7 +313,8 @@ function revisarDia() {
   else if (falladas > 0) E.racha = 0;
   if (falladas > 0) {
     E.xp = Math.max(0, E.xp - falladas * PENALIZACION);
-    $("penTxt").textContent = "No completaste la misión diaria (" + falladas + " sin cumplir). Penalización: -" + falladas * PENALIZACION + " XP.";
+    E.energia = Math.max(0, E.energia - falladas * ENERGIA_PENAL);
+    $("penTxt").textContent = "No completaste la misión diaria (" + falladas + " sin cumplir). Penalización: -" + falladas * PENALIZACION + " XP y -" + falladas * ENERGIA_PENAL + " de energía.";
     $("penal").classList.add("on");
     sonido("penal");
   }
@@ -429,6 +442,10 @@ function pintar() {
   $("xpBarra").style.width = (E.xp / need * 100) + "%";
   $("xpTxt").textContent = E.xp + " / " + need + " XP";
   $("racha").textContent = E.racha;
+  const eMax = energiaMax(); E.energia = Math.max(0, Math.min(E.energia, eMax));
+  $("enBarra").style.width = (E.energia / eMax * 100) + "%";
+  $("enTxt").textContent = "Energía: " + E.energia + " / " + eMax + (E.energia <= 0 ? " · AGOTADO: ganas la mitad de XP hasta que completes la misión diaria" : "");
+  $("enTxt").style.color = E.energia <= 0 ? "var(--bad)" : "";
   $("titulo").textContent = "Rango " + rangoDe(E.nivel) + ": " + TITULOS[rangoDe(E.nivel)];
   const fase = "EDCBAS".indexOf(rangoDe(E.nivel)), sig = RANGOS.slice().reverse().find(r => r[0] > E.nivel);
   $("avatar").innerHTML = avatar(E.personaje, fase);
@@ -454,7 +471,7 @@ function pintar() {
     '<button class="del" onclick="borrarMision(' + m.id + ')" aria-label="Borrar misión">×</button></div>').join("");
   $("vacio").style.display = hoyL.length ? "none" : "block";
   $("diaria").textContent = !hoyL.length ? "" : E.diaria === hoy() ? "Misión diaria completada hoy ✓" :
-    "Misión diaria: " + hoyL.filter(m => m.hecha).length + " de " + hoyL.length + " · completa todas para +" + PUNTOS_DIARIA + " puntos y una caja misteriosa";
+    "Misión diaria: " + hoyL.filter(m => m.hecha).length + " de " + hoyL.length + " · completa todas para +" + PUNTOS_DIARIA + " puntos, energía total y una caja misteriosa";
 }
 /* Físico: cada día entrenado da 1 punto y cada récord 2. La silueta gana músculo en cada fase */
 function puntosFisico() {
@@ -709,12 +726,13 @@ const TUTO = [
     "<ul><li><b>Nivel y rango</b>: tu nivel, la barra de XP y la racha de días cumpliendo. El rango va de E a S.</li>" +
     "<li><b>Personaje</b>: elige entre Cazador, Hechicera o Sombra. Evoluciona al subir de rango y la interfaz cambia de azul a violeta y a dorado.</li>" +
     "<li><b>Estadísticas</b>: Fuerza, Estabilidad, Vitalidad, Inteligencia y Disciplina. Al subir de nivel todas suben +" + BONO_NIVEL + " y ganas " + PUNTOS_NIVEL + " puntos para repartir con el botón +.</li>" +
+    "<li><b>Energía</b>: cada misión te gasta energía (fácil " + COSTE_ENERGIA["fácil"] + ", media " + COSTE_ENERGIA.media + ", difícil " + COSTE_ENERGIA["difícil"] + ") y fallar una te quita " + ENERGIA_PENAL + ". Si llega a 0 quedas agotado y ganas la mitad de XP. La misión diaria la recupera por completo, y tu máximo sube con la Vitalidad.</li>" +
     "<li><b>Registro</b>: tus totales y los logros desbloqueados.</li></ul>"],
   ["Pestaña Misiones",
     "<ul><li>Son tus <b>misiones diarias</b>. Márcala con el cuadro cuando la cumplas: ganas XP y +1 en su estadística. Lo hecho no se deshace.</li>" +
     "<li>Crea las tuyas abajo: elige la estadística, la dificultad (fácil " + XP_DIF["fácil"] + ", media " + XP_DIF.media + " y difícil " + XP_DIF["difícil"] + " XP) y los días de la semana.</li>" +
     "<li>Edítalas con ✎ y bórralas con ×.</li>" +
-    "<li><b>Misión diaria</b>: al completar todas las misiones de hoy ganas +" + PUNTOS_DIARIA + " puntos para repartir y una caja misteriosa con un premio al azar. Una vez al día.</li>" +
+    "<li><b>Misión diaria</b>: al completar todas las misiones de hoy ganas +" + PUNTOS_DIARIA + " puntos para repartir, recuperas toda la energía y abres una caja misteriosa con un premio al azar. Una vez al día.</li>" +
     "<li><b>Cuidado</b>: cada misión que no cumplas te quita " + PENALIZACION + " XP al día siguiente y tu racha vuelve a 0.</li></ul>"],
   ["Pestaña Gimnasio: tu físico",
     "<ul><li>Arriba está tu <b>silueta</b>. Gana músculo y energía en 6 fases, hasta Monarca del hierro.</li>" +
