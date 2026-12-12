@@ -1,5 +1,5 @@
 /* Service worker de Sistema. Sube el número de VERSION cuando publiques cambios para forzar la actualización. */
-const VERSION = "sistema-v4";
+const VERSION = "sistema-v5";
 const ARCHIVOS = ["./", "./index.html", "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/maskable-512.png"];
 
 self.addEventListener("install", e => {

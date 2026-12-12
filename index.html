@@ -31,7 +31,7 @@ h1{font-size:28px}h2{font-size:20px;color:var(--glow)}
 .barra i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--line),var(--glow));transition:width .5s}
 .dim{color:var(--dim);font-size:15px}
 .stat{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
-.stat:last-child{border:0}.stat b{color:var(--glow)}
+.stat:last-child{border:0}.stat b{color:var(--glow)}.stat{flex-wrap:wrap;align-items:center}.inf{background:none;border:1px solid var(--line);color:var(--glow);border-radius:50%;width:24px;height:24px;font:italic 700 14px Georgia,serif;margin-left:8px;cursor:pointer;padding:0;vertical-align:middle}.inf.on{background:var(--line);color:#fff}.guia{flex-basis:100%;margin-top:8px;padding:10px 12px;border-left:2px solid var(--glow);background:color-mix(in srgb,var(--glow) 8%,transparent);font-size:15px}.guia ul{margin:6px 0 0;padding-left:18px}.guia li{margin:3px 0}.guia .dim{font-size:14px}
 .mision{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
 .mision:last-child{border:0}
 .chk{width:40px;height:40px;flex:none;border:2px solid var(--glow);background:none;border-radius:3px;color:var(--bg);font-size:20px;cursor:pointer}
@@ -207,6 +207,16 @@ const xpParaSubir = n => Math.round(100 * Math.pow(n, 1.5)); // XP necesaria en 
 const RANGOS = [[75,"S"],[50,"A"],[35,"B"],[20,"C"],[10,"D"],[1,"E"]];
 const rangoDe = n => RANGOS.find(r => n >= r[0])[1];
 const energiaMax = () => ENERGIA_BASE + ENERGIA_POR_VIT * (E.stats.Vitalidad - 1);
+/* Guía de cada estadística: qué mide y 3 misiones de ejemplo [título, dificultad] */
+const GUIA = {
+  Fuerza: { que: "Tu potencia física: el trabajo de fuerza y el gimnasio.", ej: [["Hacer 3 series de 15 flexiones", "media"], ["Hacer 50 sentadillas", "media"], ["Entrenar en el gimnasio", "difícil"]] },
+  Estabilidad: { que: "Equilibrio, movilidad y control del cuerpo.", ej: [["Estirar y trabajar la movilidad 10 minutos", "fácil"], ["Mantener el equilibrio a una pierna 2 minutos", "fácil"], ["Aguantar la plancha 2 minutos", "media"]] },
+  Vitalidad: { que: "Salud y energía diaria: sueño, comida y movimiento. Cada punto sube tu energía máxima +" + ENERGIA_POR_VIT + ".", ej: [["Beber 2 litros de agua", "fácil"], ["Caminar 8.000 pasos", "media"], ["Dormir 7-8 horas", "media"]] },
+  Inteligencia: { que: "Aprender y usar la cabeza: estudio, lectura y práctica.", ej: [["Leer 20 páginas", "fácil"], ["Estudiar 1 hora sin distracciones", "media"], ["Resolver un ejercicio de programación", "media"]] },
+  Disciplina: { que: "Constancia y control de ti mismo: hábitos y evitar tentaciones.", ej: [["Levantarte a la hora fijada", "fácil"], ["Planificar tu día en 5 minutos", "fácil"], ["Pasar 2 horas sin redes sociales", "difícil"]] }
+};
+let statAbierta = "";
+function verGuia(s) { statAbierta = statAbierta === s ? "" : s; pintar(); }
 
 /* ============ 2. GUARDADO (aislado: aquí se cambiará por Firebase) ============ */
 const Almacen = {
@@ -460,7 +470,12 @@ function pintar() {
   $("fase").textContent = "Evolución " + (fase + 1) + " de 6 · " + (sig ? "la siguiente llega en el nivel " + sig[0] : "evolución máxima");
   $("elige").innerHTML = PERSONAJES.map((n, i) => '<button class="btn sec' + (i === E.personaje ? ' on' : '') + '" onclick="elegir(' + i + ')">' + n + '</button>').join("");
   $("puntos").textContent = E.puntos > 0 ? "Tienes " + E.puntos + " puntos por repartir" : "Gana puntos con la misión diaria (+" + PUNTOS_DIARIA + ") y al subir de nivel (+" + PUNTOS_NIVEL + ")";
-  $("stats").innerHTML = STATS.map(s => '<div class="stat"><span>' + s + '</span><b>' + E.stats[s] + '</b>' + (E.puntos > 0 ? '<button class="pt" onclick="repartir(\'' + s + '\')" aria-label="Subir ' + s + '">+</button>' : '') + '</div>').join("");
+  $("stats").innerHTML = STATS.map(s => {
+    const g = GUIA[s], abierta = statAbierta === s;
+    return '<div class="stat"><span>' + s + '<button class="inf' + (abierta ? " on" : "") + '" onclick="verGuia(\'' + s + '\')" aria-label="Información de ' + s + '" aria-expanded="' + abierta + '">i</button></span><b>' + E.stats[s] + '</b>' +
+      (E.puntos > 0 ? '<button class="pt" onclick="repartir(\'' + s + '\')" aria-label="Subir ' + s + '">+</button>' : '') +
+      (abierta ? '<div class="guia">' + g.que + '<ul>' + g.ej.map(e => '<li>' + e[0] + ' <span class="dim">(' + e[1] + ')</span></li>').join("") + '</ul></div>' : '') + '</div>';
+  }).join("");
   const hoyL = E.misiones.filter(m => enDia(m, new Date().getDay()));
   $("lista").innerHTML = hoyL.map(m =>
     '<div class="mision' + (m.hecha ? " hecha" : "") + '">' +
