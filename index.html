@@ -90,6 +90,15 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
 #inicio p{margin:0;color:#7d93c4;min-height:1.4em}
 #inicio .btn{width:auto;min-width:220px;padding:14px 34px;font-size:20px;letter-spacing:3px;text-transform:uppercase;background:var(--line);border-color:var(--glow);box-shadow:0 0 18px color-mix(in srgb,var(--glow) 55%,transparent);margin-top:6px}
 #inicio.rie .btn{opacity:0;transition:opacity .3s}
+/* Gimnasio: series de hoy, gráfica de barras e historial */
+.ejer>.fila+.fila,.ejer>.series+.fila{margin-top:8px}
+.series{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.serie{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:3px;padding:2px 2px 2px 8px;font-size:15px}
+.serie.pr{border-color:var(--glow);box-shadow:0 0 8px color-mix(in srgb,var(--glow) 50%,transparent)}
+.serie button{background:none;border:0;color:var(--dim);font-size:20px;min-width:32px;min-height:32px;cursor:pointer}
+.graf{margin-top:8px;padding:10px;border:1px solid color-mix(in srgb,var(--line) 50%,transparent);border-radius:3px}
+.grafModo .btn{margin-top:0;padding:6px;font-size:15px}
+.hist{font-size:15px;color:var(--dim)}.hist div{padding:3px 0}.hist b{color:var(--text);margin-right:6px}
 @keyframes chispa{0%{opacity:0;transform:translate(-50%,-50%) scale(0)}30%{opacity:1;transform:translate(-50%,-50%) scale(2.2)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 </style>
 </head>
@@ -409,15 +418,41 @@ function registrar(id) {
   if (esPR) {
     E.prs++; E.stats.Fuerza++; sonido("ok"); ganarXP(PR_XP);
     aviso("[Sistema] Nuevo récord en " + ej.nombre + ": +" + PR_XP + " XP, Fuerza +1");
-  } else aviso("[Sistema] Serie registrada: " + kg + " kg × " + rep);
+  } else aviso("[Sistema] Serie " + ej.reg.filter(r => r.f === hoy()).length + " registrada: " + kg + " kg × " + rep);
   guardar();
 }
-function spark(v) {                                   // mini gráfica con el mejor peso de cada día
-  if (v.length < 2) return '<div class="dim">Registra otra sesión para ver tu gráfica</div>';
-  v = v.slice(-12);
-  const mn = Math.min(...v), rg = (Math.max(...v) - mn) || 1;
-  const pts = v.map((y, i) => (i * 200 / (v.length - 1)).toFixed(1) + "," + (44 - (y - mn) / rg * 38).toFixed(1)).join(" ");
-  return '<svg viewBox="0 0 200 50" width="100%" height="56" preserveAspectRatio="none" aria-hidden="true"><polyline points="' + pts + '" fill="none" stroke="var(--glow)" stroke-width="2" vector-effect="non-scaling-stroke"/></svg>';
+function borrarSerie(id, i) {                         // solo se pueden quitar series de hoy (para corregir errores)
+  const ej = E.gym.find(e => e.id === id), r = ej.reg[i];
+  if (!r || r.f !== hoy()) return;
+  if (r.pr) { E.prs = Math.max(0, E.prs - 1); E.stats.Fuerza = Math.max(1, E.stats.Fuerza - 1); E.xp = Math.max(0, E.xp - PR_XP); }   // si era un récord, se devuelve lo ganado
+  ej.reg.splice(i, 1); guardar(); aviso("Serie borrada");
+}
+/* Sesiones: las series de cada día agrupadas por fecha (más antigua primero) */
+function sesiones(e) {
+  const m = {};
+  e.reg.forEach((r, i) => (m[r.f] = m[r.f] || []).push({ ...r, i }));
+  return Object.keys(m).sort().map(f => ({ f, series: m[f], max: Math.max(...m[f].map(s => s.kg)), vol: m[f].reduce((a, s) => a + s.kg * s.rep, 0) }));
+}
+let grafAbierta = new Set(), grafModo = "max";       // qué gráficas están desplegadas y qué miden
+function verGrafica(id) { grafAbierta.has(id) ? grafAbierta.delete(id) : grafAbierta.add(id); pintarGym(); }
+function modoGrafica(m) { grafModo = m; pintarGym(); }
+function barras(e) {                                  // gráfica de barras: peso máximo o volumen (kg × reps) de cada sesión
+  const ses = sesiones(e).slice(-10);
+  if (!ses.length) return '<p class="dim">Registra tu primera serie para ver la gráfica.</p>';
+  const val = s => grafModo === "max" ? s.max : s.vol, v = ses.map(val), top = Math.max(...v) || 1;
+  const W = 300, H = 150, base = 124, alto = 96, paso = W / ses.length, ancho = Math.min(34, paso * .62);
+  const barrasSvg = ses.map((s, i) => {
+    const h = Math.max(3, val(s) / top * alto), x = i * paso + (paso - ancho) / 2, y = base - h, mejor = val(s) === top;
+    return '<rect x="' + r1(x) + '" y="' + r1(y) + '" width="' + r1(ancho) + '" height="' + r1(h) + '" rx="2" style="fill:var(' + (mejor ? "--glow" : "--line") + ')" opacity="' + (mejor ? 1 : .75) + '"/>' +
+      '<text x="' + r1(x + ancho / 2) + '" y="' + r1(y - 5) + '" text-anchor="middle" font-size="11" style="fill:var(--text)">' + r1(val(s)) + '</text>' +
+      '<text x="' + r1(x + ancho / 2) + '" y="' + (base + 16) + '" text-anchor="middle" font-size="10" style="fill:var(--dim)">' + fCorta(s.f) + '</text>';
+  }).join("");
+  const dif = v[v.length - 1] - v[0];
+  return '<div class="elige grafModo"><button class="btn sec' + (grafModo === "max" ? " on" : "") + '" onclick="modoGrafica(\'max\')">Peso máximo</button><button class="btn sec' + (grafModo === "vol" ? " on" : "") + '" onclick="modoGrafica(\'vol\')">Volumen</button></div>' +
+    '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Gráfica de ' + esc(e.nombre) + '"><line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" style="stroke:var(--line)" stroke-opacity=".6"/>' + barrasSvg + '</svg>' +
+    '<p class="dim" style="margin:2px 0 6px">' + (grafModo === "max" ? "Peso más alto de cada día, en kg." : "Volumen de cada día: kg × repeticiones de todas las series.") +
+    (ses.length > 1 ? " Mejora desde el " + fCorta(ses[0].f) + ": <b style=\"color:var(--glow)\">" + signo(dif) + (grafModo === "max" ? " kg" : "") + "</b>" : "") + '</p>' +
+    '<div class="hist">' + sesiones(e).slice(-6).reverse().map(s => '<div><b>' + fCorta(s.f) + '</b> ' + s.series.map(x => x.kg + "×" + x.rep).join(" · ") + '</div>').join("") + '</div>';
 }
 let ac;
 function sonido(tipo) {
@@ -644,13 +679,17 @@ function pintarGym() {
   $("cResumen").textContent = lista.length ? recs + " de " + lista.length + " ejercicios con registros" : "";
   const opciones = [[0, "Sin carpeta"], ...E.carpetas.map(x => [x.id, x.nombre])];
   $("ejercicios").innerHTML = lista.map(e => {
-    const v = mejoresPorDia(e), ult = e.reg[e.reg.length - 1], rec = Math.max(0, ...e.reg.map(r => r.kg));
+    const v = mejoresPorDia(e), ult = e.reg[e.reg.length - 1], rec = Math.max(0, ...e.reg.map(r => r.kg)), abierta = grafAbierta.has(e.id);
+    const deHoy = e.reg.map((r, i) => ({ ...r, i })).filter(r => r.f === hoy());
+    const series = deHoy.length ? '<div class="series">' + deHoy.map((s, n) => '<span class="serie' + (s.pr ? " pr" : "") + '">Serie ' + (n + 1) + ': <b>' + s.kg + ' kg × ' + s.rep + '</b>' + (s.pr ? " ★" : "") +
+      '<button onclick="borrarSerie(' + e.id + ',' + s.i + ')" aria-label="Borrar serie ' + (n + 1) + '">×</button></span>').join("") + '</div>' : "";
     const mover = E.carpetas.length ? '<select class="mover" aria-label="Mover a otra carpeta" onchange="moverEjercicio(' + e.id + ',this.value)">' +
       opciones.map(([id, n]) => '<option value="' + id + '"' + (id === (e.carpeta || 0) ? " selected" : "") + '>' + esc(n) + '</option>').join("") + '</select>' : "";
     return '<div class="ejer"><div class="fila"><b style="flex:1">' + esc(e.nombre) + '</b>' + mover + '<button class="del" onclick="borrarEjercicio(' + e.id + ')" aria-label="Borrar ejercicio">×</button></div>' +
-      '<div class="dim">' + (ult ? "Récord: " + rec + " kg · Último: " + ult.kg + " kg × " + ult.rep + (v.length > 1 ? " · Progreso: " + signo(v[v.length - 1] - v[0]) + " kg" : "") : "Sin registros todavía") + '</div>' + spark(v) +
-      '<div class="fila"><input id="kg' + e.id + '" inputmode="decimal" placeholder="kg" value="' + (ult ? ult.kg : "") + '"><input id="rep' + e.id + '" inputmode="numeric" placeholder="reps" value="' + (ult ? ult.rep : "") + '">' +
-      '<button class="btn" style="width:auto;margin:0;padding:10px 16px" onclick="registrar(' + e.id + ')">Registrar</button></div></div>';
+      '<div class="dim">' + (ult ? "Récord: " + rec + " kg · Último: " + ult.kg + " kg × " + ult.rep + (v.length > 1 ? " · Progreso: " + signo(v[v.length - 1] - v[0]) + " kg" : "") : "Sin registros todavía") + '</div>' + series +
+      '<div class="fila"><input id="kg' + e.id + '" inputmode="decimal" placeholder="kg" aria-label="Peso en kg" value="' + (ult ? ult.kg : "") + '"><input id="rep' + e.id + '" inputmode="numeric" placeholder="reps" aria-label="Repeticiones" value="' + (ult ? ult.rep : "") + '">' +
+      '<button class="btn" style="width:auto;margin:0;padding:10px 16px" onclick="registrar(' + e.id + ')">+ Serie ' + (deHoy.length + 1) + '</button></div>' +
+      '<button class="btn sec" onclick="verGrafica(' + e.id + ')">' + (abierta ? "Ocultar progreso" : "Ver progreso") + '</button>' + (abierta ? '<div class="graf">' + barras(e) + '</div>' : "") + '</div>';
   }).join("");
 }
 /* Personaje: dibujo SVG propio que evoluciona con el rango (t = 0 para E ... 5 para S) */
@@ -755,7 +794,8 @@ const TUTO = [
     "<li>Desde la fase 3 aparecen a tu lado tus <b>sombras guerreras</b>, que se completan en la última fase.</li></ul>"],
   ["Gimnasio: carpetas",
     "<ul><li>Organiza tus ejercicios en <b>carpetas</b>, por ejemplo Pecho, Pierna o Día A. Créalas con «Nueva carpeta».</li>" +
-    "<li>Entra en una carpeta para añadir ejercicios. En cada ejercicio escribe los <b>kg</b> y las <b>repeticiones</b> y pulsa Registrar. Verás tu récord, tu progreso y una gráfica.</li>" +
+    "<li>Entra en una carpeta para añadir ejercicios. En cada ejercicio escribe los <b>kg</b> y las <b>repeticiones</b> y pulsa <b>+ Serie</b>. Cada serie se guarda por separado, así que puedes poner un peso distinto en cada una. Si te equivocas, bórrala con ×.</li>" +
+    "<li>Pulsa <b>Ver progreso</b> para ver una gráfica de barras con tu peso máximo o tu volumen de cada día, y tus últimas sesiones.</li>" +
     "<li>Si superas tu récord ganas +" + PR_XP + " XP y Fuerza +1 (una vez al día por ejercicio).</li>" +
     "<li>Usa el desplegable de cada ejercicio para <b>moverlo</b> a otra carpeta. Si borras una carpeta, sus ejercicios pasan a «Sin carpeta» y no pierdes nada.</li>" +
     "<li>Vuelve a la lista con «‹ Carpetas» o pulsando otra vez Gimnasio.</li></ul>"],
