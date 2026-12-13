@@ -71,20 +71,19 @@ body[data-modo="claro"]{--bg:#e9efff;--panel:#ffffff;--line:#2a5bd7;--glow:#1d5f
 body[data-modo="claro"][data-tema="violeta"]{--line:#6a2fd0;--glow:#6a2fd0}
 body[data-modo="claro"][data-tema="dorado"]{--line:#b8860b;--glow:#9a6600}
 body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,transparent)}
-/* Pantalla de inicio: la estatua seria en la penumbra con los ojos apagados; al pulsar Comenzar, los ojos destellan en blanco y sonríe
-   (la cara seria es img/estatua-seria.jpg y la sonrisa img/estatua.jpg, que aparece encima con un fundido).
+/* Pantalla de inicio: la estatua en la penumbra con la boca en sombra y los ojos apagados; al pulsar Comenzar, los ojos destellan en blanco y se ve su sonrisa.
    El fondo y los colores son los de la app (azul, violeta o dorado según tu rango) */
 #inicio{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(env(safe-area-inset-top,0px) + 20px) 24px calc(env(safe-area-inset-bottom,0px) + 20px);text-align:center;color:#dce8ff;background:radial-gradient(ellipse at 12% 0%,color-mix(in srgb,var(--line) 50%,transparent),transparent 55%),radial-gradient(ellipse at 95% 45%,#4b1fa860,transparent 55%),#050914;transition:opacity .9s ease}
 #inicio.fuera{opacity:0;pointer-events:none}
 #inicio::after{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle at 50% 40%,color-mix(in srgb,var(--glow) 30%,transparent),transparent 65%);opacity:0;transition:opacity .4s}
 #inicio.rie::after{opacity:1}
 .estatua{position:relative;width:min(84vw,54vh,420px);aspect-ratio:1;-webkit-mask:radial-gradient(circle at 50% 45%,#000 50%,transparent 71%);mask:radial-gradient(circle at 50% 45%,#000 50%,transparent 71%)}
-.estatua img{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.55) saturate(.55) contrast(1.15);transition:filter 1.4s ease,opacity 1.2s ease .15s}
-.estatua .sonrisa{position:absolute;inset:0;opacity:0}
+.estatua img{display:block;width:100%;height:100%;object-fit:cover;filter:brightness(.42) saturate(.5) contrast(1.15);transition:filter 1.4s ease}
+.estatua .sombra{position:absolute;inset:0;background:linear-gradient(to top,#050914 49%,#050914ee 56%,transparent 64%);transition:opacity 1.1s ease .15s}
 .estatua .ojo{position:absolute;top:35.6%;width:8%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#000 45%,#000c 58%,transparent 72%);transform:translate(-50%,-50%)}   /* tapa el brillo pintado: ojos negros */
 .estatua .ojo::after{content:"";position:absolute;left:50%;top:50%;width:34%;aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 8px 3px #fff,0 0 22px 6px #dce8ffaa;transform:translate(-50%,-50%) scale(0);opacity:0}
 #inicio.rie .estatua img{filter:brightness(1.08) saturate(1.25) contrast(1.1)}
-#inicio.rie .estatua .sonrisa{opacity:1}
+#inicio.rie .estatua .sombra{opacity:0}
 #inicio.rie .estatua .ojo::after{animation:chispa .9s ease-out .25s forwards}
 @media (prefers-reduced-motion:reduce){#inicio.rie .estatua .ojo::after{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 #inicio h1{font-size:40px;letter-spacing:10px;margin:0;color:var(--glow);text-shadow:0 0 18px var(--glow)}
@@ -98,7 +97,7 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><filter id="fOj" x="-60%" y="-150%" width="220%" height="400%"><feGaussianBlur stdDeviation="1.8" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs></svg>
 <canvas id="particulas"></canvas>
 <div id="inicio">
-  <div class="estatua"><img src="img/estatua-seria.jpg" alt="La estatua del templo"><img class="sonrisa" src="img/estatua.jpg" alt=""><span class="ojo" style="left:39.5%"></span><span class="ojo" style="left:61.6%"></span></div>
+  <div class="estatua"><img src="img/estatua.jpg" alt="La estatua del templo"><div class="sombra"></div><span class="ojo" style="left:39.5%"></span><span class="ojo" style="left:61.6%"></span></div>
   <h1>SISTEMA</h1>
   <p id="inTxt">[Sistema] Has sido elegido. ¿Aceptas?</p>
   <button class="btn" id="btnComenzar" onclick="comenzar()">Comenzar</button>
