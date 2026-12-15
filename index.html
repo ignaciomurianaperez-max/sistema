@@ -47,7 +47,7 @@ nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--panel);
 nav button{flex:1;padding:16px 0;background:none;border:0;color:var(--dim);font:700 17px "Rajdhani",system-ui,sans-serif;cursor:pointer}
 nav button.on{color:var(--glow);box-shadow:inset 0 2px 0 var(--glow)}
 .pant{display:none}.pant.on{display:block}
-#aviso{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;max-width:456px;margin:0 auto;z-index:5;pointer-events:none}
+#aviso{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;max-width:456px;margin:0 auto;z-index:30;pointer-events:none}
 #aviso div{background:var(--panel);border:1px solid var(--glow);padding:10px 14px;margin-bottom:6px;border-radius:3px;box-shadow:0 0 14px var(--glow)}
 #nivelup,#penal{position:fixed;inset:0;background:#050914ee;display:none;align-items:center;justify-content:center;text-align:center;z-index:9;padding:24px}
 #tuto{position:fixed;inset:0;background:#050914ee;display:none;align-items:center;justify-content:center;z-index:10;padding:20px}#tuto.on{display:flex}
@@ -155,11 +155,11 @@ body[data-modo="claro"] #intro{--glow:#8fc2ff;--line:#2a5bd7}
 
   <section id="p-misiones" class="pant">
     <div class="win lado"><svg class="fondo" viewBox="0 -40 200 240" aria-hidden="true"><defs><linearGradient id="gF" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".6" stop-color="#050914"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></linearGradient><linearGradient id="gL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".6" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></linearGradient></defs><g fill="url(#gF)" stroke="url(#gL)" stroke-width="1.5" stroke-linejoin="round"><path d="M80 96 L56 84 L52 58 L40 80 L18 66 L28 96 L8 118 L30 150 L34 200 L166 200 L170 150 L192 118 L172 96 L182 66 L160 80 L148 58 L144 84 L120 96 L100 128Z"/><path d="M100 6 L114 30 L134 8 L128 46 L138 72 L120 94 L100 122 L80 94 L62 72 L72 46 L66 8 L86 30Z"/></g><path d="M79 49 L98 59 L96 64 L78 55Z M121 49 L102 59 L104 64 L122 55Z" filter="url(#fOj)" style="fill:var(--ojo)"/><path d="M90 12 L74 -6 L58 -18 L44 -22 M110 12 L126 -6 L142 -18 L156 -22" fill="none" style="stroke:var(--glow)" stroke-opacity=".85" stroke-width="1.5"/></svg><h2>[Misión diaria: prepárate para ser fuerte]</h2><div id="lista"></div><div class="sub" id="diaria" style="margin:10px 0 0"></div>
-      <p class="dim" id="vacio" style="display:none">No hay misiones para hoy. Crea una abajo o cambia sus días.</p></div>
+      <p class="dim" id="vacio" style="display:none">No hay misiones para hoy. Crea una abajo: empezará mañana.</p><div id="manana"></div></div>
     <div class="win"><h2 id="formTit">Nueva misión</h2>
       <input id="nTitulo" placeholder="Por ejemplo: correr 20 minutos" maxlength="60">
       <select id="nStat"></select>
-      <select id="nDif"><option value="fácil">Fácil · E (10 XP)</option><option value="media" selected>Normal · C (25 XP)</option><option value="difícil">Difícil · A (50 XP)</option><option value="épica">Épica · S (100 XP)</option></select>
+      <select id="nDif"><option value="fácil">Fácil · E (+10 / −10 XP)</option><option value="media" selected>Normal · C (+25 / −25 XP)</option><option value="difícil">Difícil · A (+50 / −50 XP)</option><option value="épica">Épica · S (+100 / −100 XP)</option></select>
       <div class="dias" id="nDias"></div>
       <button class="btn" id="btnCrear" onclick="crearMision()">Crear misión</button></div>
   </section>
@@ -230,7 +230,7 @@ const PERSONAJES = ["Cazador", "Hechicera", "Sombra"];   // personajes que puede
 const TITULOS = { E: "El cazador más débil", D: "Cazador en ascenso", C: "Cazador de mazmorras", B: "Cazador de élite", A: "Cazador de rango nacional", S: "Monarca", "S+": "Deidad de las sombras" };
 const XP_DIF = { "fácil": 10, "media": 25, "difícil": 50, "épica": 100 };   // la app asigna la XP según la dificultad que elijas
 const DIF_NOMBRE = { "fácil": "Fácil (E)", "media": "Normal (C)", "difícil": "Difícil (A)", "épica": "Épica (S)" };
-const PENALIZACION = 30;                              // XP que pierdes por misión no cumplida
+const PENAL_DIF = { "fácil": 10, "media": 25, "difícil": 50, "épica": 100 };   // XP que pierdes por cada misión no cumplida: lo mismo que habrías ganado
 const xpParaSubir = n => 100 + n * 20;                // XP necesaria en el nivel n: el 1 pide 120 y el 10 pide 300
 const RANGOS = [[100,"S+"],[75,"S"],[50,"A"],[35,"B"],[20,"C"],[10,"D"],[1,"E"]];   // nivel mínimo de cada rango
 const ORDEN_RANGOS = ["E", "D", "C", "B", "A", "S", "S+"];
@@ -241,6 +241,14 @@ const energiaMax = () => ENERGIA_BASE + ENERGIA_POR_VIT * (E.stats.Vitalidad - 1
 const BONO_DIARIA_XP = 50;                            // XP extra fija al completar la misión diaria
 const RACHA_BONOS = [[7, 1.25], [3, 1.1]];            // [días de racha, multiplicador de XP]
 const MAX_EPICAS = 2;                                 // misiones épicas activas a la vez (pon 99 para quitar el límite)
+const MAX_DIFICILES = 3;                              // misiones difíciles que pueden tocar el mismo día (pon 99 para quitar el límite)
+const MAX_MISIONES_DIA = 8;                           // misiones que pueden tocar el mismo día
+const MIN_MISIONES_DIARIA = 3;                        // mínimo de misiones de hoy para poder cobrar la misión diaria
+const KG_MAX = 600, REPS_MAX = 100;                   // topes razonables al registrar una serie
+const PR_SUBIDA_MIN = 0.5, PR_SALTO_MAX = 1.25;       // un récord debe superar el anterior en 0,5 kg y no más de un 25 %
+const PR_MAX_DIA = 3, SERIES_DIA_MIN = 3;             // récords con XP por día y series mínimas para contar un día entrenado
+const NOMBRE_DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+const diariaHecha = () => E.diaria >= hoy();          // ya cobrada hoy (o en una fecha posterior si el reloj ha retrocedido)
 const multRacha = () => (RACHA_BONOS.find(r => E.racha >= r[0]) || [0, 1])[1];
 const xpMision = m => Math.round(XP_DIF[m.dif] * multRacha() * (E.energia <= 0 ? XP_AGOTADO : 1));
 /* Guía de cada estadística: qué mide y 3 misiones de ejemplo [título, dificultad] */
@@ -268,7 +276,31 @@ const Almacen = {
 
 /* ============ 3. ESTADO ============ */
 const fecha = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-const hoy = () => fecha(new Date());
+/* Anti-trampas de reloj: la hora se calibra con la del servidor (cabecera Date de la propia web). Cambiar la hora del móvil no sirve para
+   inventar días. Sin conexión se usa la última calibración y la hora nunca puede ir más de MAX_SIN_RED por delante del servidor. */
+const RELOJ_KEY = "sistema-reloj", MAX_SIN_RED = 4 * 864e5;
+let desfase = 0, srvMs = 0, relojOk = false, relojListo = false, perfBase = 0;
+try { const r = JSON.parse(localStorage.getItem(RELOJ_KEY)); if (r && Number.isFinite(r.srvMs) && Number.isFinite(r.desfase)) { srvMs = r.srvMs; desfase = r.desfase; } } catch (e) {}
+const ahora = () => {
+  let t = Date.now() + desfase;
+  if (relojOk) t = srvMs + (performance.now() - perfBase);       // reloj monotónico: cambiar la hora del móvil con la app abierta no lo mueve
+  else if (srvMs) t = Math.min(Math.max(t, srvMs), srvMs + MAX_SIN_RED);
+  return new Date(t);
+};
+async function sincronizarReloj() {
+  if (!location.protocol.startsWith("http")) return;
+  const c = new AbortController(), t = setTimeout(() => c.abort(), 3000);
+  try {
+    const r = await fetch(location.pathname, { method: "HEAD", cache: "no-store", signal: c.signal });
+    const ms = Date.parse(r.headers.get("date") || "");
+    if (Number.isFinite(ms)) { desfase = ms - Date.now(); srvMs = ms; perfBase = performance.now(); relojOk = true; try { localStorage.setItem(RELOJ_KEY, JSON.stringify({ desfase, srvMs })); } catch (e) {} }
+  } catch (e) {} finally { clearTimeout(t); }
+}
+const hoy = () => fecha(ahora());
+const manana = () => { const d = ahora(); d.setDate(d.getDate() + 1); return fecha(d); };
+const activaEnFecha = (m, d) => enDia(m, d.getDay()) && !(m.desde && fecha(d) < m.desde);   // las misiones nuevas empiezan al día siguiente
+const misionesHoy = () => E.misiones.filter(m => activaEnFecha(m, ahora()));
+const hash = t => { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const enDia = (m, d) => !m.dias || m.dias.includes(d);          // ¿toca esta misión ese día de la semana? (0 = domingo)
 const deStr = t => { const [y, mo, d] = t.split("-").map(Number); return new Date(y, mo - 1, d); };   // fecha local, para que el día cambie a medianoche
 function estadoInicial() {
@@ -284,14 +316,73 @@ function estadoInicial() {
   };
 }
 let E = Almacen.cargar() || estadoInicial();
+let ajustes = 0;                                     // misiones que los límites han tenido que corregir al cargar o importar
 function renombrarStat(viejo, nuevo) {               // conserva tus puntos y misiones cuando una estadística cambia de nombre
   if (E.stats[viejo] === undefined) return;
   E.stats[nuevo] = Math.max(E.stats[nuevo] || 0, E.stats[viejo]); delete E.stats[viejo];
   E.misiones.forEach(m => { if (m.stat === viejo) m.stat = nuevo; });
 }
-function migrar() {                                 // rellena campos nuevos en datos de versiones anteriores
+/* Anti-trampas: los límites de épicas y difíciles se aplican también al cargar y al importar una copia, no solo al crear misiones.
+   Si sobra alguna, se rebaja la más nueva (las más antiguas se respetan). */
+function aplicarLimites() {
+  let n = 0;
+  E.misiones.filter(m => m.dif === "épica").sort((a, b) => a.id - b.id).slice(MAX_EPICAS).forEach(m => { m.dif = "difícil"; n++; });
+  for (let d = 0; d < 7; d++)
+    E.misiones.filter(m => m.dif === "difícil" && enDia(m, d)).sort((a, b) => a.id - b.id).slice(MAX_DIFICILES).forEach(m => { m.dif = "media"; n++; });
+  for (let d = 0; d < 7; d++)                          // máximo de misiones por día: sobran las más nuevas
+    E.misiones.filter(m => enDia(m, d)).sort((a, b) => a.id - b.id).slice(MAX_MISIONES_DIA).forEach(m => { m.dias = (m.dias || [0, 1, 2, 3, 4, 5, 6]).filter(x => x !== d); n++; });
+  E.misiones = E.misiones.filter(m => !m.dias || m.dias.length);
+  return n;
+}
+function avisarAjustes() {
+  if (!ajustes) return;
+  aviso("[Sistema] " + ajustes + (ajustes === 1 ? " misión se ha ajustado" : " misiones se han ajustado") + " para cumplir los límites (" + MAX_EPICAS + " épicas en total, " + MAX_DIFICILES + " difíciles y " + MAX_MISIONES_DIA + " misiones en total al día)", 8000);
+  ajustes = 0; guardar();
+}
+/* Anti-trampas: todo lo que entra (carga, copia importada) se limpia: tipos, rangos y textos. Así una copia manipulada no puede
+   colar código en la página ni valores imposibles. */
+const limitar = (v, min, max, def) => { v = Number(v); return Number.isFinite(v) ? Math.min(max, Math.max(min, Math.round(v))) : def; };
+const FECHA_RE = /^\d{4}-\d{2}-\d{2}$/;
+const txt = (v, n) => String(v == null ? "" : v).slice(0, n);
+function sanear() {
+  if (!E || typeof E !== "object" || Array.isArray(E)) E = estadoInicial();
+  if (!E.stats || typeof E.stats !== "object" || Array.isArray(E.stats)) E.stats = {};
   renombrarStat("Agilidad", "Estabilidad"); renombrarStat("Percepción", "Disciplina");
-  STATS.forEach(s => E.stats[s] = E.stats[s] || 1);
+  const st = {}; STATS.forEach(k => st[k] = limitar(E.stats[k], 1, 9999, 1)); E.stats = st;
+  E.nombre = txt(E.nombre, 30).trim() || "Jugador";
+  E.nivel = limitar(E.nivel, 1, 999, 1); E.xp = limitar(E.xp, 0, 1e7, 0); E.racha = limitar(E.racha, 0, 99999, 0);
+  E.mejorRacha = limitar(E.mejorRacha, 0, 99999, 0); E.puntos = limitar(E.puntos, 0, 99999, 0); E.total = limitar(E.total, 0, 1e7, 0);
+  E.prs = limitar(E.prs, 0, 1e6, 0); E.diarias = limitar(E.diarias, 0, 1e6, 0); E.personaje = limitar(E.personaje, 0, PERSONAJES.length - 1, 0);
+  E.energia = limitar(E.energia, 0, 99999, ENERGIA_BASE);
+  E.ultimoDia = FECHA_RE.test(E.ultimoDia) ? E.ultimoDia : hoy(); E.diaria = FECHA_RE.test(E.diaria) ? E.diaria : "";
+  E.abandono = FECHA_RE.test(E.abandono) ? E.abandono : "";
+  E.sonido = E.sonido === undefined ? true : !!E.sonido; E.intro = !!E.intro; E.tutorial = !!E.tutorial;
+  const ph = E.prHoy && typeof E.prHoy === "object" ? E.prHoy : {}; E.prHoy = { f: FECHA_RE.test(ph.f) ? ph.f : "", n: limitar(ph.n, 0, 99, 0) };
+  const usados = new Set(), idUnico = (v, i) => { let id = limitar(v, 1, 9e15, Date.now() + i); while (usados.has(id)) id++; usados.add(id); return id; };
+  E.misiones = (Array.isArray(E.misiones) ? E.misiones : []).filter(m => m && typeof m === "object").slice(0, 60).map((m, i) => {
+    const o = { id: idUnico(m.id, i), titulo: txt(m.titulo, 60).trim() || "Misión", stat: STATS.includes(m.stat) ? m.stat : "Fuerza",
+      dif: XP_DIF[m.dif] ? m.dif : "media", hecha: !!m.hecha };
+    if (Array.isArray(m.dias)) { const d = [...new Set(m.dias.map(Number).filter(x => Number.isInteger(x) && x >= 0 && x <= 6))]; if (d.length && d.length < 7) o.dias = d; }
+    if (FECHA_RE.test(m.desde)) o.desde = m.desde;
+    return o;
+  });
+  const cu = new Set();
+  E.carpetas = (Array.isArray(E.carpetas) ? E.carpetas : []).filter(c => c && typeof c === "object").slice(0, 60).map((c, i) => {
+    let id = limitar(c.id, 1, 9e15, Date.now() + i); while (cu.has(id) || id === 0) id++; cu.add(id); return { id, nombre: txt(c.nombre, 40) || "Carpeta" };
+  });
+  const eu = new Set();
+  E.gym = (Array.isArray(E.gym) ? E.gym : []).filter(e => e && typeof e === "object").slice(0, 200).map((e, i) => {
+    let id = limitar(e.id, 1, 9e15, Date.now() + i); while (eu.has(id)) id++; eu.add(id);
+    const carpeta = cu.has(Number(e.carpeta)) ? Number(e.carpeta) : 0;
+    const reg = (Array.isArray(e.reg) ? e.reg : []).filter(r => r && FECHA_RE.test(r.f) && Number(r.kg) > 0 && Number(r.rep) > 0).slice(-3000)
+      .map(r => ({ f: r.f, kg: Math.min(KG_MAX, Math.round(Number(r.kg) * 10) / 10), rep: Math.min(REPS_MAX, Math.round(Number(r.rep))), pr: !!r.pr }));
+    return { id, nombre: txt(e.nombre, 40) || "Ejercicio", reg, carpeta, prDia: FECHA_RE.test(e.prDia) ? e.prDia : "" };
+  });
+}
+function migrar() {                                 // rellena campos nuevos en datos de versiones anteriores
+  sanear();
+  E.misiones.forEach(m => { if (!XP_DIF[m.dif]) m.dif = "media"; });   // dificultades de versiones antiguas
+  ajustes += aplicarLimites();
   E.puntos = E.puntos || 0; E.personaje = E.personaje || 0; E.total = E.total || 0;
   E.gym = E.gym || []; E.prs = E.prs || 0; E.carpetas = E.carpetas || []; E.diaria = E.diaria || ""; E.diarias = E.diarias || 0;
   E.mejorRacha = Math.max(E.mejorRacha || 0, E.racha || 0);
@@ -318,8 +409,12 @@ function ganarXP(cant) {
     sonido("nivel");
   }
 }
+/* Si la app se queda abierta toda la noche, al volver se cierra el día de ayer antes de aceptar nada */
+function chequear() { if (relojListo && E.ultimoDia !== hoy()) revisarDia(); }
 function alternar(id) {
+  chequear();
   const m = E.misiones.find(x => x.id === id);
+  if (!m || !activaEnFecha(m, ahora())) return aviso("[Sistema] Esa misión no está activa hoy");
   if (m.hecha) return aviso("[Sistema] Esa misión ya está completada");   // como en la serie, lo hecho no se deshace
   m.hecha = true;
   const agotado = E.energia <= 0;
@@ -333,34 +428,39 @@ function alternar(id) {
   guardar();
 }
 /* Misión diaria: al completar TODAS las misiones de hoy (una vez al día) ganas puntos libres y una caja misteriosa */
-const CAJA = [
+const CAJA = [                                       // el premio depende del día y de tu contador de diarias, no del azar: no se puede repetir hasta que salga el mejor
   () => { ganarXP(20); return "+20 XP"; },
   () => { ganarXP(40); return "+40 XP"; },
   () => { E.puntos++; return "+1 punto por repartir"; },
-  () => { const s = STATS[Math.floor(Math.random() * STATS.length)]; E.stats[s]++; return s + " +1"; }
+  sem => { const s = STATS[hash(sem + "s") % STATS.length]; E.stats[s]++; return s + " +1"; }
 ];
 function revisarDiaria() {
-  const lista = E.misiones.filter(m => enDia(m, new Date().getDay()));
-  if (!lista.length || !lista.every(m => m.hecha) || E.diaria === hoy()) return;
+  const lista = misionesHoy();
+  if (lista.length < MIN_MISIONES_DIARIA || !lista.every(m => m.hecha) || diariaHecha() || E.abandono === hoy()) return;
   E.diaria = hoy(); E.diarias++; E.puntos += PUNTOS_DIARIA; E.energia = energiaMax(); ganarXP(BONO_DIARIA_XP);
   aviso("[Sistema] ¡Misión diaria completada! +" + PUNTOS_DIARIA + " puntos por repartir, +" + BONO_DIARIA_XP + " XP y energía recuperada", 6000);
-  aviso("[Sistema] Caja misteriosa: " + CAJA[Math.floor(Math.random() * CAJA.length)](), 6000);
+  aviso("[Sistema] Caja misteriosa: " + (sem => CAJA[hash(sem) % CAJA.length](sem))(hoy() + "|" + E.diarias), 6000);
 }
 /* Al abrir la app: se evalúa cada día que ha pasado desde la última vez */
 function revisarDia() {
   if (E.ultimoDia === hoy()) return;
-  const fin = deStr(hoy()); let dia = deStr(E.ultimoDia), falladas = 0, dias = 0, primero = true;
+  if (E.ultimoDia > hoy()) return;                      // el reloj ha retrocedido: no se reinicia el día (evita repetir misiones cambiando la fecha)
+  const fin = deStr(hoy()); let dia = deStr(E.ultimoDia), falladas = 0, xpPerdida = 0, primero = true, racha = E.racha;
   for (; dia < fin; dia.setDate(dia.getDate() + 1)) {
-    const prog = E.misiones.filter(m => enDia(m, dia.getDay()));
-    falladas += prog.filter(m => !(primero && m.hecha)).length;     // el primer día cuenta lo que sí hiciste
-    primero = false; dias++;
+    const prog = E.misiones.filter(m => activaEnFecha(m, dia));
+    const sinHacer = prog.filter(m => !(primero && m.hecha));     // el primer día cuenta lo que sí hiciste
+    const abandonado = primero && E.abandono === E.ultimoDia;     // si borraste una misión pendiente ese día, no cuenta como día cumplido
+    falladas += sinHacer.length;
+    xpPerdida += sinHacer.reduce((a, m) => a + (PENAL_DIF[m.dif] || 25), 0);   // cuanto más difícil, más pierdes
+    if (sinHacer.length || abandonado) racha = 0;
+    else if (prog.length) { racha++; E.mejorRacha = Math.max(E.mejorRacha, racha); }   // los días sin misiones programadas no suman racha
+    primero = false;
   }
-  if (falladas === 0 && E.misiones.length) { E.racha += dias; E.mejorRacha = Math.max(E.mejorRacha, E.racha); }
-  else if (falladas > 0) E.racha = 0;
+  E.racha = racha;
   if (falladas > 0) {
-    E.xp = Math.max(0, E.xp - falladas * PENALIZACION);
+    E.xp = Math.max(0, E.xp - xpPerdida);
     E.energia = Math.max(0, E.energia - falladas * ENERGIA_PENAL);
-    $("penTxt").textContent = "No completaste la misión diaria (" + falladas + " sin cumplir). Penalización: -" + falladas * PENALIZACION + " XP y -" + falladas * ENERGIA_PENAL + " de energía.";
+    $("penTxt").textContent = "No completaste la misión diaria (" + falladas + " sin cumplir). Penalización: -" + xpPerdida + " XP y -" + falladas * ENERGIA_PENAL + " de energía.";
     $("penal").classList.add("on");
     sonido("penal");
   }
@@ -370,16 +470,32 @@ function revisarDia() {
 }
 let editando = null;
 function crearMision() {
+  chequear();
   const t = $("nTitulo").value.trim();
   if (!t) return aviso("Escribe un título para la misión");
   const dias = [...document.querySelectorAll("#nDias input:checked")].map(x => +x.value);
   if (!dias.length) return aviso("Elige al menos un día");
   const datos = { titulo: t, stat: $("nStat").value, dif: $("nDif").value, dias };
+  const orig = editando && E.misiones.find(m => m.id === editando);
+  const diasDe = m => (m.dias || [0, 1, 2, 3, 4, 5, 6]).slice().sort().join();
+  if (orig && activaEnFecha(orig, ahora()) && (orig.dif !== datos.dif || diasDe(orig) !== diasDe(datos)))   // una misión de hoy queda fijada: ni dificultad ni días (así no se rebaja el castigo ni se escapa de ella)
+    return aviso("[Sistema] Esa misión es de hoy: no puedes cambiar su dificultad ni sus días hasta que acabe el día. El título y la estadística sí", 5500);
+  const lleno8 = dias.find(d => E.misiones.filter(m => m.id !== editando && enDia(m, d)).length >= MAX_MISIONES_DIA);
+  if (lleno8 !== undefined) return aviso("[Sistema] Máximo " + MAX_MISIONES_DIA + " misiones por día. El " + NOMBRE_DIA[lleno8] + " ya está completo", 4500);
   if (datos.dif === "épica" && E.misiones.filter(m => m.dif === "épica" && m.id !== editando).length >= MAX_EPICAS)
     return aviso("[Sistema] Solo puedes tener " + MAX_EPICAS + " misiones épicas a la vez", 4500);
-  if (editando) Object.assign(E.misiones.find(m => m.id === editando), datos);
-  else E.misiones.push({ id: Date.now(), hecha: false, ...datos });
+  if (datos.dif === "difícil") {                       // máximo de misiones difíciles en un mismo día
+    const lleno = dias.find(d => E.misiones.filter(m => m.dif === "difícil" && m.id !== editando && enDia(m, d)).length >= MAX_DIFICILES);
+    if (lleno !== undefined) return aviso("[Sistema] Solo puedes tener " + MAX_DIFICILES + " misiones difíciles al día. El " + NOMBRE_DIA[lleno] + " ya está completo", 4500);
+  }
+  let empieza = "";
+  if (orig) {
+    const eraHoy = activaEnFecha(orig, ahora());
+    Object.assign(orig, eraHoy ? { titulo: datos.titulo, stat: datos.stat } : datos);
+    if (!eraHoy && enDia(orig, ahora().getDay())) { orig.desde = manana(); empieza = manana(); }   // si añades hoy a una misión, empieza mañana
+  } else { E.misiones.push({ id: Date.now(), hecha: false, ...datos, desde: manana() }); empieza = manana(); }
   limpiarForm(); guardar();
+  if (empieza) aviso("[Sistema] Misión guardada. Empieza mañana: así no se puede crear y completar el mismo día", 5000);
 }
 function editarMision(id) {
   const m = E.misiones.find(x => x.id === id); editando = id;
@@ -401,6 +517,7 @@ const signo = x => (x >= 0 ? "+" : "") + r1(x);
 function crearEjercicio() {
   const n = $("gNombre").value.trim();
   if (!n) return aviso("Escribe el nombre del ejercicio");
+  if (E.gym.length >= 200) return aviso("Ya tienes muchos ejercicios: borra alguno antes de crear otro");
   E.gym.push({ id: Date.now(), nombre: n, reg: [], carpeta: gAbierta || 0 }); $("gNombre").value = ""; guardar();
 }
 /* Carpetas del gimnasio (0 = «Sin carpeta»: ejercicios antiguos o de carpetas borradas) */
@@ -441,13 +558,22 @@ function registrar(id) {
   const ej = E.gym.find(e => e.id === id);
   const kg = parseFloat($("kg" + id).value.replace(",", ".")), rep = parseInt($("rep" + id).value, 10);
   if (!(kg > 0) || !(rep > 0)) return aviso("Escribe el peso y las repeticiones");
-  const previo = Math.max(0, ...ej.reg.map(r => r.kg));
-  const esPR = ej.reg.length > 0 && kg > previo && !ej.reg.some(r => r.f === hoy() && r.pr);
-  ej.reg.push({ f: hoy(), kg, rep, pr: esPR });
+  if (kg > KG_MAX || rep > REPS_MAX) return aviso("[Sistema] Revisa los números: máximo " + KG_MAX + " kg y " + REPS_MAX + " repeticiones por serie");
+  chequear();
+  const h = hoy(), pasado = ej.reg.filter(r => r.f < h);       // un récord se compara con los días anteriores, no con lo que metas hoy
+  const previo = Math.max(0, ...pasado.map(r => r.kg));
+  let esPR = pasado.length > 0 && kg >= previo + PR_SUBIDA_MIN && ej.prDia !== h, nota = "";
+  if (esPR && kg > previo * PR_SALTO_MAX) { esPR = false; nota = " (un salto de más del " + Math.round((PR_SALTO_MAX - 1) * 100) + " % no cuenta como récord: ¿es correcto el peso?)"; }
+  if (esPR) {
+    if (E.prHoy.f !== h) E.prHoy = { f: h, n: 0 };
+    if (E.prHoy.n >= PR_MAX_DIA) { esPR = false; nota = " (hoy ya has ganado el máximo de " + PR_MAX_DIA + " récords con XP)"; }
+    else { E.prHoy.n++; ej.prDia = h; }                // borrar la serie no devuelve el derecho a repetir el récord
+  }
+  ej.reg.push({ f: h, kg, rep, pr: esPR });
   if (esPR) {
     E.prs++; E.stats.Fuerza++; sonido("ok"); ganarXP(PR_XP);
     aviso("[Sistema] Nuevo récord en " + ej.nombre + ": +" + PR_XP + " XP, Fuerza +1");
-  } else aviso("[Sistema] Serie " + ej.reg.filter(r => r.f === hoy()).length + " registrada: " + kg + " kg × " + rep);
+  } else aviso("[Sistema] Serie " + ej.reg.filter(r => r.f === hoy()).length + " registrada: " + kg + " kg × " + rep + nota, nota ? 6000 : undefined);
   guardar();
 }
 function borrarSerie(id, i) {                         // solo se pueden quitar series de hoy (para corregir errores)
@@ -501,13 +627,34 @@ function sonido(tipo) {
 function alternarSonido() { E.sonido = !E.sonido; guardar(); }
 function modoReal() { return E.modo === "auto" ? (matchMedia("(prefers-color-scheme: light)").matches ? "claro" : "oscuro") : E.modo; }
 function alternarModo() { const m = ["auto", "oscuro", "claro"]; E.modo = m[(m.indexOf(E.modo) + 1) % 3]; guardar(); }
-function borrarMision(id) { E.misiones = E.misiones.filter(m => m.id !== id); guardar(); }
+let borrando = 0;
+function borrarMision(id) {
+  chequear();
+  const m = E.misiones.find(x => x.id === id);
+  if (!m) return;
+  if (m.hecha) return aviso("[Sistema] Las misiones completadas hoy no se pueden borrar hasta mañana", 5000);   // si no, se podrían repetir para ganar XP
+  if (activaEnFecha(m, ahora())) {                    // abandonar una misión de hoy cuesta lo mismo que fallarla
+    const coste = PENAL_DIF[m.dif];
+    if (borrando !== id) { borrando = id; setTimeout(() => { if (borrando === id) borrando = 0; }, 4000);
+      return aviso("[Sistema] Es una misión de hoy. Borrarla cuenta como fallarla: -" + coste + " XP, -" + ENERGIA_PENAL + " de energía, racha a 0 y sin misión diaria hoy. Pulsa × otra vez para confirmar", 6000); }
+    borrando = 0;
+    E.xp = Math.max(0, E.xp - coste); E.energia = Math.max(0, E.energia - ENERGIA_PENAL); E.racha = 0; E.abandono = hoy();
+    sonido("penal");
+  }
+  E.misiones = E.misiones.filter(x => x.id !== id); guardar();
+}
 function repartir(s) { if (E.puntos > 0) { E.puntos--; E.stats[s]++; guardar(); } }
 function elegir(i) { E.personaje = i; guardar(); }
 
 /* ============ 5. INTERFAZ ============ */
 const $ = id => document.getElementById(id);
-function guardar() { Almacen.guardar(E); pintar(); }
+const MARCA_KEY = "sistema-marca";                    // contador de progreso que sobrevive al importar: no se puede volver a una copia más antigua
+const contador = e => (+e.total || 0) + (+e.prs || 0) + (+e.diarias || 0) + (+e.nivel || 0);
+function guardar() {
+  Almacen.guardar(E);
+  try { const m = +localStorage.getItem(MARCA_KEY) || 0, c = contador(E); if (c > m) localStorage.setItem(MARCA_KEY, c); } catch (e) {}
+  pintar();
+}
 function pintar() {
   $("nombre").textContent = E.nombre;
   $("nivel").textContent = E.nivel;
@@ -541,22 +688,29 @@ function pintar() {
       (E.puntos > 0 ? '<button class="pt" onclick="repartir(\'' + s + '\')" aria-label="Subir ' + s + '">+</button>' : '') +
       (abierta ? '<div class="guia">' + g.que + '<ul>' + g.ej.map(e => '<li>' + e[0] + ' <span class="dim">(' + DIF_NOMBRE[e[1]] + ')</span></li>').join("") + '</ul></div>' : '') + '</div>';
   }).join("");
-  const hoyL = E.misiones.filter(m => enDia(m, new Date().getDay()));
+  const hoyL = misionesHoy(), futuras = E.misiones.filter(m => m.desde && m.desde > hoy());
   $("lista").innerHTML = hoyL.map(m =>
     '<div class="mision' + (m.hecha ? " hecha" : "") + '">' +
     '<button class="chk" onclick="alternar(' + m.id + ')">' + (m.hecha ? "✓" : "") + '</button>' +
-    '<div class="tit">' + esc(m.titulo) + '<div class="dim">' + m.stat + ' · ' + DIF_NOMBRE[m.dif] + '</div></div>' +
+    '<div class="tit">' + esc(m.titulo) + '<div class="dim">' + esc(m.stat) + ' · ' + DIF_NOMBRE[m.dif] + '</div></div>' +
     '<span class="xp">+' + xpMision(m) + '</span>' +
     '<button class="del" onclick="editarMision(' + m.id + ')" aria-label="Editar misión">✎</button>' +
     '<button class="del" onclick="borrarMision(' + m.id + ')" aria-label="Borrar misión">×</button></div>').join("");
   $("vacio").style.display = hoyL.length ? "none" : "block";
-  $("diaria").textContent = !hoyL.length ? "" : E.diaria === hoy() ? "Misión diaria completada hoy ✓" :
+  $("manana").innerHTML = futuras.length ? '<h3 style="margin:14px 0 6px;font-size:14px">Empiezan mañana</h3>' + futuras.map(m =>
+    '<div class="mision"><div class="tit">' + esc(m.titulo) + '<div class="dim">' + esc(m.stat) + ' · ' + DIF_NOMBRE[m.dif] + '</div></div>' +
+    '<button class="del" onclick="editarMision(' + m.id + ')" aria-label="Editar misión">✎</button>' +
+    '<button class="del" onclick="borrarMision(' + m.id + ')" aria-label="Borrar misión">×</button></div>').join("") : "";
+  $("diaria").textContent = !hoyL.length ? "" : diariaHecha() ? "Misión diaria completada hoy ✓" :
+    hoyL.length < MIN_MISIONES_DIARIA ? "Misión diaria: necesitas al menos " + MIN_MISIONES_DIARIA + " misiones hoy para cobrarla (tienes " + hoyL.length + ")" :
+    E.abandono === hoy() ? "Misión diaria perdida: borraste una misión de hoy" :
     "Misión diaria: " + hoyL.filter(m => m.hecha).length + " de " + hoyL.length + " · completa todas para +" + PUNTOS_DIARIA + " puntos, energía total y una caja misteriosa";
 }
 /* Físico: cada día entrenado da 1 punto y cada récord 2. La silueta gana músculo en cada fase */
 function puntosFisico() {
-  const dias = new Set(E.gym.flatMap(e => e.reg.map(r => r.f))).size;
-  return { dias, pts: dias + 2 * E.prs };
+  const porDia = {}; E.gym.forEach(e => e.reg.forEach(r => porDia[r.f] = (porDia[r.f] || 0) + 1));
+  const dias = Object.values(porDia).filter(n => n >= SERIES_DIA_MIN).length;      // un día cuenta como entrenado con al menos 3 series
+  return { dias, pts: dias + 2 * E.prs, hoy: porDia[hoy()] || 0 };
 }
 function silueta(t) {                                 // t = 0 (principiante) ... 5 (monarca del hierro)
   const k = t / 5, sh = 30 + 26 * k, ch = sh - 6, wa = 20 + 6 * k, nk = 7 + 6 * k, a = 7 + 9 * k,
@@ -677,14 +831,15 @@ function silueta(t) {                                 // t = 0 (principiante) ..
   return '<svg viewBox="' + vb + '" role="img" aria-label="Tu físico, fase ' + (t + 1) + ' de 6" style="overflow:visible">' + o.join("") + '</svg>';
 }
 function pintarFisico() {
-  const { dias, pts } = puntosFisico();
+  const { dias, pts, hoy: hoyS } = puntosFisico();
   let t = 0; FISICO.forEach((f, i) => { if (pts >= f[0]) t = i; });
   const sig = FISICO[t + 1];
   $("fisico").innerHTML = silueta(t);
   $("fisFase").textContent = "Fase " + (t + 1) + " de 6: " + FISICO[t][1];
   $("fisBarra").style.width = (sig ? (pts - FISICO[t][0]) / (sig[0] - FISICO[t][0]) * 100 : 100) + "%";
   $("fisTxt").textContent = dias + (dias === 1 ? " día" : " días") + " entrenados · " + E.prs + " récords · " +
-    (sig ? (sig[0] - pts) + " puntos para la siguiente fase" : "físico máximo");
+    (sig ? (sig[0] - pts) + " puntos para la siguiente fase" : "físico máximo") +
+    (hoyS > 0 && hoyS < SERIES_DIA_MIN ? " · hoy: " + hoyS + "/" + SERIES_DIA_MIN + " series para contar el día" : "");
 }
 function pintarGym() {
   if (gAbierta && !E.carpetas.some(c => c.id === gAbierta)) gAbierta = null;
@@ -897,20 +1052,20 @@ const TUTO = [
     "<li><b>Registro</b>: tus totales y los logros desbloqueados.</li></ul>"],
   ["Pestaña Misiones",
     "<ul><li>Son tus <b>misiones diarias</b>. Márcala con el cuadro cuando la cumplas: ganas XP y +1 en su estadística. Lo hecho no se deshace.</li>" +
-    "<li>Crea las tuyas abajo: elige la estadística, la dificultad (fácil " + XP_DIF["fácil"] + ", normal " + XP_DIF.media + ", difícil " + XP_DIF["difícil"] + " y épica " + XP_DIF["épica"] + " XP) y los días de la semana. Tú eliges la dificultad y el Sistema decide la XP. Solo puedes tener " + MAX_EPICAS + " épicas a la vez.</li>" +
-    "<li>Edítalas con ✎ y bórralas con ×.</li>" +
-    "<li><b>Misión diaria</b>: al completar todas las misiones de hoy ganas +" + PUNTOS_DIARIA + " puntos para repartir, +" + BONO_DIARIA_XP + " XP, recuperas toda la energía y abres una caja misteriosa con un premio al azar. Una vez al día.</li>" +
-    "<li><b>Racha</b>: con 3 días seguidos cumpliendo tu XP se multiplica ×1.1, y con 7 días ×1.25.</li>" +
-    "<li><b>Cuidado</b>: cada misión que no cumplas te quita " + PENALIZACION + " XP al día siguiente y tu racha vuelve a 0.</li></ul>"],
+    "<li>Crea las tuyas abajo: elige la estadística, la dificultad (fácil " + XP_DIF["fácil"] + ", normal " + XP_DIF.media + ", difícil " + XP_DIF["difícil"] + " y épica " + XP_DIF["épica"] + " XP) y los días de la semana. Tú eliges la dificultad y el Sistema decide la XP. Solo puedes tener " + MAX_EPICAS + " épicas a la vez y " + MAX_DIFICILES + " difíciles por día.</li>" +
+    "<li>Edítalas con ✎ y bórralas con ×. Las misiones nuevas <b>empiezan mañana</b> (aparecen en «Empiezan mañana»). Una misión de hoy queda fijada: no puedes cambiar su dificultad ni sus días, y borrar una pendiente cuenta como fallarla. Máximo " + MAX_MISIONES_DIA + " misiones por día.</li>" +
+    "<li><b>Misión diaria</b>: al completar todas las misiones de hoy (hacen falta al menos " + MIN_MISIONES_DIARIA + ") ganas +" + PUNTOS_DIARIA + " puntos para repartir, +" + BONO_DIARIA_XP + " XP, recuperas toda la energía y abres una caja misteriosa con un premio al azar. Una vez al día.</li>" +
+    "<li><b>Racha</b>: con 3 días seguidos cumpliendo (los días sin misiones programadas no cuentan) tu XP se multiplica ×1.1, y con 7 días ×1.25.</li>" +
+    "<li><b>Cuidado</b>: cada misión que no cumplas te quita al día siguiente la misma XP que te habría dado (fácil " + PENAL_DIF["fácil"] + ", normal " + PENAL_DIF.media + ", difícil " + PENAL_DIF["difícil"] + ", épica " + PENAL_DIF["épica"] + ") y tu racha vuelve a 0. Ponle a cada misión la dificultad real: inflarla es una apuesta.</li></ul>"],
   ["Pestaña Gimnasio: tu físico",
     "<ul><li>Arriba está tu <b>silueta</b>. Gana músculo y energía en 6 fases, hasta Monarca del hierro.</li>" +
-    "<li>Cada día que registras una serie suma 1 punto, y cada <b>récord</b> suma 2.</li>" +
+    "<li>Cada día que registras " + SERIES_DIA_MIN + " series o más suma 1 punto, y cada <b>récord</b> suma 2.</li>" +
     "<li>Desde la fase 3 aparecen a tu lado tus <b>sombras guerreras</b>, que se completan en la última fase.</li></ul>"],
   ["Gimnasio: carpetas",
     "<ul><li>Organiza tus ejercicios en <b>carpetas</b>, por ejemplo Pecho, Pierna o Día A. Créalas con «Nueva carpeta».</li>" +
     "<li>Entra en una carpeta para añadir ejercicios. En cada ejercicio escribe los <b>kg</b> y las <b>repeticiones</b> y pulsa <b>+ Serie</b>. Cada serie se guarda por separado, así que puedes poner un peso distinto en cada una. Si te equivocas, bórrala con ×.</li>" +
     "<li>Pulsa <b>Ver progreso</b> para ver una gráfica de barras con tu peso máximo o tu volumen de cada día, y tus últimas sesiones.</li>" +
-    "<li>Si superas tu récord ganas +" + PR_XP + " XP y Fuerza +1 (una vez al día por ejercicio).</li>" +
+    "<li>Si superas tu récord de días anteriores ganas +" + PR_XP + " XP y Fuerza +1 (una vez al día por ejercicio y máximo " + PR_MAX_DIA + " al día). Un día solo cuenta como entrenado con " + SERIES_DIA_MIN + " series o más.</li>" +
     "<li>Usa el desplegable de cada ejercicio para <b>moverlo</b> a otra carpeta. Si borras una carpeta, sus ejercicios pasan a «Sin carpeta» y no pierdes nada.</li>" +
     "<li>Vuelve a la lista con «‹ Carpetas» o pulsando otra vez Gimnasio.</li></ul>"],
   ["Pestaña Ajustes",
@@ -958,7 +1113,12 @@ function importar() {
   try {
     const d = JSON.parse($("copia").value);
     if (!d.stats || !d.misiones || !d.nivel) throw 0;
-    E = d; migrar(); guardar(); aviso("Progreso importado");
+    const marca = (() => { try { return +localStorage.getItem(MARCA_KEY) || 0; } catch (e) { return 0; } })();
+    if (FECHA_RE.test(d.ultimoDia) && d.ultimoDia > hoy()) return aviso("[Sistema] Esa copia está fechada en el futuro: no se puede importar", 5000);
+    if (contador(d) < marca) return aviso("[Sistema] Esa copia es anterior a tu progreso actual en este dispositivo: no se puede volver atrás", 6000);
+    const antes = E; E = d;
+    try { migrar(); } catch (e) { E = antes; throw 0; }
+    guardar(); aviso("Progreso importado"); avisarAjustes();
   } catch (e) { aviso("El texto no es una copia válida"); }
 }
 let reset = false;
@@ -974,9 +1134,12 @@ if ("serviceWorker" in navigator && location.protocol.startsWith("http")) naviga
 /* Arranque */
 $("nStat").innerHTML = STATS.map(s => "<option>" + s + "</option>").join("");
 $("nDias").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => '<label><input type="checkbox" value="' + d + '" checked>' + "DLMXJVS"[d] + '</label>').join("");
-revisarDia();
 try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", pintar); } catch (e) {}
 pintar();
+/* Se calibra el reloj con el servidor (máx. 3 s) y entonces se cierran los días pendientes */
+Promise.race([sincronizarReloj(), new Promise(r => setTimeout(r, 3200))]).then(() => { relojListo = true; revisarDia(); pintar(); avisarAjustes(); });
+document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizarReloj().then(chequear); });
+setInterval(chequear, 60000);
 
 /* Pantalla de inicio: al pulsar Comenzar la estatua se ilumina y sonríe, y se pasa a la app (el tutorial sale después, solo la primera vez) */
 function comenzar() {
