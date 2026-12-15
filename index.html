@@ -99,6 +99,18 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
 .graf{margin-top:8px;padding:10px;border:1px solid color-mix(in srgb,var(--line) 50%,transparent);border-radius:3px}
 .grafModo .btn{margin-top:0;padding:6px;font-size:15px}
 .hist{font-size:15px;color:var(--dim)}.hist div{padding:3px 0}.hist b{color:var(--text);margin-right:6px}
+/* Mensaje inicial: el guión aparece frase a frase; tocar la pantalla lo muestra entero */
+#intro{position:fixed;inset:0;z-index:15;display:none;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top,0px) + 24px) 26px calc(env(safe-area-inset-bottom,0px) + 24px);background:radial-gradient(ellipse at 12% 0%,color-mix(in srgb,var(--line) 50%,transparent),transparent 55%),radial-gradient(ellipse at 95% 45%,#4b1fa860,transparent 55%),#050914;color:#dce8ff;overflow-y:auto}
+#intro.on{display:flex}
+#intro .caja{width:100%;max-width:430px;margin:auto}
+#intro h2{font-size:14px;letter-spacing:3px;text-transform:uppercase;margin:0 0 14px}
+#intro p{margin:0 0 11px;font-size:17px;line-height:1.4;opacity:0;transform:translateY(8px);transition:opacity .9s ease,transform .9s ease}
+#intro p.on{opacity:1;transform:none}
+#intro p.fin{margin-top:16px;padding:12px 14px;border-left:3px solid var(--glow);font-size:21px;line-height:1.3;font-weight:700;color:var(--glow);text-shadow:0 0 16px color-mix(in srgb,var(--glow) 60%,transparent);background:color-mix(in srgb,var(--glow) 8%,transparent)}
+#intro .btn{width:100%;margin-top:14px;opacity:0;pointer-events:none;transition:opacity .6s}
+#intro .btn.on{opacity:1;pointer-events:auto}
+#intro .toca{color:#7d93c4;font-size:14px;text-align:center;margin-top:10px;min-height:1.3em}
+body[data-modo="claro"] #intro{--glow:#8fc2ff;--line:#2a5bd7}
 @keyframes chispa{0%{opacity:0;transform:translate(-50%,-50%) scale(0)}30%{opacity:1;transform:translate(-50%,-50%) scale(2.2)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 </style>
 </head>
@@ -114,6 +126,11 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
 <div id="aviso"></div>
 <div id="nivelup"><div class="win"><h2>[Sistema] Has subido de nivel</h2><div id="nuEvo" style="display:flex;justify-content:center;align-items:center;gap:8px"></div><b id="nuNivel"></b><p id="nuRango" class="dim"></p><button class="btn" onclick="cerrarNivel()">Continuar</button></div></div>
 <div id="penal"><div class="win"><h2>[Zona de penalización]</h2><p id="penTxt"></p><button class="btn" onclick="$('penal').classList.remove('on')">Entendido</button></div></div>
+<div id="intro" role="dialog" aria-modal="true" aria-labelledby="inTit" onclick="revelarIntro()"><div class="caja">
+  <h2 id="inTit">[Sistema] Un mensaje para ti</h2><div id="inTexto"></div>
+  <button class="btn" id="inBtn" onclick="event.stopPropagation();cerrarIntro()">Aceptar el reto</button>
+  <div class="toca" id="inToca">Toca la pantalla para leerlo de golpe</div>
+</div></div>
 <div id="tuto" role="dialog" aria-modal="true" aria-labelledby="tuTit"><div class="win">
   <div class="dim" id="tuPaso"></div><h2 id="tuTit"></h2><div id="tuTxt"></div>
   <div class="tuPuntos" id="tuPuntos"></div>
@@ -127,7 +144,7 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
       <h1 id="nombre"></h1><div class="sub" id="titulo"></div>
       <div class="nivel"><b id="nivel"></b><span class="dim">nivel</span><span class="rango" id="rango"></span></div>
       <div class="barra"><i id="xpBarra"></i></div>
-      <div class="dim"><span id="xpTxt"></span> · racha: <span id="racha"></span> días</div>
+      <div class="dim"><span id="xpTxt"></span> · racha: <span id="racha"></span> días<span id="rachaX"></span></div>
       <div class="barra"><i id="enBarra" style="background:linear-gradient(90deg,#14806a,var(--ok))"></i></div>
       <div class="dim" id="enTxt"></div>
     </div>
@@ -142,7 +159,7 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
     <div class="win"><h2 id="formTit">Nueva misión</h2>
       <input id="nTitulo" placeholder="Por ejemplo: correr 20 minutos" maxlength="60">
       <select id="nStat"></select>
-      <select id="nDif"><option value="fácil">Fácil (10 XP)</option><option value="media" selected>Media (25 XP)</option><option value="difícil">Difícil (50 XP)</option></select>
+      <select id="nDif"><option value="fácil">Fácil · E (10 XP)</option><option value="media" selected>Normal · C (25 XP)</option><option value="difícil">Difícil · A (50 XP)</option><option value="épica">Épica · S (100 XP)</option></select>
       <div class="dias" id="nDias"></div>
       <button class="btn" id="btnCrear" onclick="crearMision()">Crear misión</button></div>
   </section>
@@ -177,7 +194,8 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
       <button class="btn" onclick="guardarNombre()">Guardar nombre</button>
       <button class="btn sec" id="btnSonido" onclick="alternarSonido()"></button>
       <button class="btn sec" id="btnModo" onclick="alternarModo()"></button>
-      <button class="btn sec" onclick="abrirTuto()">Ver el tutorial otra vez</button></div>
+      <button class="btn sec" onclick="abrirTuto()">Ver el tutorial otra vez</button>
+      <button class="btn sec" onclick="abrirIntro()">Ver el mensaje inicial</button></div>
     <div class="win"><h2>Copia de seguridad</h2>
       <p class="dim">Genera el texto, cópialo y pégalo en el otro dispositivo para importarlo.</p>
       <textarea id="copia" placeholder="Aquí aparece tu progreso"></textarea>
@@ -204,18 +222,27 @@ const BONO_NIVEL = 1;                                 // al subir de nivel, TODA
 const PUNTOS_DIARIA = 3;                              // puntos libres al completar la misión diaria (todas las misiones de hoy), una vez al día
 /* Energía: cada misión cuesta esfuerzo y fallar te desgasta. A 0 quedas agotado (XP a la mitad). La misión diaria la recupera por completo */
 const ENERGIA_BASE = 100, ENERGIA_POR_VIT = 10;       // máximo = base + 10 por cada punto de Vitalidad por encima de 1
-const COSTE_ENERGIA = { "fácil": 5, "media": 10, "difícil": 20 };   // energía que gasta cada misión
+const COSTE_ENERGIA = { "fácil": 5, "media": 10, "difícil": 20, "épica": 40 };   // energía que gasta cada misión
 const ENERGIA_PENAL = 15;                             // energía que pierdes por cada misión no cumplida
 const XP_AGOTADO = 0.5;                               // multiplicador de XP cuando la energía está a 0
 const PR_XP = 15;                                    // XP por batir un récord personal
 const PERSONAJES = ["Cazador", "Hechicera", "Sombra"];   // personajes que puedes elegir
-const TITULOS = { E: "El cazador más débil", D: "Cazador en ascenso", C: "Cazador de mazmorras", B: "Cazador de élite", A: "Cazador de rango nacional", S: "Monarca" };
-const XP_DIF = { "fácil": 10, "media": 25, "difícil": 50 };
+const TITULOS = { E: "El cazador más débil", D: "Cazador en ascenso", C: "Cazador de mazmorras", B: "Cazador de élite", A: "Cazador de rango nacional", S: "Monarca", "S+": "Deidad de las sombras" };
+const XP_DIF = { "fácil": 10, "media": 25, "difícil": 50, "épica": 100 };   // la app asigna la XP según la dificultad que elijas
+const DIF_NOMBRE = { "fácil": "Fácil (E)", "media": "Normal (C)", "difícil": "Difícil (A)", "épica": "Épica (S)" };
 const PENALIZACION = 30;                              // XP que pierdes por misión no cumplida
-const xpParaSubir = n => Math.round(100 * Math.pow(n, 1.5)); // XP necesaria en el nivel n
-const RANGOS = [[75,"S"],[50,"A"],[35,"B"],[20,"C"],[10,"D"],[1,"E"]];
+const xpParaSubir = n => 100 + n * 20;                // XP necesaria en el nivel n: el 1 pide 120 y el 10 pide 300
+const RANGOS = [[100,"S+"],[75,"S"],[50,"A"],[35,"B"],[20,"C"],[10,"D"],[1,"E"]];   // nivel mínimo de cada rango
+const ORDEN_RANGOS = ["E", "D", "C", "B", "A", "S", "S+"];
+const faseDe = r => ORDEN_RANGOS.indexOf(r);          // 0 = E ... 6 = S+
 const rangoDe = n => RANGOS.find(r => n >= r[0])[1];
 const energiaMax = () => ENERGIA_BASE + ENERGIA_POR_VIT * (E.stats.Vitalidad - 1);
+/* Experiencia: XP fija por dificultad, bonus por misión diaria y multiplicador por racha */
+const BONO_DIARIA_XP = 50;                            // XP extra fija al completar la misión diaria
+const RACHA_BONOS = [[7, 1.25], [3, 1.1]];            // [días de racha, multiplicador de XP]
+const MAX_EPICAS = 2;                                 // misiones épicas activas a la vez (pon 99 para quitar el límite)
+const multRacha = () => (RACHA_BONOS.find(r => E.racha >= r[0]) || [0, 1])[1];
+const xpMision = m => Math.round(XP_DIF[m.dif] * multRacha() * (E.energia <= 0 ? XP_AGOTADO : 1));
 /* Guía de cada estadística: qué mide y 3 misiones de ejemplo [título, dificultad] */
 const GUIA = {
   Fuerza: { que: "Tu potencia física: el trabajo de fuerza y el gimnasio.", ej: [["Hacer 3 series de 15 flexiones", "media"], ["Hacer 50 sentadillas", "media"], ["Entrenar en el gimnasio", "difícil"]] },
@@ -285,7 +312,7 @@ function ganarXP(cant) {
     const ahora = rangoDe(E.nivel);
     $("nuNivel").textContent = E.nivel;
     $("nuEvo").innerHTML = ahora !== antes
-      ? avatar(E.personaje, "EDCBAS".indexOf(antes), 110) + '<span style="font-size:36px;color:var(--glow)">→</span>' + avatar(E.personaje, "EDCBAS".indexOf(ahora), 110) : "";
+      ? avatar(E.personaje, faseDe(antes), 110) + '<span style="font-size:36px;color:var(--glow)">→</span>' + avatar(E.personaje, faseDe(ahora), 110) : "";
     $("nuRango").textContent = (ahora !== antes ? "¡Evolución! Rango " + ahora + ". " : "Rango " + ahora + ". ") + "Todas tus estadísticas suben +" + BONO_NIVEL + ". Tienes " + E.puntos + " puntos por repartir.";
     $("nivelup").classList.add("on");
     sonido("nivel");
@@ -296,12 +323,12 @@ function alternar(id) {
   if (m.hecha) return aviso("[Sistema] Esa misión ya está completada");   // como en la serie, lo hecho no se deshace
   m.hecha = true;
   const agotado = E.energia <= 0;
-  const xp = Math.round(XP_DIF[m.dif] * (agotado ? XP_AGOTADO : 1));
+  const xp = xpMision(m);
   E.energia = Math.max(0, E.energia - COSTE_ENERGIA[m.dif]);
   E.total++; E.stats[m.stat]++;
   sonido("ok");
   ganarXP(xp);
-  aviso("[Sistema] Misión completada: +" + xp + " XP" + (agotado ? " (agotado: la mitad)" : "") + ", " + m.stat + " +1");
+  aviso("[Sistema] Misión completada: +" + xp + " XP" + (agotado ? " (agotado: la mitad)" : multRacha() > 1 ? " (racha ×" + multRacha() + ")" : "") + ", " + m.stat + " +1");
   revisarDiaria();
   guardar();
 }
@@ -315,8 +342,8 @@ const CAJA = [
 function revisarDiaria() {
   const lista = E.misiones.filter(m => enDia(m, new Date().getDay()));
   if (!lista.length || !lista.every(m => m.hecha) || E.diaria === hoy()) return;
-  E.diaria = hoy(); E.diarias++; E.puntos += PUNTOS_DIARIA; E.energia = energiaMax();
-  aviso("[Sistema] ¡Misión diaria completada! +" + PUNTOS_DIARIA + " puntos por repartir y energía recuperada", 6000);
+  E.diaria = hoy(); E.diarias++; E.puntos += PUNTOS_DIARIA; E.energia = energiaMax(); ganarXP(BONO_DIARIA_XP);
+  aviso("[Sistema] ¡Misión diaria completada! +" + PUNTOS_DIARIA + " puntos por repartir, +" + BONO_DIARIA_XP + " XP y energía recuperada", 6000);
   aviso("[Sistema] Caja misteriosa: " + CAJA[Math.floor(Math.random() * CAJA.length)](), 6000);
 }
 /* Al abrir la app: se evalúa cada día que ha pasado desde la última vez */
@@ -348,6 +375,8 @@ function crearMision() {
   const dias = [...document.querySelectorAll("#nDias input:checked")].map(x => +x.value);
   if (!dias.length) return aviso("Elige al menos un día");
   const datos = { titulo: t, stat: $("nStat").value, dif: $("nDif").value, dias };
+  if (datos.dif === "épica" && E.misiones.filter(m => m.dif === "épica" && m.id !== editando).length >= MAX_EPICAS)
+    return aviso("[Sistema] Solo puedes tener " + MAX_EPICAS + " misiones épicas a la vez", 4500);
   if (editando) Object.assign(E.misiones.find(m => m.id === editando), datos);
   else E.misiones.push({ id: Date.now(), hecha: false, ...datos });
   limpiarForm(); guardar();
@@ -487,36 +516,37 @@ function pintar() {
   $("xpBarra").style.width = (E.xp / need * 100) + "%";
   $("xpTxt").textContent = E.xp + " / " + need + " XP";
   $("racha").textContent = E.racha;
+  $("rachaX").textContent = multRacha() > 1 ? " · XP ×" + multRacha() : "";
   const eMax = energiaMax(); E.energia = Math.max(0, Math.min(E.energia, eMax));
   $("enBarra").style.width = (E.energia / eMax * 100) + "%";
   $("enTxt").textContent = "Energía: " + E.energia + " / " + eMax + (E.energia <= 0 ? " · AGOTADO: ganas la mitad de XP hasta que completes la misión diaria" : "");
   $("enTxt").style.color = E.energia <= 0 ? "var(--bad)" : "";
   $("titulo").textContent = "Rango " + rangoDe(E.nivel) + ": " + TITULOS[rangoDe(E.nivel)];
-  const fase = "EDCBAS".indexOf(rangoDe(E.nivel)), sig = RANGOS.slice().reverse().find(r => r[0] > E.nivel);
+  const fase = faseDe(rangoDe(E.nivel)), sig = RANGOS.slice().reverse().find(r => r[0] > E.nivel);
   $("avatar").innerHTML = avatar(E.personaje, fase);
   document.body.dataset.tema = fase >= 5 ? "dorado" : fase >= 3 ? "violeta" : "azul";   // la interfaz cambia de color con el rango
-  const LOGROS = [["Primera misión", E.total >= 1], ["10 misiones", E.total >= 10], ["Racha de 7 días", E.mejorRacha >= 7], ["Primer récord", E.prs >= 1], ["Nivel 10", E.nivel >= 10], ["Rango C", fase >= 2], ["Rango S", fase >= 5]];
+  const LOGROS = [["Primera misión", E.total >= 1], ["10 misiones", E.total >= 10], ["Racha de 7 días", E.mejorRacha >= 7], ["Primer récord", E.prs >= 1], ["Nivel 10", E.nivel >= 10], ["Rango C", fase >= 2], ["Rango S", fase >= 5], ["Rango S+", fase >= 6]];
   $("registro").textContent = "Misiones completadas: " + E.total + " · Misiones diarias completas: " + E.diarias + " · Mejor racha: " + E.mejorRacha + " días · Récords de peso: " + E.prs;
   $("logros").innerHTML = LOGROS.map(l => '<span class="logro' + (l[1] ? " on" : "") + '">' + l[0] + '</span>').join("");
   pintarGym();
   document.body.dataset.modo = modoReal();
   $("btnModo").textContent = "Apariencia: " + { auto: "automática (según tu móvil)", oscuro: "oscura", claro: "clara" }[E.modo];
   $("btnSonido").textContent = "Sonido y vibración: " + (E.sonido ? "activados" : "desactivados");
-  $("fase").textContent = "Evolución " + (fase + 1) + " de 6 · " + (sig ? "la siguiente llega en el nivel " + sig[0] : "evolución máxima");
+  $("fase").textContent = "Evolución " + (fase + 1) + " de 7 · " + (sig ? "la siguiente llega en el nivel " + sig[0] : "evolución máxima");
   $("elige").innerHTML = PERSONAJES.map((n, i) => '<button class="btn sec' + (i === E.personaje ? ' on' : '') + '" onclick="elegir(' + i + ')">' + n + '</button>').join("");
   $("puntos").textContent = E.puntos > 0 ? "Tienes " + E.puntos + " puntos por repartir" : "Gana puntos con la misión diaria (+" + PUNTOS_DIARIA + ") y al subir de nivel (+" + PUNTOS_NIVEL + ")";
   $("stats").innerHTML = STATS.map(s => {
     const g = GUIA[s], abierta = statAbierta === s;
     return '<div class="stat"><span>' + s + '<button class="inf' + (abierta ? " on" : "") + '" onclick="verGuia(\'' + s + '\')" aria-label="Información de ' + s + '" aria-expanded="' + abierta + '">i</button></span><b>' + E.stats[s] + '</b>' +
       (E.puntos > 0 ? '<button class="pt" onclick="repartir(\'' + s + '\')" aria-label="Subir ' + s + '">+</button>' : '') +
-      (abierta ? '<div class="guia">' + g.que + '<ul>' + g.ej.map(e => '<li>' + e[0] + ' <span class="dim">(' + e[1] + ')</span></li>').join("") + '</ul></div>' : '') + '</div>';
+      (abierta ? '<div class="guia">' + g.que + '<ul>' + g.ej.map(e => '<li>' + e[0] + ' <span class="dim">(' + DIF_NOMBRE[e[1]] + ')</span></li>').join("") + '</ul></div>' : '') + '</div>';
   }).join("");
   const hoyL = E.misiones.filter(m => enDia(m, new Date().getDay()));
   $("lista").innerHTML = hoyL.map(m =>
     '<div class="mision' + (m.hecha ? " hecha" : "") + '">' +
     '<button class="chk" onclick="alternar(' + m.id + ')">' + (m.hecha ? "✓" : "") + '</button>' +
-    '<div class="tit">' + esc(m.titulo) + '<div class="dim">' + m.stat + ' · ' + m.dif + '</div></div>' +
-    '<span class="xp">+' + XP_DIF[m.dif] + '</span>' +
+    '<div class="tit">' + esc(m.titulo) + '<div class="dim">' + m.stat + ' · ' + DIF_NOMBRE[m.dif] + '</div></div>' +
+    '<span class="xp">+' + xpMision(m) + '</span>' +
     '<button class="del" onclick="editarMision(' + m.id + ')" aria-label="Editar misión">✎</button>' +
     '<button class="del" onclick="borrarMision(' + m.id + ')" aria-label="Borrar misión">×</button></div>').join("");
   $("vacio").style.display = hoyL.length ? "none" : "block";
@@ -693,10 +723,45 @@ function pintarGym() {
   }).join("");
 }
 /* Personaje: dibujo SVG propio que evoluciona con el rango (t = 0 para E ... 5 para S) */
+/* Rango S+: capa y corona de rey, y partículas de energía en el color del personaje */
+function capaRey(c, d) {
+  return '<path d="M36 56 Q14 96 4 146 L116 146 Q106 96 84 56Z" fill="' + d + '" stroke="' + c + '" stroke-width="2" stroke-linejoin="round"/>' +
+    '<path d="M36 56 Q14 96 4 146 L24 146 Q30 100 44 62Z M84 56 Q106 96 116 146 L96 146 Q90 100 76 62Z" fill="' + c + '" opacity=".5"/>' +
+    '<path d="M60 70 L52 146 M60 70 L68 146 M46 66 L34 146 M74 66 L86 146" fill="none" stroke="' + c + '" stroke-opacity=".35"/>' +
+    '<path d="M4 146 L116 146" stroke="' + c + '" stroke-width="3"/>';
+}
+function cuelloRey(c) {                               // cuello de armiño con broches
+  let s = '<path d="M32 58 Q60 74 88 58 L90 68 Q60 86 30 68Z" fill="#eef2ff" stroke="' + c + '" stroke-width="1"/>';
+  [[42, 66], [51, 68], [60, 69], [69, 68], [78, 66]].forEach(q => s += '<path d="M' + q[0] + ' ' + q[1] + ' l1.5 4.5 l1.5 -4.5Z" fill="#0a0f1e"/>');
+  return s + '<circle cx="34" cy="63" r="2.6" fill="' + c + '" stroke="#fff" stroke-width=".8"/><circle cx="86" cy="63" r="2.6" fill="' + c + '" stroke="#fff" stroke-width=".8"/>';
+}
+function coronaRey(c, cx, yb, hw, h) {                // yb = base de la corona, hw = medio ancho, h = altura de las puntas
+  const X = k => Math.round((cx + k * hw) * 10) / 10, Y = f => Math.round((yb - f * h) * 10) / 10, q = hw / 16;
+  const pts = [[-1, .65], [-.75, .35], [-.5, .85], [-.25, .35], [0, 1.2], [.25, .35], [.5, .85], [.75, .35], [1, .65]];
+  const d = 'M' + X(-1) + ' ' + Y(0) + ' ' + pts.map(p => 'L' + X(p[0]) + ' ' + Y(p[1])).join(' ') + ' L' + X(1) + ' ' + Y(0) + 'Z';
+  return '<path d="' + d + '" fill="none" stroke="' + c + '" stroke-width="3" filter="url(#fOj)"/>' +
+    '<path d="' + d + '" fill="' + c + '" stroke="#fff" stroke-width=".9" stroke-linejoin="round"/>' +
+    '<path d="M' + X(-1) + ' ' + Y(.3) + ' L' + X(1) + ' ' + Y(.3) + ' L' + X(1) + ' ' + Y(0) + ' L' + X(-1) + ' ' + Y(0) + 'Z" fill="#fff" opacity=".4"/>' +
+    [-.5, 0, .5].map(k => '<circle cx="' + X(k) + '" cy="' + Y(.15) + '" r="' + Math.round(1.9 * q * 10) / 10 + '" fill="#fff"/>').join("") +
+    [[-1, .65], [-.5, .85], [0, 1.2], [.5, .85], [1, .65]].map(p => '<circle cx="' + X(p[0]) + '" cy="' + Y(p[1]) + '" r="' + Math.round(1.4 * q * 10) / 10 + '" fill="#fff" filter="url(#fOj)"/>').join("");
+}
+function chispas(c) {                                 // partículas que suben alrededor del personaje
+  const P = [[8, 30, 2.2], [112, 24, 1.8], [-4, 78, 1.5], [124, 86, 2.4], [14, 118, 1.8], [108, 122, 1.6], [30, 6, 1.4], [92, 0, 2], [-8, 50, 1.2], [128, 56, 1.5], [20, 142, 1.3], [100, 144, 1.9], [52, -4, 1.2], [70, 10, 1.4], [2, 104, 2], [118, 108, 1.3]];
+  let quieto = false; try { quieto = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  return P.map((p, i) => {
+    const col = i % 4 === 0 ? "#fff" : c, forma = i % 2
+      ? '<path d="M' + p[0] + ' ' + (p[1] - p[2] * 2) + ' L' + (p[0] + p[2]) + ' ' + p[1] + ' L' + p[0] + ' ' + (p[1] + p[2] * 2) + ' L' + (p[0] - p[2]) + ' ' + p[1] + 'Z" fill="' + col + '"/>'
+      : '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="' + p[2] + '" fill="' + col + '"/>', dur = (2.6 + (i % 5) * .5).toFixed(1) + "s", ini = "-" + (i * .37).toFixed(2) + "s";
+    return '<g' + (p[2] >= 1.8 ? ' filter="url(#fOj)"' : '') + (quieto ? ' opacity=".8"' : '') + '>' + forma + (quieto ? '' :
+      '<animateTransform attributeName="transform" type="translate" values="0 8;0 -16" dur="' + dur + '" begin="' + ini + '" repeatCount="indefinite"/>' +
+      '<animate attributeName="opacity" values="0;1;0" dur="' + dur + '" begin="' + ini + '" repeatCount="indefinite"/>') + '</g>';
+  }).join("");
+}
 function avCazador(c, t) {
   const o = [];
-  if (t >= 5) o.push('<path d="M4 142 L8 90 L18 108 L24 74 L34 142Z M86 142 L96 74 L102 108 L112 90 L116 142Z" fill="#05070d" opacity=".85"/>');
-  if (t >= 3) o.push('<path d="M38 58 L14 138 L106 138 L82 58Z" fill="' + c + '" opacity=".3" stroke="' + c + '" stroke-opacity=".6"/>');
+  if (t >= 6) o.push(capaRey(c, "#0a1226"));
+  if (t === 5) o.push('<path d="M4 142 L8 90 L18 108 L24 74 L34 142Z M86 142 L96 74 L102 108 L112 90 L116 142Z" fill="#05070d" opacity=".85"/>');
+  if (t >= 3 && t < 6) o.push('<path d="M38 58 L14 138 L106 138 L82 58Z" fill="' + c + '" opacity=".3" stroke="' + c + '" stroke-opacity=".6"/>');
   o.push('<path d="M44 108 L58 108 L57 140 L40 140Z M62 108 L76 108 L80 140 L63 140Z" fill="#0c1428" stroke="' + c + '" stroke-opacity=".7"/>');
   o.push('<path d="M36 62 L26 70 L22 104 L32 106 L40 80Z M84 62 L94 70 L98 104 L88 106 L80 80Z" fill="#101b3a" stroke="' + c + '"/>');
   o.push('<path d="M38 60 L82 60 L86 112 L34 112Z" fill="#0f1a38" stroke="' + c + '" stroke-width="2"/>');
@@ -704,20 +769,24 @@ function avCazador(c, t) {
   o.push('<path d="M60 64 L60 112" stroke="' + c + '" stroke-opacity=".5"/>');
   o.push('<path d="M36 52 L52 46 L58 64 L44 76Z M84 52 L68 46 L62 64 L76 76Z" fill="#0a1226" stroke="' + c + '"/>');
   if (t >= 1) o.push('<path d="M26 58 L44 54 L42 66 L24 68Z M94 58 L76 54 L78 66 L96 68Z" fill="' + c + '"/>');
+  if (t >= 6) o.push(cuelloRey(c));
   o.push('<path d="M91 34 L95 34 L96 100 L93 108 L90 100Z" fill="#dbe9ff" stroke="' + c + '"/><rect x="86" y="100" width="14" height="4" fill="' + c + '"/><rect x="91" y="104" width="4" height="12" fill="#0a1226"/>');
   o.push('<circle cx="27" cy="108" r="5" fill="#d9b99a"/><circle cx="93" cy="110" r="5" fill="#d9b99a"/>');
   o.push('<path d="M49 30 Q49 52 60 58 Q71 52 71 30Z" fill="#d9b99a"/>');
-  o.push('<path d="M44 38 L40 16 L50 24 L52 6 L60 22 L68 6 L70 24 L80 16 L76 38 Q70 26 60 28 Q50 26 44 38Z" fill="#090d19" stroke="' + c + '" stroke-opacity=".5"/>');
+  o.push(t >= 6 ? '<path d="M44 38 L42 24 L50 28 L54 20 L60 27 L66 20 L70 28 L78 24 L76 38 Q70 26 60 28 Q50 26 44 38Z" fill="#090d19" stroke="' + c + '" stroke-opacity=".5"/>'
+    : '<path d="M44 38 L40 16 L50 24 L52 6 L60 22 L68 6 L70 24 L80 16 L76 38 Q70 26 60 28 Q50 26 44 38Z" fill="#090d19" stroke="' + c + '" stroke-opacity=".5"/>');
   o.push('<path d="M47 34 Q60 28 73 34 L73 44 Q60 40 47 44Z" fill="#04060c" opacity=".92"/>');
   o.push('<path d="M50 38 L58 41.5 L57 44 L49 40.5Z M70 38 L62 41.5 L63 44 L71 40.5Z" fill="' + c + '" filter="url(#fOj)"/>');
   o.push('<path d="M55 51 L65 50" stroke="#6b4a3a" stroke-width="1.5" stroke-linecap="round"/>');
-  if (t >= 5) o.push('<path d="M44 20 L50 8 L56 16 L60 4 L64 16 L70 8 L76 20Z" fill="' + c + '"/>');
+  if (t === 5) o.push('<path d="M44 20 L50 8 L56 16 L60 4 L64 16 L70 8 L76 20Z" fill="' + c + '"/>');
+  if (t >= 6) o.push(coronaRey(c, 60, 26, 16, 14));
   return o.join("");
 }
 function avHechicera(c, t) {
   const o = [];
-  if (t >= 5) o.push('<circle cx="16" cy="72" r="3" fill="' + c + '"/><circle cx="106" cy="56" r="2.5" fill="' + c + '"/><circle cx="12" cy="112" r="2" fill="' + c + '"/><circle cx="110" cy="104" r="3" fill="' + c + '"/>');
-  if (t >= 3) o.push('<path d="M40 66 L8 142 L112 142 L80 66Z" fill="' + c + '" opacity=".3"/>');
+  if (t >= 6) o.push(capaRey(c, "#150a30"));
+  if (t === 5) o.push('<circle cx="16" cy="72" r="3" fill="' + c + '"/><circle cx="106" cy="56" r="2.5" fill="' + c + '"/><circle cx="12" cy="112" r="2" fill="' + c + '"/><circle cx="110" cy="104" r="3" fill="' + c + '"/>');
+  if (t >= 3 && t < 6) o.push('<path d="M40 66 L8 142 L112 142 L80 66Z" fill="' + c + '" opacity=".3"/>');
   o.push('<path d="M42 44 Q38 84 32 108 L52 90 L68 90 L88 108 Q82 84 78 44Z" fill="#241247"/>');
   o.push('<rect x="93" y="24" width="3" height="118" rx="1.5" fill="#8a6a3a"/><circle cx="94.5" cy="20" r="' + (5.5 + (t >= 3 ? 2 : 0)) + '" fill="' + c + '" filter="url(#fOj)"/>');
   o.push('<path d="M42 66 L78 66 L98 142 L22 142Z" fill="#1a0f3d" stroke="' + c + '" stroke-width="2"/>');
@@ -727,10 +796,16 @@ function avHechicera(c, t) {
   if (t >= 1) o.push('<ellipse cx="38" cy="70" rx="10" ry="6" fill="' + c + '"/><ellipse cx="82" cy="70" rx="10" ry="6" fill="' + c + '"/>');
   o.push('<path d="M36 70 L24 100 L34 104 L46 78Z M84 70 L96 100 L86 104 L74 78Z" fill="#1a0f3d" stroke="' + c + '"/>');
   o.push('<circle cx="29" cy="104" r="4.5" fill="#e8cdb8"/><circle cx="94" cy="104" r="4.5" fill="#e8cdb8"/>');
+  if (t >= 6) o.push(cuelloRey(c));
   o.push('<ellipse cx="60" cy="52" rx="13" ry="15" fill="#e8cdb8"/>');
-  o.push('<path d="M22 40 Q60 26 98 40 Q60 52 22 40Z" fill="#150c33" stroke="' + c + '" stroke-width="1.5"/>');
-  o.push('<path d="M44 38 L52 18 Q58 6 74 2 Q80 2 80 6 Q68 10 68 22 L78 38Z" fill="#150c33" stroke="' + c + '" stroke-width="1.5"/>');
-  o.push('<path d="M45 34 L77 34" stroke="' + c + '" stroke-width="3"/><circle cx="61" cy="34" r="2.5" fill="' + c + '" filter="url(#fOj)"/>');
+  if (t >= 6) {                                        // sin sombrero: corona de rey sobre su melena
+    o.push('<path d="M46 46 Q47 31 60 30 Q73 31 74 46 Q66 38 60 38 Q54 38 46 46Z" fill="#241247" stroke="' + c + '" stroke-opacity=".5"/>');
+    o.push(coronaRey(c, 60, 40, 15, 13));
+  } else {
+    o.push('<path d="M22 40 Q60 26 98 40 Q60 52 22 40Z" fill="#150c33" stroke="' + c + '" stroke-width="1.5"/>');
+    o.push('<path d="M44 38 L52 18 Q58 6 74 2 Q80 2 80 6 Q68 10 68 22 L78 38Z" fill="#150c33" stroke="' + c + '" stroke-width="1.5"/>');
+    o.push('<path d="M45 34 L77 34" stroke="' + c + '" stroke-width="3"/><circle cx="61" cy="34" r="2.5" fill="' + c + '" filter="url(#fOj)"/>');
+  }
   o.push('<path d="M47 46 Q60 52 73 46 L73 50 Q60 56 47 50Z" fill="#05030d" opacity=".6"/>');
   o.push('<circle cx="54" cy="55" r="3.4" fill="' + c + '" filter="url(#fOj)"/><circle cx="66" cy="55" r="3.4" fill="' + c + '" filter="url(#fOj)"/>');
   o.push('<path d="M49 52 Q47 49 44 49 M71 52 Q73 49 76 49" fill="none" stroke="' + c + '" stroke-width="1.4" stroke-linecap="round"/>');
@@ -739,8 +814,9 @@ function avHechicera(c, t) {
 }
 function avSombra(c, t) {
   const o = [];
-  if (t >= 5) o.push('<path d="M10 142 Q6 100 20 80 Q18 104 30 120Z M110 142 Q114 100 100 80 Q102 104 90 120Z" fill="' + c + '" opacity=".35"/>');
-  if (t >= 3) o.push('<path d="M40 58 L18 140 L30 132 L38 142 L50 132 L60 142 L70 132 L82 142 L90 132 L102 140 L80 58Z" fill="#071418" stroke="' + c + '" stroke-opacity=".6"/>');
+  if (t >= 6) o.push(capaRey(c, "#071418"));
+  if (t === 5) o.push('<path d="M10 142 Q6 100 20 80 Q18 104 30 120Z M110 142 Q114 100 100 80 Q102 104 90 120Z" fill="' + c + '" opacity=".35"/>');
+  if (t >= 3 && t < 6) o.push('<path d="M40 58 L18 140 L30 132 L38 142 L50 132 L60 142 L70 132 L82 142 L90 132 L102 140 L80 58Z" fill="#071418" stroke="' + c + '" stroke-opacity=".6"/>');
   o.push('<path d="M46 106 L58 106 L56 140 L42 140Z M62 106 L74 106 L78 140 L64 140Z" fill="#0b1f24" stroke="' + c + '" stroke-opacity=".7"/>');
   o.push('<path d="M42 60 L78 60 L80 110 L40 110Z" fill="#0d262c" stroke="' + c + '" stroke-width="2"/>');
   o.push('<path d="M42 62 L78 98 M78 62 L42 98" stroke="' + c + '" stroke-opacity=".5" stroke-width="2"/>');
@@ -749,19 +825,23 @@ function avSombra(c, t) {
   o.push('<path d="M38 62 L28 74 L26 96 L36 98 L42 78Z M82 62 L92 74 L94 96 L84 98 L78 78Z" fill="#0d262c" stroke="' + c + '"/>');
   o.push('<path d="M31 96 L27 98 L16 62 L22 64Z M89 96 L93 98 L104 62 L98 64Z" fill="#dbe9ff" stroke="' + c + '"/>');
   o.push('<circle cx="30" cy="98" r="4.5" fill="#0a1a1e" stroke="' + c + '"/><circle cx="90" cy="98" r="4.5" fill="#0a1a1e" stroke="' + c + '"/>');
+  if (t >= 6) o.push(cuelloRey(c));
   o.push('<path d="M40 56 Q36 14 60 8 Q84 14 80 56 L70 62 Q60 68 50 62Z" fill="#0d262c" stroke="' + c + '" stroke-width="2"/>');
   o.push('<path d="M47 28 Q60 22 73 28 L72 54 Q60 60 48 54Z" fill="#020a0c"/>');
   o.push('<path d="M49 46 L71 46 L69 58 Q60 64 51 58Z" fill="#0d262c" stroke="' + c + '" stroke-opacity=".6"/>');
   o.push('<path d="M50 35 L58 39 L57 42 L49 38Z M70 35 L62 39 L63 42 L71 38Z" fill="' + c + '" filter="url(#fOj)"/>');
-  if (t >= 4) o.push('<path d="M52 12 L56 2 L60 10 L64 2 L68 12Z" fill="' + c + '" opacity=".85"/>');
+  if (t >= 4 && t < 6) o.push('<path d="M52 12 L56 2 L60 10 L64 2 L68 12Z" fill="' + c + '" opacity=".85"/>');
+  if (t >= 6) o.push(coronaRey(c, 60, 17, 14, 12));
   return o.join("");
 }
 function avatar(p, t, w) {
   const c = ["#4aa3ff", "#b57bff", "#2fe0c0"][p];
-  let s = '<svg viewBox="0 0 120 150" width="' + (w || 170) + '" role="img" aria-label="Tu personaje">';
-  if (t >= 4) s += '<circle cx="60" cy="80" r="62" fill="' + c + '" opacity=".12"/>';
+  const rey = t >= 6;                                  // S+: más ancho para que quepan la capa y las partículas
+  let s = '<svg viewBox="' + (rey ? "-14 -10 148 160" : "0 0 120 150") + '" width="' + (rey ? Math.round((w || 170) * 1.15) : (w || 170)) + '" role="img" aria-label="Tu personaje" style="overflow:visible">';
+  if (t >= 4) s += '<circle cx="60" cy="80" r="' + (rey ? 70 : 62) + '" fill="' + c + '" opacity="' + (rey ? .18 : .12) + '"/>';
   s += '<ellipse cx="60" cy="143" rx="38" ry="5" fill="' + (t >= 4 ? c : "#000") + '" opacity=".35"/>';
   s += [avCazador, avHechicera, avSombra][p](c, t);
+  if (rey) s += chispas(c);
   return s + '</svg>';
 }
 const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
@@ -771,22 +851,56 @@ function aviso(txt, ms) {
 }
 function cerrarNivel() { $("nivelup").classList.remove("on"); }
 
+/* Mensaje inicial: sale una sola vez, después de pulsar Comenzar (y antes del tutorial). Se puede volver a ver desde Ajustes */
+const GUION = [
+  "Nadie te va a regalar el cambio. Se construye un día cada vez, con cosas pequeñas que casi nunca se notan.",
+  "Un hábito no es una hazaña: es repetir lo mismo hasta que deja de costarte. Entrenar, estudiar, dormir bien, cumplir lo que dijiste. Hoy parece poco, pero los días se acumulan.",
+  "Dentro de dos años habrás vivido más de setecientos días. En cada uno puedes seguir igual o dar un paso. La persona que serás entonces se decide ahora.",
+  "Un cuerpo entrenado te da energía, la disciplina te da libertad, y cada misión cumplida te demuestra que puedes confiar en ti.",
+  "Esta aplicación solo lleva la cuenta. El esfuerzo es tuyo.",
+  "«El más débil solo deja de serlo el día que se niega a seguir siéndolo.»"      // la última frase se destaca
+];
+let inTimer = 0;
+function abrirIntro() {
+  $("inTexto").innerHTML = GUION.map((t, i) => '<p' + (i === GUION.length - 1 ? ' class="fin"' : '') + '>' + t + '</p>').join("");
+  $("inBtn").classList.remove("on"); $("inToca").style.visibility = "visible";
+  $("intro").classList.add("on"); $("intro").scrollTop = 0;
+  const ps = [...document.querySelectorAll("#inTexto p")]; let i = 0, quieto = false;
+  try { quieto = matchMedia("(prefers-reduced-motion: reduce)").matches; } catch (e) {}
+  const paso = () => {
+    if (i >= ps.length) { inTimer = 0; return finIntro(); }
+    ps[i].classList.add("on"); ps[i].scrollIntoView({ block: "nearest", behavior: "smooth" });
+    const espera = 900 + ps[i].textContent.split(" ").length * 110; i++;      // más tiempo cuanto más largo es el párrafo
+    inTimer = setTimeout(paso, espera);
+  };
+  clearTimeout(inTimer);
+  if (quieto) revelarIntro(); else inTimer = setTimeout(paso, 500);
+}
+function finIntro() { $("inBtn").classList.add("on"); $("inToca").style.visibility = "hidden"; $("inBtn").scrollIntoView({ block: "nearest", behavior: "smooth" }); }
+function revelarIntro() { clearTimeout(inTimer); document.querySelectorAll("#inTexto p").forEach(p => p.classList.add("on")); finIntro(); }
+function cerrarIntro() {
+  clearTimeout(inTimer); $("intro").classList.remove("on");
+  if (!E.intro) { E.intro = true; guardar(); }
+  if (!E.tutorial) abrirTuto();
+}
+
 /* Tutorial: sale una sola vez (la primera vez que abres la app). Se puede volver a ver desde Ajustes */
 const TUTO = [
   ["[Sistema] Has sido elegido como Jugador",
     "<p>Esta aplicación convierte tus hábitos y tu entrenamiento en un juego. Cumples misiones, ganas <b>XP</b>, subes de <b>nivel</b> y tu personaje se hace más fuerte.</p>" +
     "<p>Tiene 4 pestañas en la barra de abajo. Te las explico en un momento.</p>"],
   ["Pestaña Estado",
-    "<ul><li><b>Nivel y rango</b>: tu nivel, la barra de XP y la racha de días cumpliendo. El rango va de E a S.</li>" +
+    "<ul><li><b>Nivel y rango</b>: tu nivel, la barra de XP y la racha de días cumpliendo. El rango va de E a S y, más allá, S+: la Deidad de las sombras.</li>" +
     "<li><b>Personaje</b>: elige entre Cazador, Hechicera o Sombra. Evoluciona al subir de rango y la interfaz cambia de azul a violeta y a dorado.</li>" +
     "<li><b>Estadísticas</b>: Fuerza, Estabilidad, Vitalidad, Inteligencia y Disciplina. Al subir de nivel todas suben +" + BONO_NIVEL + " y ganas " + PUNTOS_NIVEL + " puntos para repartir con el botón +.</li>" +
-    "<li><b>Energía</b>: cada misión te gasta energía (fácil " + COSTE_ENERGIA["fácil"] + ", media " + COSTE_ENERGIA.media + ", difícil " + COSTE_ENERGIA["difícil"] + ") y fallar una te quita " + ENERGIA_PENAL + ". Si llega a 0 quedas agotado y ganas la mitad de XP. La misión diaria la recupera por completo, y tu máximo sube con la Vitalidad.</li>" +
+    "<li><b>Energía</b>: cada misión te gasta energía (fácil " + COSTE_ENERGIA["fácil"] + ", media " + COSTE_ENERGIA.media + ", difícil " + COSTE_ENERGIA["difícil"] + ", épica " + COSTE_ENERGIA["épica"] + ") y fallar una te quita " + ENERGIA_PENAL + ". Si llega a 0 quedas agotado y ganas la mitad de XP. La misión diaria la recupera por completo, y tu máximo sube con la Vitalidad.</li>" +
     "<li><b>Registro</b>: tus totales y los logros desbloqueados.</li></ul>"],
   ["Pestaña Misiones",
     "<ul><li>Son tus <b>misiones diarias</b>. Márcala con el cuadro cuando la cumplas: ganas XP y +1 en su estadística. Lo hecho no se deshace.</li>" +
-    "<li>Crea las tuyas abajo: elige la estadística, la dificultad (fácil " + XP_DIF["fácil"] + ", media " + XP_DIF.media + " y difícil " + XP_DIF["difícil"] + " XP) y los días de la semana.</li>" +
+    "<li>Crea las tuyas abajo: elige la estadística, la dificultad (fácil " + XP_DIF["fácil"] + ", normal " + XP_DIF.media + ", difícil " + XP_DIF["difícil"] + " y épica " + XP_DIF["épica"] + " XP) y los días de la semana. Tú eliges la dificultad y el Sistema decide la XP. Solo puedes tener " + MAX_EPICAS + " épicas a la vez.</li>" +
     "<li>Edítalas con ✎ y bórralas con ×.</li>" +
-    "<li><b>Misión diaria</b>: al completar todas las misiones de hoy ganas +" + PUNTOS_DIARIA + " puntos para repartir, recuperas toda la energía y abres una caja misteriosa con un premio al azar. Una vez al día.</li>" +
+    "<li><b>Misión diaria</b>: al completar todas las misiones de hoy ganas +" + PUNTOS_DIARIA + " puntos para repartir, +" + BONO_DIARIA_XP + " XP, recuperas toda la energía y abres una caja misteriosa con un premio al azar. Una vez al día.</li>" +
+    "<li><b>Racha</b>: con 3 días seguidos cumpliendo tu XP se multiplica ×1.1, y con 7 días ×1.25.</li>" +
     "<li><b>Cuidado</b>: cada misión que no cumplas te quita " + PENALIZACION + " XP al día siguiente y tu racha vuelve a 0.</li></ul>"],
   ["Pestaña Gimnasio: tu físico",
     "<ul><li>Arriba está tu <b>silueta</b>. Gana músculo y energía en 6 fases, hasta Monarca del hierro.</li>" +
@@ -872,7 +986,7 @@ function comenzar() {
   $("inTxt").textContent = "[Sistema] Bienvenido, " + E.nombre + ".";
   setTimeout(() => {
     ini.classList.add("fuera");
-    setTimeout(() => { ini.style.display = "none"; if (!E.tutorial) abrirTuto(); }, 900);
+    setTimeout(() => { ini.style.display = "none"; if (!E.intro) abrirIntro(); else if (!E.tutorial) abrirTuto(); }, 900);
   }, 3300);
 }
 
