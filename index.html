@@ -355,7 +355,7 @@ function sanear() {
   E.prs = limitar(E.prs, 0, 1e6, 0); E.diarias = limitar(E.diarias, 0, 1e6, 0); E.personaje = limitar(E.personaje, 0, PERSONAJES.length - 1, 0);
   E.energia = limitar(E.energia, 0, 99999, ENERGIA_BASE);
   E.ultimoDia = FECHA_RE.test(E.ultimoDia) ? E.ultimoDia : hoy(); E.diaria = FECHA_RE.test(E.diaria) ? E.diaria : "";
-  E.abandono = FECHA_RE.test(E.abandono) ? E.abandono : "";
+  E.abandono = FECHA_RE.test(E.abandono) ? E.abandono : ""; E.cumplido = FECHA_RE.test(E.cumplido) ? E.cumplido : "";
   E.sonido = E.sonido === undefined ? true : !!E.sonido; E.intro = !!E.intro; E.tutorial = !!E.tutorial;
   const ph = E.prHoy && typeof E.prHoy === "object" ? E.prHoy : {}; E.prHoy = { f: FECHA_RE.test(ph.f) ? ph.f : "", n: limitar(ph.n, 0, 99, 0) };
   const usados = new Set(), idUnico = (v, i) => { let id = limitar(v, 1, 9e15, Date.now() + i); while (usados.has(id)) id++; usados.add(id); return id; };
@@ -453,7 +453,7 @@ function revisarDia() {
     falladas += sinHacer.length;
     xpPerdida += sinHacer.reduce((a, m) => a + (PENAL_DIF[m.dif] || 25), 0);   // cuanto más difícil, más pierdes
     if (sinHacer.length || abandonado) racha = 0;
-    else if (prog.length) { racha++; E.mejorRacha = Math.max(E.mejorRacha, racha); }   // los días sin misiones programadas no suman racha
+    else if (prog.length || (primero && E.cumplido === E.ultimoDia)) { racha++; E.mejorRacha = Math.max(E.mejorRacha, racha); }   // los días sin misiones programadas no suman racha
     primero = false;
   }
   E.racha = racha;
@@ -632,8 +632,8 @@ function borrarMision(id) {
   chequear();
   const m = E.misiones.find(x => x.id === id);
   if (!m) return;
-  if (m.hecha) return aviso("[Sistema] Las misiones completadas hoy no se pueden borrar hasta mañana", 5000);   // si no, se podrían repetir para ganar XP
-  if (activaEnFecha(m, ahora())) {                    // abandonar una misión de hoy cuesta lo mismo que fallarla
+  // una misión ya completada se puede borrar: lo ganado se queda y las nuevas empiezan mañana, así que no sirve para repetirla hoy
+  if (!m.hecha && activaEnFecha(m, ahora())) {                    // abandonar una misión de hoy cuesta lo mismo que fallarla
     const coste = PENAL_DIF[m.dif];
     if (borrando !== id) { borrando = id; setTimeout(() => { if (borrando === id) borrando = 0; }, 4000);
       return aviso("[Sistema] Es una misión de hoy. Borrarla cuenta como fallarla: -" + coste + " XP, -" + ENERGIA_PENAL + " de energía, racha a 0 y sin misión diaria hoy. Pulsa × otra vez para confirmar", 6000); }
@@ -641,6 +641,7 @@ function borrarMision(id) {
     E.xp = Math.max(0, E.xp - coste); E.energia = Math.max(0, E.energia - ENERGIA_PENAL); E.racha = 0; E.abandono = hoy();
     sonido("penal");
   }
+  if (m.hecha) E.cumplido = hoy();                    // borrar una completada no quita el día de la racha
   E.misiones = E.misiones.filter(x => x.id !== id); guardar();
 }
 function repartir(s) { if (E.puntos > 0) { E.puntos--; E.stats[s]++; guardar(); } }
@@ -1053,7 +1054,7 @@ const TUTO = [
   ["Pestaña Misiones",
     "<ul><li>Son tus <b>misiones diarias</b>. Márcala con el cuadro cuando la cumplas: ganas XP y +1 en su estadística. Lo hecho no se deshace.</li>" +
     "<li>Crea las tuyas abajo: elige la estadística, la dificultad (fácil " + XP_DIF["fácil"] + ", normal " + XP_DIF.media + ", difícil " + XP_DIF["difícil"] + " y épica " + XP_DIF["épica"] + " XP) y los días de la semana. Tú eliges la dificultad y el Sistema decide la XP. Solo puedes tener " + MAX_EPICAS + " épicas a la vez y " + MAX_DIFICILES + " difíciles por día.</li>" +
-    "<li>Edítalas con ✎ y bórralas con ×. Las misiones nuevas <b>empiezan mañana</b> (aparecen en «Empiezan mañana»). Una misión de hoy queda fijada: no puedes cambiar su dificultad ni sus días, y borrar una pendiente cuenta como fallarla. Máximo " + MAX_MISIONES_DIA + " misiones por día.</li>" +
+    "<li>Edítalas con ✎ y bórralas con ×. Las misiones nuevas <b>empiezan mañana</b> (aparecen en «Empiezan mañana»). Una misión de hoy queda fijada: no puedes cambiar su dificultad ni sus días. Cuando la completas ya puedes borrarla y poner otra (empezará mañana); borrar una pendiente cuenta como fallarla. Máximo " + MAX_MISIONES_DIA + " misiones por día.</li>" +
     "<li><b>Misión diaria</b>: al completar todas las misiones de hoy (hacen falta al menos " + MIN_MISIONES_DIARIA + ") ganas +" + PUNTOS_DIARIA + " puntos para repartir, +" + BONO_DIARIA_XP + " XP, recuperas toda la energía y abres una caja misteriosa con un premio al azar. Una vez al día.</li>" +
     "<li><b>Racha</b>: con 3 días seguidos cumpliendo (los días sin misiones programadas no cuentan) tu XP se multiplica ×1.1, y con 7 días ×1.25.</li>" +
     "<li><b>Cuidado</b>: cada misión que no cumplas te quita al día siguiente la misma XP que te habría dado (fácil " + PENAL_DIF["fácil"] + ", normal " + PENAL_DIF.media + ", difícil " + PENAL_DIF["difícil"] + ", épica " + PENAL_DIF["épica"] + ") y tu racha vuelve a 0. Ponle a cada misión la dificultad real: inflarla es una apuesta.</li></ul>"],
