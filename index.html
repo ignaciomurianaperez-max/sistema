@@ -495,7 +495,7 @@ function crearMision() {
     if (!eraHoy && enDia(orig, ahora().getDay())) { orig.desde = manana(); empieza = manana(); }   // si añades hoy a una misión, empieza mañana
   } else { E.misiones.push({ id: Date.now(), hecha: false, ...datos, desde: manana() }); empieza = manana(); }
   limpiarForm(); guardar();
-  if (empieza) aviso("[Sistema] Misión guardada. Empieza mañana: así no se puede crear y completar el mismo día", 5000);
+  if (empieza) aviso("[Sistema] Misión guardada. Empieza mañana", 5000);
 }
 function editarMision(id) {
   const m = E.misiones.find(x => x.id === id); editando = id;
