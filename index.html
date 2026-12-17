@@ -97,6 +97,17 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
 .serie.pr{border-color:var(--glow);box-shadow:0 0 8px color-mix(in srgb,var(--glow) 50%,transparent)}
 .serie button{background:none;border:0;color:var(--dim);font-size:20px;min-width:32px;min-height:32px;cursor:pointer}
 .plan{margin-top:8px;padding:10px;border:1px dashed color-mix(in srgb,var(--line) 70%,transparent);border-radius:3px}.plan .fila{margin-top:6px}.plan .pl span:first-child{min-width:60px}.plan .pl.hecha{opacity:.7}.plan input{text-align:center}
+.ejer{padding:12px 0}
+.ej-cab{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;padding:2px 0;cursor:pointer}
+.ej-l1{display:flex;align-items:center;gap:8px}.ej-l1 b{flex:1;font-size:19px}.ej-l1 .flecha{color:var(--glow);font-size:24px;line-height:1}
+.ej-l2{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:3px}
+.ej-l3{display:block;margin-top:3px}
+.circs{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end}
+.circ{display:inline-block;width:15px;height:15px;border-radius:50%;border:2px solid var(--glow);flex:none}.circ.on{background:var(--ok);border-color:var(--ok)}
+.ejer.listo{border-left:3px solid var(--ok);padding-left:10px;background:color-mix(in srgb,var(--ok) 8%,transparent)}
+.ej-cuerpo{margin-top:10px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
+.btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.btns .btn{flex:1;width:auto;margin:0;padding:8px 6px;font-size:15px;min-width:92px}
+.carp .hoyc{color:var(--ok)}
 .graf{margin-top:8px;padding:10px;border:1px solid color-mix(in srgb,var(--line) 50%,transparent);border-radius:3px}
 .grafModo .btn{margin-top:0;padding:6px;font-size:15px}
 .hist{font-size:15px;color:var(--dim)}.hist div{padding:3px 0}.hist b{color:var(--text);margin-right:6px}
@@ -173,14 +184,16 @@ body[data-modo="claro"] #intro{--glow:#8fc2ff;--line:#2a5bd7}
         <div class="dim" id="fisTxt"></div></div>
       <div class="win"><h2>[Carpetas de entrenamiento]</h2><div id="carpetas"></div>
         <p class="dim" id="cVacio">Crea tu primera carpeta abajo: por ejemplo Pecho, Pierna o Día A.</p></div>
-      <div class="win"><h2>Nueva carpeta</h2><input id="cNombre" placeholder="Por ejemplo: pierna" maxlength="30">
-        <button class="btn" onclick="crearCarpeta()">Crear carpeta</button></div>
+      <div class="win"><button class="btn" id="btnNC" onclick="alternarForm('c')">+ Nueva carpeta</button>
+        <div id="fNC" style="display:none"><input id="cNombre" placeholder="Grupo muscular o rutina, por ejemplo: Pecho" maxlength="30">
+        <button class="btn" onclick="crearCarpeta()">Crear carpeta</button></div></div>
     </div>
     <div id="gDentro" style="display:none">
       <button class="volver" onclick="abrirCarpeta(null)">‹ Carpetas</button>
-      <div class="win"><h2 id="cTitulo"></h2><div class="dim" id="cResumen"></div><div id="ejercicios"></div><p class="dim" id="gVacio">Añade tu primer ejercicio abajo.</p></div>
-      <div class="win"><h2>Nuevo ejercicio</h2><input id="gNombre" placeholder="Por ejemplo: press banca" maxlength="40">
-        <button class="btn" onclick="crearEjercicio()">Añadir ejercicio</button></div>
+      <div class="win"><h2 id="cTitulo"></h2><div class="dim" id="cResumen"></div><div id="gBuscarW" style="display:none"><input id="gBuscar" placeholder="Buscar ejercicio…" oninput="buscarEj(this.value)" aria-label="Buscar ejercicio"></div><div id="ejercicios"></div><p class="dim" id="gVacio">Añade tu primer ejercicio abajo.</p></div>
+      <div class="win"><button class="btn" id="btnNE" onclick="alternarForm('e')">+ Nuevo ejercicio</button>
+        <div id="fNE" style="display:none"><input id="gNombre" placeholder="Por ejemplo: press banca" maxlength="40">
+        <button class="btn" onclick="crearEjercicio()">Añadir ejercicio</button></div></div>
       <div class="win" id="cAjustes"><h2>Ajustes de la carpeta</h2>
         <input id="cRenombrar" maxlength="30" placeholder="Nombre de la carpeta">
         <button class="btn sec" onclick="renombrarCarpeta()">Cambiar nombre</button>
@@ -380,7 +393,7 @@ function sanear() {
       .map(r => ({ f: r.f, kg: Math.min(KG_MAX, Math.round(Number(r.kg) * 10) / 10), rep: Math.min(REPS_MAX, Math.round(Number(r.rep))), pr: !!r.pr }));
     const o = { id, nombre: txt(e.nombre, 40) || "Ejercicio", reg, carpeta, prDia: FECHA_RE.test(e.prDia) ? e.prDia : "" };
     const crudos = Array.isArray(e.planes) ? e.planes : (e.plan ? [e.plan] : []);        // los datos con un solo plan (v14) pasan a la lista
-    const planes = crudos.filter(q => q && Array.isArray(q.items) && q.items.length).slice(0, PLANES_MAX).map(q => ({ f: FECHA_RE.test(q.f) ? q.f : "", items: q.items.slice(0, PLAN_MAX_SERIES).map(x => ({
+    const planes = crudos.filter(q => q && Array.isArray(q.items) && q.items.length).slice(0, PLANES_MAX).map(q => ({ f: FECHA_RE.test(q.f) ? q.f : "", nombre: txt(q.nombre, 20), items: q.items.slice(0, PLAN_MAX_SERIES).map(x => ({
       kg: Math.min(KG_MAX, Math.max(0.5, Math.round(Number(x && x.kg) * 10) / 10 || 1)), rep: limitar(x && x.rep, 1, REPS_MAX, 1), ok: !!(x && x.ok) })) }));
     if (planes.length) { o.planes = planes; o.sel = limitar(e.sel, 0, planes.length - 1, 0); }
     return o;
@@ -521,11 +534,33 @@ function limpiarForm() {
 const r1 = x => Math.round(x * 10) / 10;
 const mejoresPorDia = e => { const m = {}; e.reg.forEach(r => m[r.f] = Math.max(m[r.f] || 0, r.kg)); return Object.keys(m).sort().map(f => m[f]); };
 const signo = x => (x >= 0 ? "+" : "") + r1(x);
+let ejAbierto = null, busqueda = "", borrandoEj = 0, formAbierto = "";
+const num = x => Math.round(x).toLocaleString("es-ES");
+function abrirEj(id) { ejAbierto = ejAbierto === id ? null : id; pintarGym(); }      // solo un ejercicio abierto a la vez
+function buscarEj(t) { busqueda = t.trim().toLowerCase(); pintarGym(); }
+function alternarForm(q) { formAbierto = formAbierto === q ? "" : q; pintarGym(); if (formAbierto) setTimeout(() => $(q === "c" ? "cNombre" : "gNombre").focus(), 50); }
+function spark(v) {                                   // mini gráfica con la tendencia del peso máximo de las últimas sesiones
+  const d = v.slice(-8); if (d.length < 2) return "";
+  const mx = Math.max(...d), mn = Math.min(...d);
+  const pts = d.map((y, i) => r1(2 + i * 52 / (d.length - 1)) + "," + r1(mx === mn ? 10 : 17 - (y - mn) / (mx - mn) * 14)).join(" ");
+  return '<svg viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><polyline points="' + pts + '" fill="none" style="stroke:var(--glow)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
+}
+const resumenPlan = q => q.items.every(x => x.kg === q.items[0].kg && x.rep === q.items[0].rep) ? q.items.length + "×" + q.items[0].rep + " · " + q.items[0].kg + " kg" : q.items.map(x => x.kg + "×" + x.rep).join(" · ");
+function repetirUltimo(id) {                          // clona el último entrenamiento como un plan nuevo
+  const ej = E.gym.find(e => e.id === id), ses = sesiones(ej).filter(x => x.f < hoy());
+  if (!ses.length) return aviso("[Sistema] Todavía no hay un entrenamiento anterior de este ejercicio", 4000);
+  ej.planes = ej.planes || [];
+  if (ej.planes.length >= PLANES_MAX) return aviso("[Sistema] Máximo " + PLANES_MAX + " planes por ejercicio: quita alguno antes", 4500);
+  const u = ses[ses.length - 1];
+  ej.planes.push({ f: "", nombre: "Del " + fCorta(u.f), items: u.series.slice(0, PLAN_MAX_SERIES).map(x => ({ kg: x.kg, rep: x.rep, ok: false })) });
+  ej.sel = ej.planes.length - 1; guardar(); aviso("[Sistema] Plan creado con tu entrenamiento del " + fCorta(u.f), 4500);
+}
 function crearEjercicio() {
   const n = $("gNombre").value.trim();
   if (!n) return aviso("Escribe el nombre del ejercicio");
   if (E.gym.length >= 200) return aviso("Ya tienes muchos ejercicios: borra alguno antes de crear otro");
-  E.gym.push({ id: Date.now(), nombre: n, reg: [], carpeta: gAbierta || 0 }); $("gNombre").value = ""; guardar();
+  const id = Date.now();
+  E.gym.push({ id, nombre: n, reg: [], carpeta: gAbierta || 0 }); $("gNombre").value = ""; formAbierto = ""; ejAbierto = id; busqueda = ""; $("gBuscar").value = ""; guardar();
 }
 /* Carpetas del gimnasio (0 = «Sin carpeta»: ejercicios antiguos o de carpetas borradas) */
 let gAbierta = null, resetC = false;                  // null = lista de carpetas
@@ -535,11 +570,12 @@ function crearCarpeta() {
   const n = $("cNombre").value.trim();
   if (!n) return aviso("Escribe el nombre de la carpeta");
   const c = { id: Date.now(), nombre: n };
-  E.carpetas.push(c); $("cNombre").value = ""; Almacen.guardar(E);
+  E.carpetas.push(c); $("cNombre").value = ""; formAbierto = ""; Almacen.guardar(E);
   aviso("[Sistema] Carpeta creada: " + n); abrirCarpeta(c.id);
 }
 function abrirCarpeta(id) {
   gAbierta = id; resetC = false; $("btnBorrarC").textContent = "Borrar carpeta";
+  ejAbierto = null; busqueda = ""; $("gBuscar").value = ""; formAbierto = "";
   const c = E.carpetas.find(x => x.id === id); $("cRenombrar").value = c ? c.nombre : "";
   pintar(); scrollTo(0, 0);
 }
@@ -560,7 +596,13 @@ function moverEjercicio(id, c) {
   const dest = E.carpetas.find(x => x.id === +c);
   aviso("[Sistema] " + ej.nombre + " movido a " + (dest ? dest.nombre : "Sin carpeta"));
 }
-function borrarEjercicio(id) { E.gym = E.gym.filter(e => e.id !== id); guardar(); }
+function borrarEjercicio(id) {                        // doble pulsación para confirmar
+  const ej = E.gym.find(e => e.id === id); if (!ej) return;
+  if (borrandoEj !== id) { borrandoEj = id; setTimeout(() => { if (borrandoEj === id) borrandoEj = 0; }, 4000);
+    return aviso("[Sistema] Pulsa × otra vez para borrar «" + ej.nombre + "» con todos sus registros", 5000); }
+  borrandoEj = 0; if (ejAbierto === id) ejAbierto = null;
+  E.gym = E.gym.filter(e => e.id !== id); guardar();
+}
 function registrar(id) {
   const ej = E.gym.find(e => e.id === id);
   if (anotarSerie(ej, parseFloat($("kg" + id).value.replace(",", ".")), parseInt($("rep" + id).value, 10))) guardar();
@@ -600,7 +642,8 @@ function crearPlan(id) {
   if (kg > KG_MAX || rep > REPS_MAX) return aviso("[Sistema] Revisa los números: máximo " + KG_MAX + " kg y " + REPS_MAX + " repeticiones por serie");
   ej.planes = ej.planes || [];
   if (ej.planes.length >= PLANES_MAX) return aviso("[Sistema] Máximo " + PLANES_MAX + " planes por ejercicio: quita alguno antes de crear otro", 4500);
-  ej.planes.push({ f: "", items: Array.from({ length: n }, () => ({ kg, rep, ok: false })) });
+  const nom = txt($("pN" + id).value, 20).trim();
+  ej.planes.push({ f: "", nombre: nom, items: Array.from({ length: n }, () => ({ kg, rep, ok: false })) });
   ej.sel = ej.planes.length - 1; planAbierto.delete(id); guardar();
   aviso("[Sistema] Plan " + ej.planes.length + " creado: " + n + " × " + rep + " con " + kg + " kg. Ajusta cada serie si quieres y márcala con ✓", 5000);
 }
@@ -903,8 +946,9 @@ function pintarGym() {
   $("cVacio").style.display = grupos.length ? "none" : "block";
   $("carpetas").innerHTML = grupos.map(([id, n]) => {
     const ej = ejDe(id), fechas = ej.flatMap(e => e.reg.map(r => r.f)).sort(), ult = fechas[fechas.length - 1];
+    const sHoy = ej.reduce((a, e) => a + e.reg.filter(r => r.f === hoy()).length, 0);
     return '<button class="carp" onclick="abrirCarpeta(' + id + ')"><span class="ico"></span><span class="tit">' + esc(n) +
-      '<div class="dim">' + ej.length + (ej.length === 1 ? " ejercicio" : " ejercicios") + (ult ? " · último entreno " + fCorta(ult) : "") + '</div></span><span class="flecha">›</span></button>';
+      '<div class="dim">' + ej.length + (ej.length === 1 ? " ejercicio" : " ejercicios") + (ult ? " · último entreno " + fCorta(ult) : "") + (sHoy ? ' · <span class="hoyc">hoy: ' + sHoy + (sHoy === 1 ? " serie" : " series") + '</span>' : "") + '</div></span><span class="flecha">›</span></button>';
   }).join("");
   if (fuera) return;
   const c = E.carpetas.find(x => x.id === gAbierta), lista = ejDe(gAbierta);
@@ -913,31 +957,51 @@ function pintarGym() {
   $("gVacio").style.display = lista.length ? "none" : "block";
   const recs = lista.filter(e => e.reg.length).length;
   $("cResumen").textContent = lista.length ? recs + " de " + lista.length + " ejercicios con registros" : "";
-  const opciones = [[0, "Sin carpeta"], ...E.carpetas.map(x => [x.id, x.nombre])];
-  $("ejercicios").innerHTML = lista.map(e => {
-    const v = mejoresPorDia(e), ult = e.reg[e.reg.length - 1], rec = Math.max(0, ...e.reg.map(r => r.kg)), abierta = grafAbierta.has(e.id);
+  $("fNC").style.display = formAbierto === "c" ? "block" : "none"; $("btnNC").textContent = formAbierto === "c" ? "Cancelar" : "+ Nueva carpeta";
+  $("fNE").style.display = formAbierto === "e" ? "block" : "none"; $("btnNE").textContent = formAbierto === "e" ? "Cancelar" : "+ Nuevo ejercicio";
+  $("gBuscarW").style.display = lista.length >= 4 ? "block" : "none";
+  const vista = busqueda ? lista.filter(e => e.nombre.toLowerCase().includes(busqueda)) : lista;
+  $("ejercicios").innerHTML = !vista.length && lista.length ? '<p class="dim">Ningún ejercicio coincide con la búsqueda.</p>' : vista.map(e => {
+    const v = mejoresPorDia(e), ult = e.reg[e.reg.length - 1], rec = Math.max(0, ...e.reg.map(r => r.kg)), abierta = grafAbierta.has(e.id), abierto = ejAbierto === e.id;
     const deHoy = e.reg.map((r, i) => ({ ...r, i })).filter(r => r.f === hoy());
+    const planes = e.planes || [], p = planDe(e), vivo = p && p.f === hoy(), hechasP = p ? p.items.filter(x => vivo && x.ok).length : 0, idx = p ? planes.indexOf(p) : 0;
+    const nomPlan = (q, i) => q.nombre ? esc(q.nombre) : "Plan " + (i + 1);
+    /* Cabecera compacta: nombre, mini gráfica, plan con círculos de series y una línea de datos */
+    const ses = sesiones(e), uS = ses[ses.length - 1], volHoy = deHoy.reduce((a, x) => a + x.kg * x.rep, 0);
+    const dT = v.length > 1 ? v[v.length - 1] - v[v.length - 2] : null;
+    const tend = dT === null ? "" : dT > 0 ? "↗ +" + r1(dT) + " kg" : dT < 0 ? "↘ " + r1(dT) + " kg" : "→ igual";
+    const info = [ult ? "Último: " + ult.kg + " kg × " + ult.rep : "Sin registros todavía", tend, volHoy ? "Vol. hoy " + num(volHoy) + " kg" : uS ? "Vol. último " + num(uS.vol) + " kg" : ""].filter(Boolean).join(" · ");
+    const resumen = p ? ((planes.length > 1 || p.nombre) ? nomPlan(p, idx) + " · " : "") + resumenPlan(p) : deHoy.length ? deHoy.length + (deHoy.length === 1 ? " serie hoy" : " series hoy") : "Sin plan";
+    const circs = (p ? p.items.map(x => '<i class="circ' + (vivo && x.ok ? " on" : "") + '"></i>') : deHoy.map(() => '<i class="circ on"></i>')).join("");
+    const listo = p && vivo && hechasP === p.items.length;
+    const cab = '<button class="ej-cab" onclick="abrirEj(' + e.id + ')" aria-expanded="' + abierto + '"><span class="ej-l1"><b>' + esc(e.nombre) + '</b>' + spark(v) + '<span class="flecha">' + (abierto ? "⌄" : "›") + '</span></span>' +
+      '<span class="ej-l2"><span>' + resumen + '</span><span class="circs">' + circs + '</span></span><span class="ej-l3 dim">' + info + '</span></button>';
+    if (!abierto) return '<div class="ejer' + (listo ? " listo" : "") + '">' + cab + '</div>';
+    /* Detalle (solo del ejercicio abierto) */
     const series = deHoy.length ? '<div class="series">' + deHoy.map((s, n) => '<span class="serie' + (s.pr ? " pr" : "") + '">Serie ' + (n + 1) + ': <b>' + s.kg + ' kg × ' + s.rep + '</b>' + (s.pr ? " ★" : "") +
       '<button onclick="borrarSerie(' + e.id + ',' + s.i + ')" aria-label="Borrar serie ' + (n + 1) + '">×</button></span>').join("") + '</div>' : "";
-    const planes = e.planes || [], p = planDe(e), vivo = p && p.f === hoy(), hechasP = p ? p.items.filter(x => vivo && x.ok).length : 0;
-    const chips = planes.length > 1 ? '<div class="elige" style="flex-wrap:wrap">' + planes.map((q, i) => '<button class="btn sec' + (q === p ? " on" : "") + '" style="width:auto;margin:6px 6px 0 0;padding:6px 10px;font-size:15px" onclick="elegirPlan(' + e.id + ',' + i + ')">Plan ' + (i + 1) + ' · ' + q.items.length + '×' + q.items[0].rep + ' ' + q.items[0].kg + ' kg</button>').join("") + '</div>' : "";
-    const plan = p ? '<div class="plan">' + chips + '<div class="fila"><b>' + (planes.length > 1 ? "Plan " + (planes.indexOf(p) + 1) + ": " : "Plan: ") + p.items.length + ' × ' + p.items[0].rep + ' con ' + p.items[0].kg + ' kg</b><span class="dim">' + hechasP + '/' + p.items.length + ' hechas</span></div>' +
+    const chips = planes.length > 1 ? '<div class="elige" style="flex-wrap:wrap">' + planes.map((q, i) => '<button class="btn sec' + (q === p ? " on" : "") + '" style="width:auto;margin:6px 6px 0 0;padding:6px 10px;font-size:15px" onclick="elegirPlan(' + e.id + ',' + i + ')">' + nomPlan(q, i) + ' · ' + resumenPlan(q) + '</button>').join("") + '</div>' : "";
+    const plan = p ? '<div class="plan">' + chips + '<div class="fila"><b>' + nomPlan(p, idx) + ': ' + resumenPlan(p) + '</b><span class="dim">' + hechasP + '/' + p.items.length + ' hechas</span></div>' +
       p.items.map((x, i) => { const ok = vivo && x.ok;
         return ok ? '<div class="fila pl hecha"><span>Serie ' + (i + 1) + '</span><span class="dim">' + x.kg + ' kg × ' + x.rep + '</span><span class="xp">✓</span></div>'
           : '<div class="fila pl"><span>Serie ' + (i + 1) + '</span><input id="pk' + e.id + '_' + i + '" inputmode="decimal" aria-label="Peso de la serie ' + (i + 1) + '" value="' + x.kg + '"><input id="pr' + e.id + '_' + i + '" inputmode="numeric" aria-label="Repeticiones de la serie ' + (i + 1) + '" value="' + x.rep + '">' +
             '<button class="btn" style="width:auto;margin:0;padding:8px 14px" onclick="hacerSeriePlan(' + e.id + ',' + i + ')" aria-label="Hacer serie ' + (i + 1) + '">✓</button></div>'; }).join("") +
       '<button class="btn sec" onclick="quitarPlan(' + e.id + ')">Quitar este plan</button></div>' : "";
     const planForm = planAbierto.has(e.id) ? '<div class="plan"><div class="dim">Por ejemplo: 3 series × 4 repeticiones con 100 kg. Después podrás ajustar cada serie.</div>' +
+      '<input id="pN' + e.id + '" placeholder="Nombre (opcional): Lunes, Día A…" maxlength="20" aria-label="Nombre del plan">' +
       '<div class="fila"><input id="pS' + e.id + '" inputmode="numeric" placeholder="series" aria-label="Número de series"><input id="pR' + e.id + '" inputmode="numeric" placeholder="reps" aria-label="Repeticiones por serie"><input id="pK' + e.id + '" inputmode="decimal" placeholder="kg" aria-label="Peso en kg"></div>' +
       '<button class="btn" onclick="crearPlan(' + e.id + ')">Crear plan</button></div>' : "";
+    const opciones = [[0, "Sin carpeta"], ...E.carpetas.map(x => [x.id, x.nombre])];
     const mover = E.carpetas.length ? '<select class="mover" aria-label="Mover a otra carpeta" onchange="moverEjercicio(' + e.id + ',this.value)">' +
       opciones.map(([id, n]) => '<option value="' + id + '"' + (id === (e.carpeta || 0) ? " selected" : "") + '>' + esc(n) + '</option>').join("") + '</select>' : "";
-    return '<div class="ejer"><div class="fila"><b style="flex:1">' + esc(e.nombre) + '</b>' + mover + '<button class="del" onclick="borrarEjercicio(' + e.id + ')" aria-label="Borrar ejercicio">×</button></div>' +
-      '<div class="dim">' + (ult ? "Récord: " + rec + " kg · Último: " + ult.kg + " kg × " + ult.rep + (v.length > 1 ? " · Progreso: " + signo(v[v.length - 1] - v[0]) + " kg" : "") : "Sin registros todavía") + '</div>' + series + plan + planForm +
-      '<div class="fila"><input id="kg' + e.id + '" inputmode="decimal" placeholder="kg" aria-label="Peso en kg" value="' + (ult ? ult.kg : "") + '"><input id="rep' + e.id + '" inputmode="numeric" placeholder="reps" aria-label="Repeticiones" value="' + (ult ? ult.rep : "") + '">' +
+    return '<div class="ejer abierto' + (listo ? " listo" : "") + '">' + cab + '<div class="ej-cuerpo">' +
+      '<div class="fila"><span class="dim">Récord: ' + rec + ' kg</span>' + mover + '<button class="del" onclick="borrarEjercicio(' + e.id + ')" aria-label="Borrar ejercicio">×</button></div>' + series + plan + planForm +
+      '<div class="fila" style="margin-top:8px"><input id="kg' + e.id + '" inputmode="decimal" placeholder="kg" aria-label="Peso en kg" value="' + (ult ? ult.kg : "") + '"><input id="rep' + e.id + '" inputmode="numeric" placeholder="reps" aria-label="Repeticiones" value="' + (ult ? ult.rep : "") + '">' +
       '<button class="btn" style="width:auto;margin:0;padding:10px 16px" onclick="registrar(' + e.id + ')">+ Serie ' + (deHoy.length + 1) + '</button></div>' +
-      '<div class="fila" style="gap:8px"><button class="btn sec" onclick="verPlan(' + e.id + ')">' + (planAbierto.has(e.id) ? "Cancelar" : p ? "Nuevo plan" : "Planificar") + '</button>' +
-      '<button class="btn sec" onclick="verGrafica(' + e.id + ')">' + (abierta ? "Ocultar progreso" : "Ver progreso") + '</button></div>' + (abierta ? '<div class="graf">' + barras(e) + '</div>' : "") + '</div>';
+      '<div class="btns"><button class="btn sec" onclick="verPlan(' + e.id + ')">' + (planAbierto.has(e.id) ? "Cancelar" : p ? "Nuevo plan" : "Planificar") + '</button>' +
+      '<button class="btn sec" onclick="repetirUltimo(' + e.id + ')">Repetir último</button>' +
+      '<button class="btn sec" onclick="verGrafica(' + e.id + ')">' + (abierta ? "Ocultar progreso" : "Ver progreso") + '</button></div>' +
+      (abierta ? '<div class="graf">' + barras(e) + '</div>' : "") + '</div></div>';
   }).join("");
 }
 /* Personaje: dibujo SVG propio que evoluciona con el rango (t = 0 para E ... 5 para S) */
@@ -1126,8 +1190,10 @@ const TUTO = [
     "<li>Desde la fase 3 aparecen a tu lado tus <b>sombras guerreras</b>, que se completan en la última fase.</li></ul>"],
   ["Gimnasio: carpetas",
     "<ul><li>Organiza tus ejercicios en <b>carpetas</b>, por ejemplo Pecho, Pierna o Día A. Créalas con «Nueva carpeta».</li>" +
-    "<li>Entra en una carpeta para añadir ejercicios. En cada ejercicio escribe los <b>kg</b> y las <b>repeticiones</b> y pulsa <b>+ Serie</b>. Cada serie se guarda por separado, así que puedes poner un peso distinto en cada una. Si te equivocas, bórrala con ×.</li>" +
-    "<li><b>Planificar</b>: pon el ejercicio con sus series, repeticiones y kg (por ejemplo 3 × 4 con 100 kg). Se divide en series: ajusta el peso o las repeticiones de cada una y márcala con ✓ cuando la hagas. Puedes guardar varios planes por ejercicio (por ejemplo uno para cada día) con «Nuevo plan» y elegir cuál usar hoy. Cada plan se queda guardado y cada día vuelve a empezar.</li>" +
+    "<li>La <b>carpeta</b> es el grupo muscular o la rutina. Cada ejercicio sale en una fila compacta con su plan, círculos de series (se ponen verdes al hacerlas), la tendencia y el volumen. <b>Toca un ejercicio</b> para abrirlo (solo uno a la vez). Con 4 o más ejercicios aparece un buscador.</li>" +
+    "<li>Los formularios de «Nueva carpeta» y «Nuevo ejercicio» se abren con el botón +.</li>" +
+    "<li>Entra en una carpeta para añadir ejercicios. En cada ejercicio escribe los <b>kg</b> y las <b>repeticiones</b> y pulsa <b>+ Serie</b>. Cada serie se guarda por separado, así que puedes poner un peso distinto en cada una. Si te equivocas, bórrala con ×. Para borrar un ejercicio entero hay que pulsar × dos veces.</li>" +
+    "<li><b>Planificar</b>: pon el ejercicio con sus series, repeticiones y kg (por ejemplo 3 × 4 con 100 kg). Se divide en series: ajusta el peso o las repeticiones de cada una y márcala con ✓ cuando la hagas. Puedes guardar varios planes por ejercicio (por ejemplo uno para cada día, con su nombre: Lunes, Día A…) con «Nuevo plan» y elegir cuál usar hoy. «Repetir último» crea un plan con tu último entrenamiento. Cada plan se queda guardado y cada día vuelve a empezar.</li>" +
     "<li>Pulsa <b>Ver progreso</b> para ver una gráfica de barras con tu peso máximo o tu volumen de cada día, y tus últimas sesiones.</li>" +
     "<li>Si superas tu récord de días anteriores ganas +" + PR_XP + " XP y Fuerza +1 (una vez al día por ejercicio y máximo " + PR_MAX_DIA + " al día). Un día solo cuenta como entrenado con " + SERIES_DIA_MIN + " series o más.</li>" +
     "<li>Usa el desplegable de cada ejercicio para <b>moverlo</b> a otra carpeta. Si borras una carpeta, sus ejercicios pasan a «Sin carpeta» y no pierdes nada.</li>" +
