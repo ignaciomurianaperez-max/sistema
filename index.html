@@ -96,6 +96,7 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
 .serie{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:3px;padding:2px 2px 2px 8px;font-size:15px}
 .serie.pr{border-color:var(--glow);box-shadow:0 0 8px color-mix(in srgb,var(--glow) 50%,transparent)}
 .serie button{background:none;border:0;color:var(--dim);font-size:20px;min-width:32px;min-height:32px;cursor:pointer}
+.plan{margin-top:8px;padding:10px;border:1px dashed color-mix(in srgb,var(--line) 70%,transparent);border-radius:3px}.plan .fila{margin-top:6px}.plan .pl span:first-child{min-width:60px}.plan .pl.hecha{opacity:.7}.plan input{text-align:center}
 .graf{margin-top:8px;padding:10px;border:1px solid color-mix(in srgb,var(--line) 50%,transparent);border-radius:3px}
 .grafModo .btn{margin-top:0;padding:6px;font-size:15px}
 .hist{font-size:15px;color:var(--dim)}.hist div{padding:3px 0}.hist b{color:var(--text);margin-right:6px}
@@ -247,6 +248,7 @@ const MIN_MISIONES_DIARIA = 3;                        // mínimo de misiones de 
 const KG_MAX = 600, REPS_MAX = 100;                   // topes razonables al registrar una serie
 const PR_SUBIDA_MIN = 0.5, PR_SALTO_MAX = 1.25;       // un récord debe superar el anterior en 0,5 kg y no más de un 25 %
 const PR_MAX_DIA = 3, SERIES_DIA_MIN = 3;             // récords con XP por día y series mínimas para contar un día entrenado
+const PLAN_MAX_SERIES = 12;                           // series máximas de un plan de ejercicio
 const NOMBRE_DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const diariaHecha = () => E.diaria >= hoy();          // ya cobrada hoy (o en una fecha posterior si el reloj ha retrocedido)
 const multRacha = () => (RACHA_BONOS.find(r => E.racha >= r[0]) || [0, 1])[1];
@@ -376,7 +378,11 @@ function sanear() {
     const carpeta = cu.has(Number(e.carpeta)) ? Number(e.carpeta) : 0;
     const reg = (Array.isArray(e.reg) ? e.reg : []).filter(r => r && FECHA_RE.test(r.f) && Number(r.kg) > 0 && Number(r.rep) > 0).slice(-3000)
       .map(r => ({ f: r.f, kg: Math.min(KG_MAX, Math.round(Number(r.kg) * 10) / 10), rep: Math.min(REPS_MAX, Math.round(Number(r.rep))), pr: !!r.pr }));
-    return { id, nombre: txt(e.nombre, 40) || "Ejercicio", reg, carpeta, prDia: FECHA_RE.test(e.prDia) ? e.prDia : "" };
+    const o = { id, nombre: txt(e.nombre, 40) || "Ejercicio", reg, carpeta, prDia: FECHA_RE.test(e.prDia) ? e.prDia : "" };
+    if (e.plan && Array.isArray(e.plan.items) && e.plan.items.length)
+      o.plan = { f: FECHA_RE.test(e.plan.f) ? e.plan.f : "", items: e.plan.items.slice(0, PLAN_MAX_SERIES).map(x => ({
+        kg: Math.min(KG_MAX, Math.max(0.5, Math.round(Number(x && x.kg) * 10) / 10 || 1)), rep: limitar(x && x.rep, 1, REPS_MAX, 1), ok: !!(x && x.ok) })) };
+    return o;
   });
 }
 function migrar() {                                 // rellena campos nuevos en datos de versiones anteriores
@@ -556,9 +562,12 @@ function moverEjercicio(id, c) {
 function borrarEjercicio(id) { E.gym = E.gym.filter(e => e.id !== id); guardar(); }
 function registrar(id) {
   const ej = E.gym.find(e => e.id === id);
-  const kg = parseFloat($("kg" + id).value.replace(",", ".")), rep = parseInt($("rep" + id).value, 10);
-  if (!(kg > 0) || !(rep > 0)) return aviso("Escribe el peso y las repeticiones");
-  if (kg > KG_MAX || rep > REPS_MAX) return aviso("[Sistema] Revisa los números: máximo " + KG_MAX + " kg y " + REPS_MAX + " repeticiones por serie");
+  if (anotarSerie(ej, parseFloat($("kg" + id).value.replace(",", ".")), parseInt($("rep" + id).value, 10))) guardar();
+}
+/* Anota una serie de hoy (la usan «+ Serie» y las series de un plan). Devuelve false si los números no valen */
+function anotarSerie(ej, kg, rep) {
+  if (!(kg > 0) || !(rep > 0)) return aviso("Escribe el peso y las repeticiones"), false;
+  if (kg > KG_MAX || rep > REPS_MAX) return aviso("[Sistema] Revisa los números: máximo " + KG_MAX + " kg y " + REPS_MAX + " repeticiones por serie"), false;
   chequear();
   const h = hoy(), pasado = ej.reg.filter(r => r.f < h);       // un récord se compara con los días anteriores, no con lo que metas hoy
   const previo = Math.max(0, ...pasado.map(r => r.kg));
@@ -574,8 +583,38 @@ function registrar(id) {
     E.prs++; E.stats.Fuerza++; sonido("ok"); ganarXP(PR_XP);
     aviso("[Sistema] Nuevo récord en " + ej.nombre + ": +" + PR_XP + " XP, Fuerza +1");
   } else aviso("[Sistema] Serie " + ej.reg.filter(r => r.f === hoy()).length + " registrada: " + kg + " kg × " + rep + nota, nota ? 6000 : undefined);
-  guardar();
+  return true;
 }
+/* Plan de un ejercicio: «3 series × 4 reps con 100 kg» se divide en series que puedes ajustar una a una y marcar con ✓ al hacerlas.
+   El plan se queda guardado y cada día vuelve a estar sin hacer. */
+let planAbierto = new Set();
+function verPlan(id) { planAbierto.has(id) ? planAbierto.delete(id) : planAbierto.add(id); pintarGym(); }
+function crearPlan(id) {
+  const ej = E.gym.find(e => e.id === id);
+  const n = parseInt($("pS" + id).value, 10), rep = parseInt($("pR" + id).value, 10), kg = parseFloat($("pK" + id).value.replace(",", "."));
+  if (!(n >= 1) || !(rep > 0) || !(kg > 0)) return aviso("Escribe series, repeticiones y kg");
+  if (n > PLAN_MAX_SERIES) return aviso("[Sistema] Máximo " + PLAN_MAX_SERIES + " series por plan");
+  if (kg > KG_MAX || rep > REPS_MAX) return aviso("[Sistema] Revisa los números: máximo " + KG_MAX + " kg y " + REPS_MAX + " repeticiones por serie");
+  ej.plan = { f: "", items: Array.from({ length: n }, () => ({ kg, rep, ok: false })) };
+  planAbierto.delete(id); guardar();
+  aviso("[Sistema] Plan: " + n + " × " + rep + " con " + kg + " kg. Ajusta cada serie si quieres y márcala con ✓", 5000);
+}
+function hacerSeriePlan(id, i) {
+  chequear();
+  const ej = E.gym.find(e => e.id === id), p = ej && ej.plan;
+  if (!p) return;
+  if (p.f !== hoy()) { p.items.forEach(x => x.ok = false); p.f = hoy(); }      // un día nuevo: el plan vuelve a empezar
+  p.items.forEach((x, j) => {                          // se guardan los ajustes de las demás series para que no se pierdan al repintar
+    const k = $("pk" + id + "_" + j), r = $("pr" + id + "_" + j);
+    if (!x.ok && k && r) { const kk = parseFloat(k.value.replace(",", ".")), rr = parseInt(r.value, 10); if (kk > 0 && kk <= KG_MAX) x.kg = kk; if (rr > 0 && rr <= REPS_MAX) x.rep = rr; }
+  });
+  const it = p.items[i];
+  if (!it || it.ok) return;
+  const kg = parseFloat($("pk" + id + "_" + i).value.replace(",", ".")), rep = parseInt($("pr" + id + "_" + i).value, 10);
+  if (!anotarSerie(ej, kg, rep)) return;
+  it.kg = kg; it.rep = rep; it.ok = true; guardar();
+}
+function quitarPlan(id) { const ej = E.gym.find(e => e.id === id); if (ej) { delete ej.plan; guardar(); aviso("Plan quitado"); } }
 function borrarSerie(id, i) {                         // solo se pueden quitar series de hoy (para corregir errores)
   const ej = E.gym.find(e => e.id === id), r = ej.reg[i];
   if (!r || r.f !== hoy()) return;
@@ -869,13 +908,24 @@ function pintarGym() {
     const deHoy = e.reg.map((r, i) => ({ ...r, i })).filter(r => r.f === hoy());
     const series = deHoy.length ? '<div class="series">' + deHoy.map((s, n) => '<span class="serie' + (s.pr ? " pr" : "") + '">Serie ' + (n + 1) + ': <b>' + s.kg + ' kg × ' + s.rep + '</b>' + (s.pr ? " ★" : "") +
       '<button onclick="borrarSerie(' + e.id + ',' + s.i + ')" aria-label="Borrar serie ' + (n + 1) + '">×</button></span>').join("") + '</div>' : "";
+    const p = e.plan, vivo = p && p.f === hoy(), hechasP = p ? p.items.filter(x => vivo && x.ok).length : 0;
+    const plan = p ? '<div class="plan"><div class="fila"><b>Plan: ' + p.items.length + ' × ' + p.items[0].rep + ' con ' + p.items[0].kg + ' kg</b><span class="dim">' + hechasP + '/' + p.items.length + ' hechas</span></div>' +
+      p.items.map((x, i) => { const ok = vivo && x.ok;
+        return ok ? '<div class="fila pl hecha"><span>Serie ' + (i + 1) + '</span><span class="dim">' + x.kg + ' kg × ' + x.rep + '</span><span class="xp">✓</span></div>'
+          : '<div class="fila pl"><span>Serie ' + (i + 1) + '</span><input id="pk' + e.id + '_' + i + '" inputmode="decimal" aria-label="Peso de la serie ' + (i + 1) + '" value="' + x.kg + '"><input id="pr' + e.id + '_' + i + '" inputmode="numeric" aria-label="Repeticiones de la serie ' + (i + 1) + '" value="' + x.rep + '">' +
+            '<button class="btn" style="width:auto;margin:0;padding:8px 14px" onclick="hacerSeriePlan(' + e.id + ',' + i + ')" aria-label="Hacer serie ' + (i + 1) + '">✓</button></div>'; }).join("") +
+      '<button class="btn sec" onclick="quitarPlan(' + e.id + ')">Quitar plan</button></div>' : "";
+    const planForm = planAbierto.has(e.id) ? '<div class="plan"><div class="dim">Por ejemplo: 3 series × 4 repeticiones con 100 kg. Después podrás ajustar cada serie.</div>' +
+      '<div class="fila"><input id="pS' + e.id + '" inputmode="numeric" placeholder="series" aria-label="Número de series"><input id="pR' + e.id + '" inputmode="numeric" placeholder="reps" aria-label="Repeticiones por serie"><input id="pK' + e.id + '" inputmode="decimal" placeholder="kg" aria-label="Peso en kg"></div>' +
+      '<button class="btn" onclick="crearPlan(' + e.id + ')">Crear plan</button></div>' : "";
     const mover = E.carpetas.length ? '<select class="mover" aria-label="Mover a otra carpeta" onchange="moverEjercicio(' + e.id + ',this.value)">' +
       opciones.map(([id, n]) => '<option value="' + id + '"' + (id === (e.carpeta || 0) ? " selected" : "") + '>' + esc(n) + '</option>').join("") + '</select>' : "";
     return '<div class="ejer"><div class="fila"><b style="flex:1">' + esc(e.nombre) + '</b>' + mover + '<button class="del" onclick="borrarEjercicio(' + e.id + ')" aria-label="Borrar ejercicio">×</button></div>' +
-      '<div class="dim">' + (ult ? "Récord: " + rec + " kg · Último: " + ult.kg + " kg × " + ult.rep + (v.length > 1 ? " · Progreso: " + signo(v[v.length - 1] - v[0]) + " kg" : "") : "Sin registros todavía") + '</div>' + series +
+      '<div class="dim">' + (ult ? "Récord: " + rec + " kg · Último: " + ult.kg + " kg × " + ult.rep + (v.length > 1 ? " · Progreso: " + signo(v[v.length - 1] - v[0]) + " kg" : "") : "Sin registros todavía") + '</div>' + series + plan + planForm +
       '<div class="fila"><input id="kg' + e.id + '" inputmode="decimal" placeholder="kg" aria-label="Peso en kg" value="' + (ult ? ult.kg : "") + '"><input id="rep' + e.id + '" inputmode="numeric" placeholder="reps" aria-label="Repeticiones" value="' + (ult ? ult.rep : "") + '">' +
       '<button class="btn" style="width:auto;margin:0;padding:10px 16px" onclick="registrar(' + e.id + ')">+ Serie ' + (deHoy.length + 1) + '</button></div>' +
-      '<button class="btn sec" onclick="verGrafica(' + e.id + ')">' + (abierta ? "Ocultar progreso" : "Ver progreso") + '</button>' + (abierta ? '<div class="graf">' + barras(e) + '</div>' : "") + '</div>';
+      '<div class="fila" style="gap:8px"><button class="btn sec" onclick="verPlan(' + e.id + ')">' + (planAbierto.has(e.id) ? "Cancelar plan" : p ? "Cambiar plan" : "Planificar") + '</button>' +
+      '<button class="btn sec" onclick="verGrafica(' + e.id + ')">' + (abierta ? "Ocultar progreso" : "Ver progreso") + '</button></div>' + (abierta ? '<div class="graf">' + barras(e) + '</div>' : "") + '</div>';
   }).join("");
 }
 /* Personaje: dibujo SVG propio que evoluciona con el rango (t = 0 para E ... 5 para S) */
@@ -1065,6 +1115,7 @@ const TUTO = [
   ["Gimnasio: carpetas",
     "<ul><li>Organiza tus ejercicios en <b>carpetas</b>, por ejemplo Pecho, Pierna o Día A. Créalas con «Nueva carpeta».</li>" +
     "<li>Entra en una carpeta para añadir ejercicios. En cada ejercicio escribe los <b>kg</b> y las <b>repeticiones</b> y pulsa <b>+ Serie</b>. Cada serie se guarda por separado, así que puedes poner un peso distinto en cada una. Si te equivocas, bórrala con ×.</li>" +
+    "<li><b>Planificar</b>: pon el ejercicio con sus series, repeticiones y kg (por ejemplo 3 × 4 con 100 kg). Se divide en series: ajusta el peso o las repeticiones de cada una y márcala con ✓ cuando la hagas. El plan se queda guardado y cada día vuelve a empezar.</li>" +
     "<li>Pulsa <b>Ver progreso</b> para ver una gráfica de barras con tu peso máximo o tu volumen de cada día, y tus últimas sesiones.</li>" +
     "<li>Si superas tu récord de días anteriores ganas +" + PR_XP + " XP y Fuerza +1 (una vez al día por ejercicio y máximo " + PR_MAX_DIA + " al día). Un día solo cuenta como entrenado con " + SERIES_DIA_MIN + " series o más.</li>" +
     "<li>Usa el desplegable de cada ejercicio para <b>moverlo</b> a otra carpeta. Si borras una carpeta, sus ejercicios pasan a «Sin carpeta» y no pierdes nada.</li>" +
