@@ -49,13 +49,13 @@ nav button.on{color:var(--glow);box-shadow:inset 0 2px 0 var(--glow)}
 .pant{display:none}.pant.on{display:block}
 #aviso{position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);left:12px;right:12px;max-width:456px;margin:0 auto;z-index:30;pointer-events:none}
 #aviso div{background:var(--panel);border:1px solid var(--glow);padding:10px 14px;margin-bottom:6px;border-radius:3px;box-shadow:0 0 14px var(--glow)}
-#nivelup,#penal{position:fixed;inset:0;background:#050914ee;display:none;align-items:center;justify-content:center;text-align:center;z-index:9;padding:24px}
+#nivelup,#penal,#conflicto{position:fixed;inset:0;background:#050914ee;display:none;align-items:center;justify-content:center;text-align:center;z-index:9;padding:24px}
 #tuto{position:fixed;inset:0;background:#050914ee;display:none;align-items:center;justify-content:center;z-index:10;padding:20px}#tuto.on{display:flex}
 #tuto .win{background:var(--panel);width:100%;max-width:420px;max-height:calc(100vh - 40px);overflow-y:auto;animation:pulso .5s ease-out}
 #tuto ul{margin:6px 0 4px;padding-left:20px}#tuto li{margin:6px 0}#tuto li::marker{color:var(--glow)}#tuto b{color:var(--glow)}
 .tuPuntos{display:flex;justify-content:center;gap:8px;margin:14px 0 6px}.tuPuntos i{width:8px;height:8px;transform:rotate(45deg);border:1px solid var(--glow)}.tuPuntos i.on{background:var(--glow);box-shadow:0 0 8px var(--glow)}
 #tuto .fila .btn{margin-top:0}#tuto .volver{display:block;margin:8px auto 0}
-#nivelup.on,#penal.on{display:flex}#penal .win{border-color:var(--bad);box-shadow:0 0 24px var(--bad)}#penal h2{color:var(--bad)}.pt{background:var(--line);color:#fff;border:0;border-radius:3px;font:inherit;font-weight:700;width:34px;height:34px;cursor:pointer}.sub{color:var(--dim);font-size:15px;margin:-4px 0 6px}.lado{position:relative;overflow:hidden}.lado>*{position:relative;z-index:1}.lado>svg.fondo{position:absolute;z-index:0;top:-10px;right:-34px;width:min(50%,210px);height:auto;overflow:visible;transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 0 6px var(--glow))}.lado>h2{max-width:68%}.hero{text-align:center;position:relative;overflow:hidden}.hero>*{position:relative;z-index:1}.hero>svg.rincon2{position:absolute;z-index:0;top:-6px;right:-30px;width:min(44%,170px);height:auto;transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 0 6px var(--glow))}.hero>svg.rincon{position:absolute;z-index:0;top:-6px;left:-30px;width:min(44%,170px);height:auto;transform:rotate(-8deg);pointer-events:none;filter:drop-shadow(0 0 6px var(--glow))}.hero svg{filter:drop-shadow(0 0 10px var(--glow))}.elige{display:flex;gap:8px}.ejer{padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}.ejer:last-child{border:0}.fila{display:flex;gap:8px;align-items:center;justify-content:space-between}.fila input{flex:1;min-width:0;margin-top:0}.ejer>.fila:last-child{margin-top:8px}.dias{display:flex;gap:6px;margin-top:8px}.dias label{flex:1;text-align:center;border:1px solid var(--line);border-radius:3px;padding:10px 0;cursor:pointer}.dias input{display:none}.dias label:has(input:checked){background:var(--line);color:#fff}.logros{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.logro{border:1px solid var(--line);padding:4px 10px;border-radius:3px;opacity:.4}.logro.on{opacity:1;color:var(--glow);box-shadow:0 0 8px var(--glow)}.btn.sec.on{background:var(--line);color:#fff}
+#nivelup.on,#penal.on,#conflicto.on{display:flex}#penal .win{border-color:var(--bad);box-shadow:0 0 24px var(--bad)}#penal h2{color:var(--bad)}.pt{background:var(--line);color:#fff;border:0;border-radius:3px;font:inherit;font-weight:700;width:34px;height:34px;cursor:pointer}.sub{color:var(--dim);font-size:15px;margin:-4px 0 6px}.lado{position:relative;overflow:hidden}.lado>*{position:relative;z-index:1}.lado>svg.fondo{position:absolute;z-index:0;top:-10px;right:-34px;width:min(50%,210px);height:auto;overflow:visible;transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 0 6px var(--glow))}.lado>h2{max-width:68%}.hero{text-align:center;position:relative;overflow:hidden}.hero>*{position:relative;z-index:1}.hero>svg.rincon2{position:absolute;z-index:0;top:-6px;right:-30px;width:min(44%,170px);height:auto;transform:rotate(8deg);pointer-events:none;filter:drop-shadow(0 0 6px var(--glow))}.hero>svg.rincon{position:absolute;z-index:0;top:-6px;left:-30px;width:min(44%,170px);height:auto;transform:rotate(-8deg);pointer-events:none;filter:drop-shadow(0 0 6px var(--glow))}.hero svg{filter:drop-shadow(0 0 10px var(--glow))}.elige{display:flex;gap:8px}.ejer{padding:14px 0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}.ejer:last-child{border:0}.fila{display:flex;gap:8px;align-items:center;justify-content:space-between}.fila input{flex:1;min-width:0;margin-top:0}.ejer>.fila:last-child{margin-top:8px}.dias{display:flex;gap:6px;margin-top:8px}.dias label{flex:1;text-align:center;border:1px solid var(--line);border-radius:3px;padding:10px 0;cursor:pointer}.dias input{display:none}.dias label:has(input:checked){background:var(--line);color:#fff}.logros{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.logro{border:1px solid var(--line);padding:4px 10px;border-radius:3px;opacity:.4}.logro.on{opacity:1;color:var(--glow);box-shadow:0 0 8px var(--glow)}.btn.sec.on{background:var(--line);color:#fff}
 .carp{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:14px 0;background:none;border:0;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent);color:var(--text);font:inherit;cursor:pointer}.carp:last-child{border:0}
 .carp .ico{flex:none;width:34px;height:24px;margin-top:6px;border:2px solid var(--glow);border-radius:2px 4px 3px 3px;position:relative;box-shadow:0 0 8px color-mix(in srgb,var(--glow) 50%,transparent)}
 .carp .ico::before{content:"";position:absolute;left:-2px;top:-8px;width:14px;height:6px;border:2px solid var(--glow);border-bottom:0;border-radius:3px 3px 0 0}
@@ -108,6 +108,7 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
 .ej-cuerpo{margin-top:10px;padding-top:6px;border-top:1px solid color-mix(in srgb,var(--line) 30%,transparent)}
 .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}.btns .btn{flex:1;width:auto;margin:0;padding:8px 6px;font-size:15px;min-width:92px}
 .carp .hoyc{color:var(--ok)}
+#conflicto{z-index:25}#conflicto .win{background:var(--panel);max-width:420px;width:100%}#inicio .btn.sec{background:none;color:var(--glow);font-size:16px;letter-spacing:1px;padding:10px 22px}#inicio.rie .btn.sec,#inicio.rie #inCuenta{opacity:0}
 .graf{margin-top:8px;padding:10px;border:1px solid color-mix(in srgb,var(--line) 50%,transparent);border-radius:3px}
 .grafModo .btn{margin-top:0;padding:6px;font-size:15px}
 .hist{font-size:15px;color:var(--dim)}.hist div{padding:3px 0}.hist b{color:var(--text);margin-right:6px}
@@ -134,10 +135,15 @@ body[data-modo="claro"] #intro{--glow:#8fc2ff;--line:#2a5bd7}
   <h1>SISTEMA</h1>
   <p id="inTxt">[Sistema] Has sido elegido. ¿Aceptas?</p>
   <button class="btn" id="btnComenzar" onclick="comenzar()">Comenzar</button>
+  <button class="btn sec" id="btnLoginIni" onclick="loginGoogle()">☁ Entrar con Google</button>
+  <div class="dim" id="inCuenta" style="min-height:1.3em"></div>
 </div>
 <div id="aviso"></div>
 <div id="nivelup"><div class="win"><h2>[Sistema] Has subido de nivel</h2><div id="nuEvo" style="display:flex;justify-content:center;align-items:center;gap:8px"></div><b id="nuNivel"></b><p id="nuRango" class="dim"></p><button class="btn" onclick="cerrarNivel()">Continuar</button></div></div>
 <div id="penal"><div class="win"><h2>[Zona de penalización]</h2><p id="penTxt"></p><button class="btn" onclick="$('penal').classList.remove('on')">Entendido</button></div></div>
+<div id="conflicto"><div class="win"><h2>[Sistema] Dos progresos distintos</h2><p id="cfTxt"></p>
+  <button class="btn" id="cfNube">Usar el de la nube</button><button class="btn sec" id="cfLocal">Usar el de este dispositivo</button>
+  <p class="dim">El que no elijas se sustituye. Si dudas, elige el de mayor nivel.</p></div></div>
 <div id="intro" role="dialog" aria-modal="true" aria-labelledby="inTit" onclick="revelarIntro()"><div class="caja">
   <h2 id="inTit">[Sistema] Un mensaje para ti</h2><div id="inTexto"></div>
   <button class="btn" id="inBtn" onclick="event.stopPropagation();cerrarIntro()">Aceptar el reto</button>
@@ -210,6 +216,11 @@ body[data-modo="claro"] #intro{--glow:#8fc2ff;--line:#2a5bd7}
       <button class="btn sec" id="btnModo" onclick="alternarModo()"></button>
       <button class="btn sec" onclick="abrirTuto()">Ver el tutorial otra vez</button>
       <button class="btn sec" onclick="abrirIntro()">Ver el mensaje inicial</button></div>
+    <div class="win"><h2>Cuenta y nube</h2>
+      <p class="dim" id="cuentaTxt">Entra con Google para guardar tu progreso en la nube y usarlo en varios dispositivos.</p>
+      <button class="btn" id="btnLogin" onclick="loginGoogle()">Iniciar sesión con Google</button>
+      <button class="btn sec" id="btnSync" onclick="syncAhora()" style="display:none">Sincronizar ahora</button>
+      <button class="btn sec" id="btnLogout" onclick="logout()" style="display:none">Cerrar sesión</button></div>
     <div class="win"><h2>Copia de seguridad</h2>
       <p class="dim">Genera el texto, cópialo y pégalo en el otro dispositivo para importarlo.</p>
       <textarea id="copia" placeholder="Aquí aparece tu progreso"></textarea>
@@ -314,6 +325,12 @@ async function sincronizarReloj() {
 const hoy = () => fecha(ahora());
 const manana = () => { const d = ahora(); d.setDate(d.getDate() + 1); return fecha(d); };
 const activaEnFecha = (m, d) => enDia(m, d.getDay()) && !(m.desde && fecha(d) < m.desde);   // las misiones nuevas empiezan al día siguiente
+/* Si ayer no te dio tiempo a poner misiones, hoy puedes añadir las que quieras hasta llenar el día (MAX_MISIONES_DIA) y empiezan hoy.
+   El contador se fija al empezar el día y no baja al borrar misiones, así que no se puede abusar. */
+function cupoHoy() {
+  if (!E.hoyCont || E.hoyCont.f !== hoy()) E.hoyCont = { f: hoy(), n: misionesHoy().length };
+  return E.hoyCont;
+}
 const misionesHoy = () => E.misiones.filter(m => activaEnFecha(m, ahora()));
 const hash = t => { let h = 2166136261; for (const c of t) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
 const enDia = (m, d) => !m.dias || m.dias.includes(d);          // ¿toca esta misión ese día de la semana? (0 = domingo)
@@ -368,10 +385,11 @@ function sanear() {
   E.nivel = limitar(E.nivel, 1, 999, 1); E.xp = limitar(E.xp, 0, 1e7, 0); E.racha = limitar(E.racha, 0, 99999, 0);
   E.mejorRacha = limitar(E.mejorRacha, 0, 99999, 0); E.puntos = limitar(E.puntos, 0, 99999, 0); E.total = limitar(E.total, 0, 1e7, 0);
   E.prs = limitar(E.prs, 0, 1e6, 0); E.diarias = limitar(E.diarias, 0, 1e6, 0); E.personaje = limitar(E.personaje, 0, PERSONAJES.length - 1, 0);
-  E.energia = limitar(E.energia, 0, 99999, ENERGIA_BASE);
+  E.energia = limitar(E.energia, 0, 99999, ENERGIA_BASE); E.mod = limitar(E.mod, 0, 9e15, 0);
   E.ultimoDia = FECHA_RE.test(E.ultimoDia) ? E.ultimoDia : hoy(); E.diaria = FECHA_RE.test(E.diaria) ? E.diaria : "";
   E.abandono = FECHA_RE.test(E.abandono) ? E.abandono : ""; E.cumplido = FECHA_RE.test(E.cumplido) ? E.cumplido : "";
   E.sonido = E.sonido === undefined ? true : !!E.sonido; E.intro = !!E.intro; E.tutorial = !!E.tutorial;
+  const hc = E.hoyCont && typeof E.hoyCont === "object" ? E.hoyCont : {}; E.hoyCont = { f: FECHA_RE.test(hc.f) ? hc.f : "", n: limitar(hc.n, 0, 99, 0) };
   const ph = E.prHoy && typeof E.prHoy === "object" ? E.prHoy : {}; E.prHoy = { f: FECHA_RE.test(ph.f) ? ph.f : "", n: limitar(ph.n, 0, 99, 0) };
   const usados = new Set(), idUnico = (v, i) => { let id = limitar(v, 1, 9e15, Date.now() + i); while (usados.has(id)) id++; usados.add(id); return id; };
   E.misiones = (Array.isArray(E.misiones) ? E.misiones : []).filter(m => m && typeof m === "object").slice(0, 60).map((m, i) => {
@@ -513,9 +531,13 @@ function crearMision() {
     const eraHoy = activaEnFecha(orig, ahora());
     Object.assign(orig, eraHoy ? { titulo: datos.titulo, stat: datos.stat } : datos);
     if (!eraHoy && enDia(orig, ahora().getDay())) { orig.desde = manana(); empieza = manana(); }   // si añades hoy a una misión, empieza mañana
-  } else { E.misiones.push({ id: Date.now(), hecha: false, ...datos, desde: manana() }); empieza = manana(); }
+  } else {
+    const c = cupoHoy(), hoyAhora = dias.includes(ahora().getDay()) && c.n < MAX_MISIONES_DIA;   // hueco para empezar hoy: hasta llenar el día
+    if (hoyAhora) { c.n++; E.misiones.push({ id: Date.now(), hecha: false, ...datos }); }
+    else { E.misiones.push({ id: Date.now(), hecha: false, ...datos, desde: manana() }); empieza = manana(); }
+  }
   limpiarForm(); guardar();
-  if (empieza) aviso("[Sistema] Misión guardada. Empieza mañana", 5000);
+  aviso(empieza ? "[Sistema] Misión guardada. Empieza mañana" : orig ? "[Sistema] Cambios guardados" : "[Sistema] Misión guardada. Empieza hoy: aún había hueco en tu día", 5000);
 }
 function editarMision(id) {
   const m = E.misiones.find(x => x.id === id); editando = id;
@@ -722,7 +744,7 @@ function modoReal() { return E.modo === "auto" ? (matchMedia("(prefers-color-sch
 function alternarModo() { const m = ["auto", "oscuro", "claro"]; E.modo = m[(m.indexOf(E.modo) + 1) % 3]; guardar(); }
 let borrando = 0;
 function borrarMision(id) {
-  chequear();
+  chequear(); cupoHoy();                               // se fija el contador del día antes de borrar nada
   const m = E.misiones.find(x => x.id === id);
   if (!m) return;
   // una misión ya completada se puede borrar: lo ganado se queda y las nuevas empiezan mañana, así que no sirve para repetirla hoy
@@ -745,10 +767,45 @@ const $ = id => document.getElementById(id);
 const MARCA_KEY = "sistema-marca";                    // contador de progreso que sobrevive al importar: no se puede volver a una copia más antigua
 const contador = e => (+e.total || 0) + (+e.prs || 0) + (+e.diarias || 0) + (+e.nivel || 0);
 function guardar() {
+  E.mod = ahora().getTime();                            // cuándo se modificó por última vez (para la sincronización)
   Almacen.guardar(E);
   try { const m = +localStorage.getItem(MARCA_KEY) || 0, c = contador(E); if (c > m) localStorage.setItem(MARCA_KEY, c); } catch (e) {}
   pintar();
+  if (window.Nube) Nube.cambio();
 }
+/* Nube: puente entre el juego y el módulo de Firebase (que se carga aparte) */
+let nubeUser = null, nubeTxt = "", nubeOk = true, nubeListaYa = false;
+function pintarCuenta() {
+  const dentro = !!nubeUser, nom = dentro ? (nubeUser.nombre || nubeUser.email || "tu cuenta") : "";
+  $("cuentaTxt").textContent = dentro ? "Conectado como " + nom + (nubeTxt ? " · " + nubeTxt : "") : (nubeTxt || "Entra con Google para guardar tu progreso en la nube y usarlo en varios dispositivos.");
+  $("cuentaTxt").style.color = nubeOk ? "" : "var(--bad)";
+  $("btnLogin").style.display = dentro ? "none" : "block"; $("btnSync").style.display = dentro ? "block" : "none"; $("btnLogout").style.display = dentro ? "block" : "none";
+  $("btnLoginIni").style.display = dentro ? "none" : "";
+  $("inCuenta").textContent = dentro ? "☁ Conectado como " + nom : "";
+}
+const nombreProg = e => "nivel " + e.nivel + ", " + e.total + " misiones completadas, " + e.diarias + " diarias";
+window.Sistema = {
+  estado: () => E, contador: e => contador(e),
+  normalizar(obj) {                                     // limpia una copia de la nube sin tocar tu estado
+    const prev = E, aj = ajustes; E = obj;
+    try { migrar(); return E; } finally { E = prev; ajustes = aj; }
+  },
+  adoptar(n) { E = n; Almacen.guardar(E); try { const m = +localStorage.getItem(MARCA_KEY) || 0, c = contador(E); if (c > m) localStorage.setItem(MARCA_KEY, c); } catch (e) {} pintar(); if (relojListo) chequear(); },
+  nubeEstado(t, ok) { nubeTxt = t; nubeOk = ok; pintarCuenta(); },
+  nubeUsuario(u) { nubeUser = u; pintarCuenta(); },
+  nubeListo() { nubeListaYa = true; },
+  pregunta(local, nube) {                               // primera vez que se conecta una cuenta y hay progreso en los dos lados
+    return new Promise(res => {
+      $("cfTxt").textContent = "En la nube: " + nombreProg(nube) + ". En este dispositivo: " + nombreProg(local) + ". ¿Cuál quieres conservar?";
+      const fin = r => { $("conflicto").classList.remove("on"); res(r); };
+      $("cfNube").onclick = () => fin("nube"); $("cfLocal").onclick = () => fin("local");
+      $("conflicto").classList.add("on");
+    });
+  }
+};
+function loginGoogle() { window.Nube ? Nube.entrar() : aviso("[Sistema] La nube no está disponible ahora. Comprueba tu conexión y recarga la app", 5000); }
+function logout() { window.Nube && Nube.salir(); aviso("Sesión cerrada. Tu progreso sigue en este dispositivo"); }
+function syncAhora() { window.Nube ? (Nube.ahora(), aviso("Sincronizando…")) : aviso("La nube no está disponible ahora"); }
 function pintar() {
   $("nombre").textContent = E.nombre;
   $("nivel").textContent = E.nivel;
@@ -1248,6 +1305,7 @@ function importar() {
     if (contador(d) < marca) return aviso("[Sistema] Esa copia es anterior a tu progreso actual en este dispositivo: no se puede volver atrás", 6000);
     const antes = E; E = d;
     try { migrar(); } catch (e) { E = antes; throw 0; }
+    try { localStorage.setItem("sistema-forzar", "1"); } catch (e) {}                 // lo importado manda sobre la nube
     guardar(); aviso("Progreso importado"); avisarAjustes();
   } catch (e) { aviso("El texto no es una copia válida"); }
 }
@@ -1255,7 +1313,9 @@ let reset = false;
 function reiniciar() {                      // confirmación dentro de la página (sin confirm())
   const b = $("btnReset");
   if (!reset) { reset = true; b.textContent = "Pulsa otra vez para confirmar"; setTimeout(() => { reset = false; b.textContent = "Borrar todo el progreso"; }, 4000); return; }
-  E = estadoInicial(); migrar(); gAbierta = null; reset = false; b.textContent = "Borrar todo el progreso"; guardar();
+  E = estadoInicial(); migrar(); gAbierta = null; reset = false; b.textContent = "Borrar todo el progreso";
+  try { localStorage.setItem("sistema-forzar", "1"); } catch (e) {}                 // el reinicio también se sube a la nube
+  guardar();
 }
 
 /* Instalable y sin conexión (PWA) */
@@ -1267,7 +1327,7 @@ $("nDias").innerHTML = [1, 2, 3, 4, 5, 6, 0].map(d => '<label><input type="check
 try { matchMedia("(prefers-color-scheme: light)").addEventListener("change", pintar); } catch (e) {}
 pintar();
 /* Se calibra el reloj con el servidor (máx. 3 s) y entonces se cierran los días pendientes */
-Promise.race([sincronizarReloj(), new Promise(r => setTimeout(r, 3200))]).then(() => { relojListo = true; revisarDia(); pintar(); avisarAjustes(); });
+Promise.race([sincronizarReloj(), new Promise(r => setTimeout(r, 3200))]).then(() => { relojListo = true; revisarDia(); cupoHoy(); pintar(); avisarAjustes(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizarReloj().then(chequear); });
 setInterval(chequear, 60000);
 
@@ -1298,6 +1358,121 @@ function comenzar() {
     requestAnimationFrame(dibujar);
   }
   dibujar();
+})();
+</script>
+<script type="module">
+/* ============ NUBE: inicio de sesión con Google + sincronización en Firestore ============
+   El juego sigue funcionando sin nube: los datos viven siempre en este dispositivo y la nube es una copia que se sincroniza.
+   Los datos de cada persona están en usuarios/{su id}; las reglas de Firestore solo le dejan leer y escribir ese documento. */
+const CONFIG = {
+  apiKey: "AIzaSyDOUXecElRD5Ee6UFbfHlbhVM22mYlDOXA",
+  authDomain: "sistema-b3206.firebaseapp.com",
+  projectId: "sistema-b3206",
+  storageBucket: "sistema-b3206.firebasestorage.app",
+  messagingSenderId: "319735972936",
+  appId: "1:319735972936:web:2936e6b3d2c4f1cd48047d"
+};
+const VERSION_SDK = "10.14.1", ESPERA = window.__NUBE_ESPERA || 4000, UID_KEY = "sistema-uid", FORZAR_KEY = "sistema-forzar";
+const S = window.Sistema;
+let fb = null, uid = null, ultC = 0, timer = 0, escribiendo = false, otra = false, aplicando = false, parar = null, reintento = 0;
+const hora = () => new Date().toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" });
+const lsGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const lsSet = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+
+async function cargarFirebase() {                     // se carga bajo demanda: sin conexión la app sigue funcionando
+  const base = "https://www.gstatic.com/firebasejs/" + VERSION_SDK + "/";
+  const [app, A, F] = await Promise.all([import(base + "firebase-app.js"), import(base + "firebase-auth.js"), import(base + "firebase-firestore.js")]);
+  const a = app.initializeApp(CONFIG), auth = A.getAuth(a), db = F.getFirestore(a);
+  const ref = id => F.doc(db, "usuarios", id), pack = s => s.exists() ? { estado: s.data().estado, ms: s.data().actualizado && s.data().actualizado.toMillis ? s.data().actualizado.toMillis() : 0 } : null;
+  A.getRedirectResult(auth).catch(() => {});
+  return {
+    onUser: cb => A.onAuthStateChanged(auth, cb),
+    async entrar() {
+      const prov = new A.GoogleAuthProvider();
+      try { await A.signInWithPopup(auth, prov); }
+      catch (e) { if (e && (e.code === "auth/popup-blocked" || e.code === "auth/operation-not-supported-in-this-environment")) await A.signInWithRedirect(auth, prov); else throw e; }
+    },
+    salir: () => A.signOut(auth),
+    leer: async id => pack(await F.getDoc(ref(id))),
+    escribir: (id, estado) => F.setDoc(ref(id), { estado, actualizado: F.serverTimestamp() }),
+    escuchar: (id, cb) => F.onSnapshot(ref(id), s => { if (!s.metadata.hasPendingWrites && s.exists()) cb(pack(s)); })
+  };
+}
+
+const progreso = e => S.contador(e);
+async function subir(forzado) {
+  if (!fb || !uid) return;
+  if (escribiendo) { otra = true; return; }
+  const E = S.estado(), forzar = forzado || lsGet(FORZAR_KEY) === "1";
+  if (!forzar && progreso(E) < ultC) return resincronizar();   // este dispositivo va por detrás: no pisa a la nube
+  escribiendo = true; clearTimeout(timer); timer = 0;
+  try {
+    await fb.escribir(uid, JSON.parse(JSON.stringify(E)));
+    ultC = progreso(E); lsSet(FORZAR_KEY, null); lsSet(UID_KEY, uid); reintento = 0;
+    S.nubeEstado("Sincronizado a las " + hora(), true);
+  } catch (e) {
+    console.warn("Nube: no se pudo guardar", e && e.code);
+    S.nubeEstado("No se pudo guardar en la nube (" + ((e && e.code) || "sin conexión") + "). Se reintentará", false);
+    reintento++; clearTimeout(timer); timer = setTimeout(() => subir(false), Math.min(60000, 8000 * reintento));
+  } finally { escribiendo = false; if (otra) { otra = false; cambio(); } }
+}
+function cambio() { if (!fb || !uid || aplicando) return; clearTimeout(timer); timer = setTimeout(() => subir(false), ESPERA); }
+async function resincronizar() {
+  try { const n = await fb.leer(uid); if (n) await decidir(S.normalizar(n.estado), true); } catch (e) { S.nubeEstado("No se pudo comprobar la nube", false); }
+}
+function adoptar(n) {
+  aplicando = true; try { S.adoptar(n); } finally { aplicando = false; }
+  ultC = Math.max(ultC, progreso(n)); lsSet(UID_KEY, uid); S.nubeEstado("Sincronizado a las " + hora(), true);
+}
+/* Decide qué copia manda: la que lleva más progreso; si empatan, la modificada más tarde */
+async function decidir(nube, yaVinculado) {
+  const L = S.estado(), cl = progreso(L), cn = progreso(nube);
+  ultC = Math.max(ultC, cn);
+  if (!yaVinculado && cl > 2 && cn > 2 && cl !== cn) {                  // primera vez que esta cuenta se conecta aquí y ambos lados tienen progreso
+    const eleg = await S.pregunta(L, nube);
+    if (eleg === "nube") adoptar(nube); else { lsSet(FORZAR_KEY, "1"); await subir(true); }
+    return;
+  }
+  if (cn > cl || (cn === cl && (nube.mod || 0) > (L.mod || 0))) adoptar(nube);
+  else if (cl > cn || (cl === cn && (L.mod || 0) > (nube.mod || 0))) await subir(true);
+  else { lsSet(UID_KEY, uid); S.nubeEstado("Sincronizado a las " + hora(), true); }
+}
+async function primera() {
+  S.nubeEstado("Sincronizando…", true);
+  try {
+    if (lsGet(FORZAR_KEY) === "1") await subir(true);                    // tras reiniciar o importar, manda este dispositivo
+    else {
+      const n = await fb.leer(uid), vinculado = lsGet(UID_KEY) === uid;
+      if (!n) { await subir(true); }
+      else await decidir(S.normalizar(n.estado), vinculado);
+    }
+    if (parar) parar();
+    parar = fb.escuchar(uid, n => {                                      // cambios hechos desde otro dispositivo
+      const m = S.normalizar(n.estado), L = S.estado();
+      ultC = Math.max(ultC, progreso(m));
+      if (progreso(m) > progreso(L) || (progreso(m) === progreso(L) && (m.mod || 0) > (L.mod || 0))) adoptar(m);
+    });
+  } catch (e) {
+    console.warn("Nube: error al sincronizar", e && e.code);
+    S.nubeEstado("No se pudo sincronizar (" + ((e && e.code) || "sin conexión") + "). La app sigue funcionando en este dispositivo", false);
+  }
+}
+function usuario(u) {
+  if (!u) { uid = null; if (parar) { parar(); parar = null; } S.nubeUsuario(null); S.nubeEstado("", false); return; }
+  uid = u.uid; S.nubeUsuario({ nombre: u.displayName || "", email: u.email || "" }); primera();
+}
+window.Nube = {
+  entrar: async () => { try { await fb.entrar(); } catch (e) { if (!e || e.code !== "auth/popup-closed-by-user") S.nubeEstado("No se pudo iniciar sesión (" + ((e && e.code) || "error") + ")", false); } },
+  salir: async () => { try { await fb.salir(); } catch (e) {} },
+  cambio, ahora: () => subir(false), disponible: () => !!fb
+};
+document.addEventListener("visibilitychange", () => { if (document.hidden && timer) { clearTimeout(timer); subir(false); } });
+window.addEventListener("online", () => { if (uid) subir(false); });
+(async () => {
+  try { fb = window.__FB_MOCK || await cargarFirebase(); }
+  catch (e) { S.nubeEstado("La nube no está disponible ahora (¿sin conexión?). La app funciona igual en este dispositivo", false); return; }
+  fb.onUser(usuario);
+  S.nubeListo();
 })();
 </script>
 </body>
