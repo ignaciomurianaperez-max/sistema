@@ -325,8 +325,7 @@ async function sincronizarReloj() {
 const hoy = () => fecha(ahora());
 const manana = () => { const d = ahora(); d.setDate(d.getDate() + 1); return fecha(d); };
 const activaEnFecha = (m, d) => enDia(m, d.getDay()) && !(m.desde && fecha(d) < m.desde);   // las misiones nuevas empiezan al día siguiente
-/* Si ayer no te dio tiempo a poner misiones, hoy puedes añadir las que quieras hasta llenar el día (MAX_MISIONES_DIA) y empiezan hoy.
-   El contador se fija al empezar el día y no baja al borrar misiones, así que no se puede abusar. */
+/* Contador de misiones con las que empieza el día (se fija al empezar el día y no baja al borrar misiones). Las misiones nuevas ya no pueden empezar hoy. */
 function cupoHoy() {
   if (!E.hoyCont || E.hoyCont.f !== hoy()) E.hoyCont = { f: hoy(), n: misionesHoy().length };
   return E.hoyCont;
@@ -532,12 +531,10 @@ function crearMision() {
     Object.assign(orig, eraHoy ? { titulo: datos.titulo, stat: datos.stat } : datos);
     if (!eraHoy && enDia(orig, ahora().getDay())) { orig.desde = manana(); empieza = manana(); }   // si añades hoy a una misión, empieza mañana
   } else {
-    const c = cupoHoy(), hoyAhora = dias.includes(ahora().getDay()) && c.n < MAX_MISIONES_DIA;   // hueco para empezar hoy: hasta llenar el día
-    if (hoyAhora) { c.n++; E.misiones.push({ id: Date.now(), hecha: false, ...datos }); }
-    else { E.misiones.push({ id: Date.now(), hecha: false, ...datos, desde: manana() }); empieza = manana(); }
+    E.misiones.push({ id: Date.now(), hecha: false, ...datos, desde: manana() }); empieza = manana();   // toda misión nueva empieza mañana: hay que planificar con antelación
   }
   limpiarForm(); guardar();
-  aviso(empieza ? "[Sistema] Misión guardada. Empieza mañana" : orig ? "[Sistema] Cambios guardados" : "[Sistema] Misión guardada. Empieza hoy: aún había hueco en tu día", 5000);
+  aviso(empieza ? "[Sistema] Misión guardada. Empieza mañana" : orig ? "[Sistema] Cambios guardados" : "[Sistema] Cambios guardados", 5000);
 }
 function editarMision(id) {
   const m = E.misiones.find(x => x.id === id); editando = id;
