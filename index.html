@@ -96,7 +96,7 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
 .serie{display:inline-flex;align-items:center;gap:4px;border:1px solid var(--line);border-radius:3px;padding:2px 2px 2px 8px;font-size:15px}
 .serie.pr{border-color:var(--glow);box-shadow:0 0 8px color-mix(in srgb,var(--glow) 50%,transparent)}
 .serie button{background:none;border:0;color:var(--dim);font-size:20px;min-width:32px;min-height:32px;cursor:pointer}
-.plan{margin-top:8px;padding:10px;border:1px dashed color-mix(in srgb,var(--line) 70%,transparent);border-radius:3px}.plan .fila{margin-top:6px}.plan .pl span:first-child{min-width:60px}.plan .pl.hecha{opacity:.7}.plan input{text-align:center}
+.plan{margin-top:8px;padding:10px;border:1px dashed color-mix(in srgb,var(--line) 70%,transparent);border-radius:3px}.plan .fila{margin-top:6px}.plan .pl span:first-child{min-width:60px}.plan .pl.hecha{opacity:.7}.plan input{text-align:center}.plan .pl2{margin-top:6px}.plan .pl2 .fila{margin-top:0}.plan .pl2 .sub{margin-top:4px}.plan .pl.sub span.dim{min-width:60px;max-width:34%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.plan .pl .esp{flex:none;width:46px}
 .ejer{padding:12px 0}
 .ej-cab{display:block;width:100%;text-align:left;background:none;border:0;color:var(--text);font:inherit;padding:2px 0;cursor:pointer}
 .ej-l1{display:flex;align-items:center;gap:8px}.ej-l1 b{flex:1;font-size:19px}.ej-l1 .flecha{color:var(--glow);font-size:24px;line-height:1}
@@ -125,6 +125,105 @@ body[data-modo="claro"] .win{background:color-mix(in srgb,var(--panel) 88%,trans
 #intro .toca{color:#7d93c4;font-size:14px;text-align:center;margin-top:10px;min-height:1.3em}
 body[data-modo="claro"] #intro{--glow:#8fc2ff;--line:#2a5bd7}
 @keyframes chispa{0%{opacity:0;transform:translate(-50%,-50%) scale(0)}30%{opacity:1;transform:translate(-50%,-50%) scale(2.2)}100%{opacity:1;transform:translate(-50%,-50%) scale(1)}}
+
+/* ============ Vidrio en capas ============
+   Solo cambia la presentación: mismos colores (azul, violeta y dorado) y misma lógica del juego.
+   Capas: 0 fondo (degradados y partículas) · 1 paneles de cristal · 2 cristal interior (filas y campos) · 3 elementos activos (botones y barras).
+   Jerarquía: los paneles «prim» (nivel, misiones de hoy y físico) son los principales y llevan marco doble; el resto son opciones del sistema, más compactas.
+   Para volver atrás, borra este bloque y las clases «prim» y «estado» del HTML. */
+body{--brillo:var(--text);--cristal:color-mix(in srgb,var(--panel) 60%,transparent);--sombra:#000b;--sombra-in:#0007}
+body[data-modo="claro"]{--brillo:var(--panel);--sombra:color-mix(in srgb,var(--line) 30%,transparent);--sombra-in:color-mix(in srgb,var(--line) 22%,transparent)}
+body::before{content:"";position:fixed;inset:0;z-index:-2;pointer-events:none;background:radial-gradient(55% 40% at 18% 12%,color-mix(in srgb,var(--glow) 15%,transparent),transparent 70%),radial-gradient(50% 38% at 88% 58%,color-mix(in srgb,var(--line) 20%,transparent),transparent 70%)}
+/* Capa 1: paneles de cristal */
+.win{border-radius:6px;padding:13px 15px;margin-bottom:12px;border:1px solid color-mix(in srgb,var(--line) 62%,transparent);
+  background:linear-gradient(158deg,color-mix(in srgb,var(--brillo) 8%,transparent),transparent 34%),var(--cristal);
+  -webkit-backdrop-filter:none;backdrop-filter:none;
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--brillo) 20%,transparent),inset 0 -22px 26px -24px color-mix(in srgb,var(--glow) 24%,transparent),0 8px 20px -12px var(--sombra),0 0 12px color-mix(in srgb,var(--glow) 12%,transparent)}
+body[data-modo="claro"] .win{background:linear-gradient(158deg,color-mix(in srgb,var(--brillo) 75%,transparent),transparent 40%),color-mix(in srgb,var(--panel) 66%,transparent)}
+.win.prim,#nivelup .win,#penal .win,#conflicto .win,#tuto .win{position:relative;padding:18px;outline:1px solid color-mix(in srgb,var(--line) 40%,transparent);outline-offset:3px;
+  -webkit-backdrop-filter:blur(12px) saturate(1.2);backdrop-filter:blur(12px) saturate(1.2);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--brillo) 26%,transparent),inset 0 -30px 34px -26px color-mix(in srgb,var(--glow) 30%,transparent),0 14px 30px -14px var(--sombra),0 0 26px color-mix(in srgb,var(--glow) 24%,transparent)}
+.win.prim::before,#nivelup .win::before,#penal .win::before,#conflicto .win::before,#tuto .win::before{content:"";position:absolute;inset:5px;pointer-events:none;z-index:2;opacity:.75;      /* esquinas de ventana de sistema */
+  background:linear-gradient(var(--glow),var(--glow)) left top/13px 1.5px no-repeat,linear-gradient(var(--glow),var(--glow)) left top/1.5px 13px no-repeat,
+    linear-gradient(var(--glow),var(--glow)) right top/13px 1.5px no-repeat,linear-gradient(var(--glow),var(--glow)) right top/1.5px 13px no-repeat,
+    linear-gradient(var(--glow),var(--glow)) left bottom/13px 1.5px no-repeat,linear-gradient(var(--glow),var(--glow)) left bottom/1.5px 13px no-repeat,
+    linear-gradient(var(--glow),var(--glow)) right bottom/13px 1.5px no-repeat,linear-gradient(var(--glow),var(--glow)) right bottom/1.5px 13px no-repeat}
+.win.prim::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;border-radius:inherit;background:linear-gradient(112deg,color-mix(in srgb,var(--brillo) 10%,transparent) 0%,transparent 38%)}   /* reflejo del cristal */
+#nivelup .win,#penal .win,#conflicto .win{background:linear-gradient(158deg,color-mix(in srgb,var(--brillo) 10%,transparent),transparent 36%),color-mix(in srgb,var(--panel) 94%,transparent)}   /* los avisos son más opacos para leerse bien */
+#penal .win{border-color:var(--bad);outline-color:color-mix(in srgb,var(--bad) 40%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--brillo) 18%,transparent),0 0 26px var(--bad)}
+/* Títulos: barra de ventana de sistema */
+h2{display:flex;align-items:center;margin:0 0 10px;font-size:14px;letter-spacing:1.6px;text-transform:uppercase}
+h2::before{width:6px;height:6px;margin-right:9px;flex:none}
+h2::after{content:"";flex:1;min-width:12px;height:1px;margin-left:12px;background:linear-gradient(90deg,color-mix(in srgb,var(--glow) 65%,transparent),transparent)}
+.prim h2{font-size:18px;letter-spacing:2.5px}
+.lado>svg.fondo{opacity:.7}.lado>h2{font-size:16px;letter-spacing:1.4px}.lado>h2::after,.hero>h2::after,#nivelup h2::after,#penal h2::after,#conflicto h2::after,#intro h2::after{display:none}
+.hero>h2,#nivelup h2,#penal h2,#conflicto h2{justify-content:center}
+/* Jerarquía en Estado: nivel y experiencia, lo más grande */
+.estado h1{margin:0;font-size:17px;font-weight:600;letter-spacing:3.5px;text-transform:uppercase}
+.estado .sub{margin:1px 0 6px;font-size:14px;letter-spacing:.5px}
+.nivel{align-items:flex-end;gap:10px;margin:4px 0 10px}
+.nivel b{font-size:88px;line-height:.82;letter-spacing:-2px;text-shadow:0 0 28px var(--glow),0 0 3px color-mix(in srgb,var(--glow) 70%,transparent)}
+.nivel .dim{padding-bottom:4px;font-size:12px;letter-spacing:4px;text-transform:uppercase}
+.rango{align-self:center;font-size:40px;line-height:1;padding:8px 16px;border-radius:4px;border-color:color-mix(in srgb,var(--glow) 85%,transparent);text-shadow:0 0 12px var(--glow);
+  background:linear-gradient(160deg,color-mix(in srgb,var(--brillo) 14%,transparent),color-mix(in srgb,var(--glow) 10%,transparent));
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--brillo) 26%,transparent),0 0 16px color-mix(in srgb,var(--glow) 35%,transparent)}
+#xpTxt{font-size:23px;font-weight:700;letter-spacing:.5px;color:var(--text)}
+#enTxt{font-size:13px;letter-spacing:1px}
+/* Capa 3: barras como indicadores de sistema */
+.barra{position:relative;height:10px;border-radius:2px;border:1px solid color-mix(in srgb,var(--line) 50%,transparent);background:color-mix(in srgb,var(--bg) 55%,transparent);box-shadow:inset 0 1px 3px var(--sombra-in)}
+.barra:has(#xpBarra){height:22px;border-color:color-mix(in srgb,var(--glow) 55%,transparent);margin:6px 0 6px}
+.barra:has(#enBarra){height:7px}.barra:has(#fisBarra){height:13px}
+.barra:has(#xpBarra)::after,.barra:has(#fisBarra)::after{content:"";position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(90deg,transparent 0 calc(10% - 1px),color-mix(in srgb,var(--bg) 75%,transparent) calc(10% - 1px) 10%)}   /* marcas cada 10 % */
+.barra i{position:relative;box-shadow:0 0 12px color-mix(in srgb,var(--glow) 60%,transparent)}
+.barra i::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,color-mix(in srgb,var(--brillo) 32%,transparent),transparent 58%)}
+/* Capa 2: cristal interior (filas, tarjetas, campos) */
+.stat{padding:9px 2px}
+.stat>span:first-child{font-size:15px;font-weight:600;letter-spacing:2px;text-transform:uppercase}
+.inf{text-transform:none;letter-spacing:0}
+.stat b{margin-left:auto;min-width:36px;text-align:right;font-size:24px;text-shadow:0 0 12px color-mix(in srgb,var(--glow) 55%,transparent)}
+.stat .pt{margin-left:12px}
+.pt{border-radius:5px;background:linear-gradient(180deg,color-mix(in srgb,var(--brillo) 16%,transparent),transparent 60%),var(--line);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--brillo) 24%,transparent),0 0 10px color-mix(in srgb,var(--glow) 35%,transparent)}
+.logros{gap:6px}.logro{padding:3px 9px;font-size:13px;letter-spacing:.5px;border-radius:4px;background:color-mix(in srgb,var(--bg) 35%,transparent)}
+.mision,.carp,.ejer{margin-top:8px;border:1px solid color-mix(in srgb,var(--line) 38%,transparent);border-radius:5px;
+  background:linear-gradient(100deg,color-mix(in srgb,var(--brillo) 6%,transparent),transparent 60%),color-mix(in srgb,var(--bg) 34%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--brillo) 10%,transparent)}
+.mision:last-child,.carp:last-child,.ejer:last-child{border:1px solid color-mix(in srgb,var(--line) 38%,transparent)}
+.mision{gap:10px;padding:10px 6px 10px 10px}
+.mision .tit{font-size:18px;font-weight:700;line-height:1.2}
+.mision .tit .dim{margin-top:3px;font-size:12px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase}
+.mision>.xp{font-size:22px;line-height:1;text-align:center;white-space:nowrap;text-shadow:0 0 10px color-mix(in srgb,var(--ok) 50%,transparent)}.mision>.xp::after{content:"XP";display:block;margin-top:2px;font-size:10px;letter-spacing:2px;opacity:.8}
+.mision:has(.chk){display:grid;grid-template-columns:44px minmax(0,1fr) auto 30px;grid-template-rows:1fr 1fr;column-gap:10px;align-items:center}      /* título con más sitio: editar y borrar van apilados */
+.mision:has(.chk)>.chk,.mision:has(.chk)>.tit,.mision:has(.chk)>.xp{grid-row:1/3}
+.mision:has(.chk)>.del{min-width:30px;min-height:30px;padding:0;font-size:18px;line-height:1}
+.mision:has(.chk)>.del:nth-last-child(2){grid-area:1/4}.mision:has(.chk)>.del:last-child{grid-area:2/4}
+.mision.hecha{border-left:3px solid var(--ok);background:linear-gradient(100deg,color-mix(in srgb,var(--ok) 10%,transparent),transparent 65%),color-mix(in srgb,var(--bg) 34%,transparent)}
+.chk{width:44px;height:44px;border-radius:5px;background:color-mix(in srgb,var(--bg) 40%,transparent);box-shadow:inset 0 1px 3px var(--sombra-in),0 0 10px color-mix(in srgb,var(--glow) 28%,transparent)}
+.mision.hecha .chk{background:var(--ok);box-shadow:0 0 12px color-mix(in srgb,var(--ok) 55%,transparent)}
+.del{min-width:34px;font-size:20px;opacity:.75}
+#manana h3{letter-spacing:2px;text-transform:uppercase;color:var(--dim)}#manana .mision{opacity:.8}
+#diaria{padding:8px 10px;border-left:2px solid var(--glow);border-radius:0 4px 4px 0;background:color-mix(in srgb,var(--glow) 8%,transparent);font-size:14px}#diaria:empty{display:none}
+.carp{width:100%;padding:12px}.carp .tit{font-size:18px;font-weight:700}
+.ejer{padding:10px 12px}.ejer.listo{padding-left:10px}
+.plan,.graf{background:color-mix(in srgb,var(--bg) 30%,transparent);border-radius:5px}
+.plan .pl.sub span.dim{white-space:normal;max-width:36%;overflow:visible;font-size:13px;line-height:1.1}
+input,select,textarea{border-radius:5px;border-color:color-mix(in srgb,var(--line) 62%,transparent);background:color-mix(in srgb,var(--bg) 50%,transparent);box-shadow:inset 0 1px 3px var(--sombra-in);transition:border-color .2s,box-shadow .2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--glow);box-shadow:0 0 0 2px color-mix(in srgb,var(--glow) 24%,transparent),inset 0 1px 3px var(--sombra-in)}
+.dias label{border-radius:5px;background:color-mix(in srgb,var(--bg) 40%,transparent)}
+/* Botones: cristal con brillo */
+.btn{border-radius:5px;letter-spacing:.8px;border:1px solid color-mix(in srgb,var(--glow) 55%,transparent);
+  background:linear-gradient(180deg,color-mix(in srgb,var(--brillo) 15%,transparent),transparent 55%),var(--line);
+  box-shadow:inset 0 1px 0 color-mix(in srgb,var(--brillo) 24%,transparent),0 0 12px -2px color-mix(in srgb,var(--glow) 40%,transparent)}
+.btn.sec{background:color-mix(in srgb,var(--bg) 32%,transparent);border-color:color-mix(in srgb,var(--line) 72%,transparent);box-shadow:inset 0 1px 0 color-mix(in srgb,var(--brillo) 10%,transparent)}
+.btn.sec.on{color:#fff;background:linear-gradient(180deg,color-mix(in srgb,var(--brillo) 15%,transparent),transparent 55%),var(--line);border-color:color-mix(in srgb,var(--glow) 55%,transparent)}
+.btn:active,.pt:active,.chk:active{transform:translateY(1px);filter:brightness(1.12)}
+/* Navegación */
+nav{z-index:7;background:color-mix(in srgb,var(--panel) 74%,transparent);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);border-top:1px solid color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 -10px 26px -12px var(--sombra),inset 0 1px 0 color-mix(in srgb,var(--brillo) 14%,transparent)}
+nav button{position:relative;font-size:14px;letter-spacing:1px;text-transform:uppercase}
+nav button.on{box-shadow:none;text-shadow:0 0 10px var(--glow);background:linear-gradient(180deg,color-mix(in srgb,var(--glow) 14%,transparent),transparent)}
+nav button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;height:2px;background:var(--glow);box-shadow:0 0 10px var(--glow)}
+/* Ajustes: menú de opciones del sistema */
+#p-ajustes .btn.sec{position:relative;padding:12px 34px 12px 14px;text-align:left;font-size:16px;font-weight:600;color:var(--text)}
+#p-ajustes .btn.sec::after{content:"›";position:absolute;right:14px;top:50%;transform:translateY(-52%);font-size:24px;line-height:1;color:var(--glow)}
+#p-ajustes #btnReset{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 50%,transparent)}#p-ajustes #btnReset::after{color:var(--bad)}
 </style>
 </head>
 <body>
@@ -158,7 +257,7 @@ body[data-modo="claro"] #intro{--glow:#8fc2ff;--line:#2a5bd7}
 
 <main>
   <section id="p-estado" class="pant on">
-    <div class="win">
+    <div class="win prim estado">
       <h1 id="nombre"></h1><div class="sub" id="titulo"></div>
       <div class="nivel"><b id="nivel"></b><span class="dim">nivel</span><span class="rango" id="rango"></span></div>
       <div class="barra"><i id="xpBarra"></i></div>
@@ -172,7 +271,7 @@ body[data-modo="claro"] #intro{--glow:#8fc2ff;--line:#2a5bd7}
   </section>
 
   <section id="p-misiones" class="pant">
-    <div class="win lado"><svg class="fondo" viewBox="0 -40 200 240" aria-hidden="true"><defs><linearGradient id="gF" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".6" stop-color="#050914"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></linearGradient><linearGradient id="gL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".6" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></linearGradient></defs><g fill="url(#gF)" stroke="url(#gL)" stroke-width="1.5" stroke-linejoin="round"><path d="M80 96 L56 84 L52 58 L40 80 L18 66 L28 96 L8 118 L30 150 L34 200 L166 200 L170 150 L192 118 L172 96 L182 66 L160 80 L148 58 L144 84 L120 96 L100 128Z"/><path d="M100 6 L114 30 L134 8 L128 46 L138 72 L120 94 L100 122 L80 94 L62 72 L72 46 L66 8 L86 30Z"/></g><path d="M79 49 L98 59 L96 64 L78 55Z M121 49 L102 59 L104 64 L122 55Z" filter="url(#fOj)" style="fill:var(--ojo)"/><path d="M90 12 L74 -6 L58 -18 L44 -22 M110 12 L126 -6 L142 -18 L156 -22" fill="none" style="stroke:var(--glow)" stroke-opacity=".85" stroke-width="1.5"/></svg><h2>[Misión diaria: prepárate para ser fuerte]</h2><div id="lista"></div><div class="sub" id="diaria" style="margin:10px 0 0"></div>
+    <div class="win lado prim"><svg class="fondo" viewBox="0 -40 200 240" aria-hidden="true"><defs><linearGradient id="gF" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".6" stop-color="#050914"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></linearGradient><linearGradient id="gL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".6" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></linearGradient></defs><g fill="url(#gF)" stroke="url(#gL)" stroke-width="1.5" stroke-linejoin="round"><path d="M80 96 L56 84 L52 58 L40 80 L18 66 L28 96 L8 118 L30 150 L34 200 L166 200 L170 150 L192 118 L172 96 L182 66 L160 80 L148 58 L144 84 L120 96 L100 128Z"/><path d="M100 6 L114 30 L134 8 L128 46 L138 72 L120 94 L100 122 L80 94 L62 72 L72 46 L66 8 L86 30Z"/></g><path d="M79 49 L98 59 L96 64 L78 55Z M121 49 L102 59 L104 64 L122 55Z" filter="url(#fOj)" style="fill:var(--ojo)"/><path d="M90 12 L74 -6 L58 -18 L44 -22 M110 12 L126 -6 L142 -18 L156 -22" fill="none" style="stroke:var(--glow)" stroke-opacity=".85" stroke-width="1.5"/></svg><h2>[Misión diaria: prepárate para ser fuerte]</h2><div id="lista"></div><div class="sub" id="diaria" style="margin:10px 0 0"></div>
       <p class="dim" id="vacio" style="display:none">No hay misiones para hoy. Crea una abajo: empezará mañana.</p><div id="manana"></div></div>
     <div class="win"><h2 id="formTit">Nueva misión</h2>
       <input id="nTitulo" placeholder="Por ejemplo: correr 20 minutos" maxlength="60">
@@ -184,7 +283,7 @@ body[data-modo="claro"] #intro{--glow:#8fc2ff;--line:#2a5bd7}
 
   <section id="p-gimnasio" class="pant">
     <div id="gLista">
-      <div class="win hero"><h2>[Físico]</h2><div id="fisico"></div>
+      <div class="win hero prim"><h2>[Físico]</h2><div id="fisico"></div>
         <div class="sub" id="fisFase" style="margin-top:6px"></div>
         <div class="barra"><i id="fisBarra"></i></div>
         <div class="dim" id="fisTxt"></div></div>
@@ -199,6 +298,10 @@ body[data-modo="claro"] #intro{--glow:#8fc2ff;--line:#2a5bd7}
       <div class="win"><h2 id="cTitulo"></h2><div class="dim" id="cResumen"></div><div id="gBuscarW" style="display:none"><input id="gBuscar" placeholder="Buscar ejercicio…" oninput="buscarEj(this.value)" aria-label="Buscar ejercicio"></div><div id="ejercicios"></div><p class="dim" id="gVacio">Añade tu primer ejercicio abajo.</p></div>
       <div class="win"><button class="btn" id="btnNE" onclick="alternarForm('e')">+ Nuevo ejercicio</button>
         <div id="fNE" style="display:none"><input id="gNombre" placeholder="Por ejemplo: press banca" maxlength="40">
+        <input id="gP2" placeholder="Combinado (opcional): ejercicio justo después" maxlength="40">
+        <input id="gP3" placeholder="Tercera parte (opcional)" maxlength="40" style="display:none">
+        <button class="btn sec" id="btnP3" onclick="verP3()">+ Otra parte del combinado</button>
+        <p class="dim" style="margin:6px 0 0">Para ejercicios seguidos en la misma serie, por ejemplo «Media sentadilla explosiva» + «Salto al cajón».</p>
         <button class="btn" onclick="crearEjercicio()">Añadir ejercicio</button></div></div>
       <div class="win" id="cAjustes"><h2>Ajustes de la carpeta</h2>
         <input id="cRenombrar" maxlength="30" placeholder="Nombre de la carpeta">
@@ -272,7 +375,7 @@ const MIN_MISIONES_DIARIA = 3;                        // mínimo de misiones de 
 const KG_MAX = 600, REPS_MAX = 100;                   // topes razonables al registrar una serie
 const PR_SUBIDA_MIN = 0.5, PR_SALTO_MAX = 1.25;       // un récord debe superar el anterior en 0,5 kg y no más de un 25 %
 const PR_MAX_DIA = 3, SERIES_DIA_MIN = 3;             // récords con XP por día y series mínimas para contar un día entrenado
-const PLAN_MAX_SERIES = 12, PLANES_MAX = 7;                           // series máximas de un plan de ejercicio
+const PLAN_MAX_SERIES = 12, PLANES_MAX = 7, PARTES_MAX = 3;                           // series máximas de un plan de ejercicio
 const NOMBRE_DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const diariaHecha = () => E.diaria >= hoy();          // ya cobrada hoy (o en una fecha posterior si el reloj ha retrocedido)
 const multRacha = () => (RACHA_BONOS.find(r => E.racha >= r[0]) || [0, 1])[1];
@@ -325,8 +428,7 @@ async function sincronizarReloj() {
 const hoy = () => fecha(ahora());
 const manana = () => { const d = ahora(); d.setDate(d.getDate() + 1); return fecha(d); };
 const activaEnFecha = (m, d) => enDia(m, d.getDay()) && !(m.desde && fecha(d) < m.desde);   // las misiones nuevas empiezan al día siguiente
-/* Si ayer no te dio tiempo a poner misiones, hoy puedes añadir las que quieras hasta llenar el día (MAX_MISIONES_DIA) y empiezan hoy.
-   El contador se fija al empezar el día y no baja al borrar misiones, así que no se puede abusar. */
+/* Contador de misiones con las que empieza el día (se fija al empezar el día y no baja al borrar misiones). Las misiones nuevas ya no pueden empezar hoy. */
 function cupoHoy() {
   if (!E.hoyCont || E.hoyCont.f !== hoy()) E.hoyCont = { f: hoy(), n: misionesHoy().length };
   return E.hoyCont;
@@ -407,12 +509,18 @@ function sanear() {
   E.gym = (Array.isArray(E.gym) ? E.gym : []).filter(e => e && typeof e === "object").slice(0, 200).map((e, i) => {
     let id = limitar(e.id, 1, 9e15, Date.now() + i); while (eu.has(id)) id++; eu.add(id);
     const carpeta = cu.has(Number(e.carpeta)) ? Number(e.carpeta) : 0;
+    const partes = (Array.isArray(e.partes) ? e.partes : []).map(q => txt(q, 40).trim()).filter(Boolean).slice(0, PARTES_MAX - 1);   // ejercicio combinado: partes que se hacen justo después de la principal
+    const conX = (obj, x) => {                         // las partes extra de cada serie (kg opcional, reps obligatorias): solo valen si coinciden con las partes del ejercicio
+      const l = (Array.isArray(x) ? x : []).slice(0, partes.length).map(y => ({ kg: Math.min(KG_MAX, Math.max(0, Math.round(Number(y && y.kg) * 10) / 10 || 0)), rep: limitar(y && y.rep, 1, REPS_MAX, 1) }));
+      if (partes.length && l.length === partes.length) obj.x = l; return obj;
+    };
     const reg = (Array.isArray(e.reg) ? e.reg : []).filter(r => r && FECHA_RE.test(r.f) && Number(r.kg) > 0 && Number(r.rep) > 0).slice(-3000)
-      .map(r => ({ f: r.f, kg: Math.min(KG_MAX, Math.round(Number(r.kg) * 10) / 10), rep: Math.min(REPS_MAX, Math.round(Number(r.rep))), pr: !!r.pr }));
+      .map(r => conX({ f: r.f, kg: Math.min(KG_MAX, Math.round(Number(r.kg) * 10) / 10), rep: Math.min(REPS_MAX, Math.round(Number(r.rep))), pr: !!r.pr }, r.x));
     const o = { id, nombre: txt(e.nombre, 40) || "Ejercicio", reg, carpeta, prDia: FECHA_RE.test(e.prDia) ? e.prDia : "" };
+    if (partes.length) o.partes = partes;
     const crudos = Array.isArray(e.planes) ? e.planes : (e.plan ? [e.plan] : []);        // los datos con un solo plan (v14) pasan a la lista
-    const planes = crudos.filter(q => q && Array.isArray(q.items) && q.items.length).slice(0, PLANES_MAX).map(q => ({ f: FECHA_RE.test(q.f) ? q.f : "", nombre: txt(q.nombre, 20), items: q.items.slice(0, PLAN_MAX_SERIES).map(x => ({
-      kg: Math.min(KG_MAX, Math.max(0.5, Math.round(Number(x && x.kg) * 10) / 10 || 1)), rep: limitar(x && x.rep, 1, REPS_MAX, 1), ok: !!(x && x.ok) })) }));
+    const planes = crudos.filter(q => q && Array.isArray(q.items) && q.items.length).slice(0, PLANES_MAX).map(q => ({ f: FECHA_RE.test(q.f) ? q.f : "", nombre: txt(q.nombre, 20), items: q.items.slice(0, PLAN_MAX_SERIES).map(x => conX({
+      kg: Math.min(KG_MAX, Math.max(0.5, Math.round(Number(x && x.kg) * 10) / 10 || 1)), rep: limitar(x && x.rep, 1, REPS_MAX, 1), ok: !!(x && x.ok) }, x && x.x)) }));
     if (planes.length) { o.planes = planes; o.sel = limitar(e.sel, 0, planes.length - 1, 0); }
     return o;
   });
@@ -532,12 +640,10 @@ function crearMision() {
     Object.assign(orig, eraHoy ? { titulo: datos.titulo, stat: datos.stat } : datos);
     if (!eraHoy && enDia(orig, ahora().getDay())) { orig.desde = manana(); empieza = manana(); }   // si añades hoy a una misión, empieza mañana
   } else {
-    const c = cupoHoy(), hoyAhora = dias.includes(ahora().getDay()) && c.n < MAX_MISIONES_DIA;   // hueco para empezar hoy: hasta llenar el día
-    if (hoyAhora) { c.n++; E.misiones.push({ id: Date.now(), hecha: false, ...datos }); }
-    else { E.misiones.push({ id: Date.now(), hecha: false, ...datos, desde: manana() }); empieza = manana(); }
+    E.misiones.push({ id: Date.now(), hecha: false, ...datos, desde: manana() }); empieza = manana();   // toda misión nueva empieza mañana: hay que planificar con antelación
   }
   limpiarForm(); guardar();
-  aviso(empieza ? "[Sistema] Misión guardada. Empieza mañana" : orig ? "[Sistema] Cambios guardados" : "[Sistema] Misión guardada. Empieza hoy: aún había hueco en tu día", 5000);
+  aviso(empieza ? "[Sistema] Misión guardada. Empieza mañana" : orig ? "[Sistema] Cambios guardados" : "[Sistema] Cambios guardados", 5000);
 }
 function editarMision(id) {
   const m = E.misiones.find(x => x.id === id); editando = id;
@@ -567,22 +673,29 @@ function spark(v) {                                   // mini gráfica con la te
   const pts = d.map((y, i) => r1(2 + i * 52 / (d.length - 1)) + "," + r1(mx === mn ? 10 : 17 - (y - mn) / (mx - mn) * 14)).join(" ");
   return '<svg viewBox="0 0 56 20" width="56" height="20" aria-hidden="true"><polyline points="' + pts + '" fill="none" style="stroke:var(--glow)" stroke-width="1.6" stroke-linejoin="round" stroke-linecap="round"/></svg>';
 }
-const resumenPlan = q => q.items.every(x => x.kg === q.items[0].kg && x.rep === q.items[0].rep) ? q.items.length + "×" + q.items[0].rep + " · " + q.items[0].kg + " kg" : q.items.map(x => x.kg + "×" + x.rep).join(" · ");
+const nombreEj = e => esc(e.nombre) + (e.partes ? e.partes.map(q => " + " + esc(q)).join("") : "");      // «Media sentadilla explosiva + Salto al cajón»
+const xTxt = (ej, x) => x && ej.partes ? x.map((y, j) => " + " + esc(ej.partes[j] || "") + " " + (y.kg ? y.kg + " kg × " : "×") + y.rep).join("") : "";   // partes extra de una serie
+const leerX = (ej, ik, ir) => (ej.partes || []).map((_, j) => ({ kg: parseFloat((($(ik + j) || {}).value || "").replace(",", ".")) || 0, rep: parseInt(($(ir + j) || {}).value, 10) }));
+const resumenPlan = (q, ej) => { const a = q.items[0];
+  return q.items.every(x => x.kg === a.kg && x.rep === a.rep && JSON.stringify(x.x || 0) === JSON.stringify(a.x || 0)) ? q.items.length + "×" + a.rep + " · " + a.kg + " kg" + xTxt(ej, a.x) : q.items.map(x => x.kg + "×" + x.rep + xTxt(ej, x.x)).join(" · "); };
 function repetirUltimo(id) {                          // clona el último entrenamiento como un plan nuevo
   const ej = E.gym.find(e => e.id === id), ses = sesiones(ej).filter(x => x.f < hoy());
   if (!ses.length) return aviso("[Sistema] Todavía no hay un entrenamiento anterior de este ejercicio", 4000);
   ej.planes = ej.planes || [];
   if (ej.planes.length >= PLANES_MAX) return aviso("[Sistema] Máximo " + PLANES_MAX + " planes por ejercicio: quita alguno antes", 4500);
   const u = ses[ses.length - 1];
-  ej.planes.push({ f: "", nombre: "Del " + fCorta(u.f), items: u.series.slice(0, PLAN_MAX_SERIES).map(x => ({ kg: x.kg, rep: x.rep, ok: false })) });
+  ej.planes.push({ f: "", nombre: "Del " + fCorta(u.f), items: u.series.slice(0, PLAN_MAX_SERIES).map(x => ({ kg: x.kg, rep: x.rep, ok: false, ...(x.x ? { x: x.x.map(y => ({ ...y })) } : {}) })) });
   ej.sel = ej.planes.length - 1; guardar(); aviso("[Sistema] Plan creado con tu entrenamiento del " + fCorta(u.f), 4500);
 }
+function verP3() { $("gP3").style.display = "block"; $("btnP3").style.display = "none"; $("gP3").focus(); }
 function crearEjercicio() {
   const n = $("gNombre").value.trim();
   if (!n) return aviso("Escribe el nombre del ejercicio");
   if (E.gym.length >= 200) return aviso("Ya tienes muchos ejercicios: borra alguno antes de crear otro");
   const id = Date.now();
-  E.gym.push({ id, nombre: n, reg: [], carpeta: gAbierta || 0 }); $("gNombre").value = ""; formAbierto = ""; ejAbierto = id; busqueda = ""; $("gBuscar").value = ""; guardar();
+  const partes = [$("gP2").value, $("gP3").value].map(q => txt(q, 40).trim()).filter(Boolean);
+  const ej = { id, nombre: n, reg: [], carpeta: gAbierta || 0 }; if (partes.length) ej.partes = partes;
+  E.gym.push(ej); $("gNombre").value = $("gP2").value = $("gP3").value = ""; $("gP3").style.display = "none"; $("btnP3").style.display = ""; formAbierto = ""; ejAbierto = id; busqueda = ""; $("gBuscar").value = ""; guardar();
 }
 /* Carpetas del gimnasio (0 = «Sin carpeta»: ejercicios antiguos o de carpetas borradas) */
 let gAbierta = null, resetC = false;                  // null = lista de carpetas
@@ -627,12 +740,17 @@ function borrarEjercicio(id) {                        // doble pulsación para c
 }
 function registrar(id) {
   const ej = E.gym.find(e => e.id === id);
-  if (anotarSerie(ej, parseFloat($("kg" + id).value.replace(",", ".")), parseInt($("rep" + id).value, 10))) guardar();
+  if (anotarSerie(ej, parseFloat($("kg" + id).value.replace(",", ".")), parseInt($("rep" + id).value, 10), leerX(ej, "xk" + id + "_", "xr" + id + "_"))) guardar();
 }
 /* Anota una serie de hoy (la usan «+ Serie» y las series de un plan). Devuelve false si los números no valen */
-function anotarSerie(ej, kg, rep) {
+function anotarSerie(ej, kg, rep, x) {
   if (!(kg > 0) || !(rep > 0)) return aviso("Escribe el peso y las repeticiones"), false;
   if (kg > KG_MAX || rep > REPS_MAX) return aviso("[Sistema] Revisa los números: máximo " + KG_MAX + " kg y " + REPS_MAX + " repeticiones por serie"), false;
+  const np = (ej.partes || []).length;
+  if (np) {                                           // combinado: cada parte extra necesita sus repeticiones (el peso es opcional: 0 = peso corporal)
+    if (!x || x.length !== np || x.some(y => !(y.rep > 0))) return aviso("[Sistema] Escribe también las repeticiones de «" + ej.partes.join(" + ") + "»", 4500), false;
+    if (x.some(y => y.kg < 0 || y.kg > KG_MAX || y.rep > REPS_MAX)) return aviso("[Sistema] Revisa los números: máximo " + KG_MAX + " kg y " + REPS_MAX + " repeticiones por serie"), false;
+  }
   chequear();
   const h = hoy(), pasado = ej.reg.filter(r => r.f < h);       // un récord se compara con los días anteriores, no con lo que metas hoy
   const previo = Math.max(0, ...pasado.map(r => r.kg));
@@ -643,11 +761,11 @@ function anotarSerie(ej, kg, rep) {
     if (E.prHoy.n >= PR_MAX_DIA) { esPR = false; nota = " (hoy ya has ganado el máximo de " + PR_MAX_DIA + " récords con XP)"; }
     else { E.prHoy.n++; ej.prDia = h; }                // borrar la serie no devuelve el derecho a repetir el récord
   }
-  ej.reg.push({ f: h, kg, rep, pr: esPR });
+  ej.reg.push({ f: h, kg, rep, pr: esPR, ...(np ? { x: x.map(y => ({ kg: r1(y.kg), rep: y.rep })) } : {}) });
   if (esPR) {
     E.prs++; E.stats.Fuerza++; sonido("ok"); ganarXP(PR_XP);
     aviso("[Sistema] Nuevo récord en " + ej.nombre + ": +" + PR_XP + " XP, Fuerza +1");
-  } else aviso("[Sistema] Serie " + ej.reg.filter(r => r.f === hoy()).length + " registrada: " + kg + " kg × " + rep + nota, nota ? 6000 : undefined);
+  } else aviso("[Sistema] Serie " + ej.reg.filter(r => r.f === hoy()).length + " registrada: " + kg + " kg × " + rep + (np ? xTxt(ej, x) : "") + nota, nota ? 6000 : undefined);
   return true;
 }
 /* Plan de un ejercicio: «3 series × 4 reps con 100 kg» se divide en series que puedes ajustar una a una y marcar con ✓ al hacerlas.
@@ -662,10 +780,13 @@ function crearPlan(id) {
   if (!(n >= 1) || !(rep > 0) || !(kg > 0)) return aviso("Escribe series, repeticiones y kg");
   if (n > PLAN_MAX_SERIES) return aviso("[Sistema] Máximo " + PLAN_MAX_SERIES + " series por plan");
   if (kg > KG_MAX || rep > REPS_MAX) return aviso("[Sistema] Revisa los números: máximo " + KG_MAX + " kg y " + REPS_MAX + " repeticiones por serie");
+  const xs = leerX(ej, "pXk" + id + "_", "pXr" + id + "_");
+  if (xs.some(y => !(y.rep > 0))) return aviso("[Sistema] Escribe también las repeticiones de «" + ej.partes.join(" + ") + "»", 4500);
+  if (xs.some(y => y.kg < 0 || y.kg > KG_MAX || y.rep > REPS_MAX)) return aviso("[Sistema] Revisa los números: máximo " + KG_MAX + " kg y " + REPS_MAX + " repeticiones por serie");
   ej.planes = ej.planes || [];
   if (ej.planes.length >= PLANES_MAX) return aviso("[Sistema] Máximo " + PLANES_MAX + " planes por ejercicio: quita alguno antes de crear otro", 4500);
   const nom = txt($("pN" + id).value, 20).trim();
-  ej.planes.push({ f: "", nombre: nom, items: Array.from({ length: n }, () => ({ kg, rep, ok: false })) });
+  ej.planes.push({ f: "", nombre: nom, items: Array.from({ length: n }, () => ({ kg, rep, ok: false, ...(xs.length ? { x: xs.map(y => ({ ...y })) } : {}) })) });
   ej.sel = ej.planes.length - 1; planAbierto.delete(id); guardar();
   aviso("[Sistema] Plan " + ej.planes.length + " creado: " + n + " × " + rep + " con " + kg + " kg. Ajusta cada serie si quieres y márcala con ✓", 5000);
 }
@@ -677,12 +798,14 @@ function hacerSeriePlan(id, i) {
   p.items.forEach((x, j) => {                          // se guardan los ajustes de las demás series para que no se pierdan al repintar
     const k = $("pk" + id + "_" + j), r = $("pr" + id + "_" + j);
     if (!x.ok && k && r) { const kk = parseFloat(k.value.replace(",", ".")), rr = parseInt(r.value, 10); if (kk > 0 && kk <= KG_MAX) x.kg = kk; if (rr > 0 && rr <= REPS_MAX) x.rep = rr; }
+    if (!x.ok && x.x) leerX(ej, "qk" + id + "_" + j + "_", "qr" + id + "_" + j + "_").forEach((y, q) => { if (y.rep > 0 && y.rep <= REPS_MAX && y.kg >= 0 && y.kg <= KG_MAX) x.x[q] = y; });
   });
   const it = p.items[i];
   if (!it || it.ok) return;
   const kg = parseFloat($("pk" + id + "_" + i).value.replace(",", ".")), rep = parseInt($("pr" + id + "_" + i).value, 10);
-  if (!anotarSerie(ej, kg, rep)) return;
-  it.kg = kg; it.rep = rep; it.ok = true; guardar();
+  const xs = it.x ? leerX(ej, "qk" + id + "_" + i + "_", "qr" + id + "_" + i + "_") : undefined;
+  if (!anotarSerie(ej, kg, rep, xs)) return;
+  it.kg = kg; it.rep = rep; if (xs) it.x = xs; it.ok = true; guardar();
 }
 function quitarPlan(id) {
   const ej = E.gym.find(e => e.id === id);
@@ -722,7 +845,7 @@ function barras(e) {                                  // gráfica de barras: pes
     '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Gráfica de ' + esc(e.nombre) + '"><line x1="0" y1="' + base + '" x2="' + W + '" y2="' + base + '" style="stroke:var(--line)" stroke-opacity=".6"/>' + barrasSvg + '</svg>' +
     '<p class="dim" style="margin:2px 0 6px">' + (grafModo === "max" ? "Peso más alto de cada día, en kg." : "Volumen de cada día: kg × repeticiones de todas las series.") +
     (ses.length > 1 ? " Mejora desde el " + fCorta(ses[0].f) + ": <b style=\"color:var(--glow)\">" + signo(dif) + (grafModo === "max" ? " kg" : "") + "</b>" : "") + '</p>' +
-    '<div class="hist">' + sesiones(e).slice(-6).reverse().map(s => '<div><b>' + fCorta(s.f) + '</b> ' + s.series.map(x => x.kg + "×" + x.rep).join(" · ") + '</div>').join("") + '</div>';
+    '<div class="hist">' + sesiones(e).slice(-6).reverse().map(s => '<div><b>' + fCorta(s.f) + '</b> ' + s.series.map(x => x.kg + "×" + x.rep + (x.x ? x.x.map(y => " + " + (y.kg ? y.kg + "×" : "×") + y.rep).join("") : "")).join(" · ") + '</div>').join("") + '</div>';
 }
 let ac;
 function sonido(tipo) {
@@ -1007,6 +1130,7 @@ function pintarGym() {
     return '<button class="carp" onclick="abrirCarpeta(' + id + ')"><span class="ico"></span><span class="tit">' + esc(n) +
       '<div class="dim">' + ej.length + (ej.length === 1 ? " ejercicio" : " ejercicios") + (ult ? " · último entreno " + fCorta(ult) : "") + (sHoy ? ' · <span class="hoyc">hoy: ' + sHoy + (sHoy === 1 ? " serie" : " series") + '</span>' : "") + '</div></span><span class="flecha">›</span></button>';
   }).join("");
+  $("fNC").style.display = formAbierto === "c" ? "block" : "none"; $("btnNC").textContent = formAbierto === "c" ? "Cancelar" : "+ Nueva carpeta";
   if (fuera) return;
   const c = E.carpetas.find(x => x.id === gAbierta), lista = ejDe(gAbierta);
   $("cTitulo").textContent = "[" + (c ? c.nombre : "Sin carpeta") + "]";
@@ -1014,10 +1138,9 @@ function pintarGym() {
   $("gVacio").style.display = lista.length ? "none" : "block";
   const recs = lista.filter(e => e.reg.length).length;
   $("cResumen").textContent = lista.length ? recs + " de " + lista.length + " ejercicios con registros" : "";
-  $("fNC").style.display = formAbierto === "c" ? "block" : "none"; $("btnNC").textContent = formAbierto === "c" ? "Cancelar" : "+ Nueva carpeta";
   $("fNE").style.display = formAbierto === "e" ? "block" : "none"; $("btnNE").textContent = formAbierto === "e" ? "Cancelar" : "+ Nuevo ejercicio";
   $("gBuscarW").style.display = lista.length >= 4 ? "block" : "none";
-  const vista = busqueda ? lista.filter(e => e.nombre.toLowerCase().includes(busqueda)) : lista;
+  const vista = busqueda ? lista.filter(e => (e.nombre + " " + (e.partes || []).join(" ")).toLowerCase().includes(busqueda)) : lista;
   $("ejercicios").innerHTML = !vista.length && lista.length ? '<p class="dim">Ningún ejercicio coincide con la búsqueda.</p>' : vista.map(e => {
     const v = mejoresPorDia(e), ult = e.reg[e.reg.length - 1], rec = Math.max(0, ...e.reg.map(r => r.kg)), abierta = grafAbierta.has(e.id), abierto = ejAbierto === e.id;
     const deHoy = e.reg.map((r, i) => ({ ...r, i })).filter(r => r.f === hoy());
@@ -1027,34 +1150,39 @@ function pintarGym() {
     const ses = sesiones(e), uS = ses[ses.length - 1], volHoy = deHoy.reduce((a, x) => a + x.kg * x.rep, 0);
     const dT = v.length > 1 ? v[v.length - 1] - v[v.length - 2] : null;
     const tend = dT === null ? "" : dT > 0 ? "↗ +" + r1(dT) + " kg" : dT < 0 ? "↘ " + r1(dT) + " kg" : "→ igual";
-    const info = [ult ? "Último: " + ult.kg + " kg × " + ult.rep : "Sin registros todavía", tend, volHoy ? "Vol. hoy " + num(volHoy) + " kg" : uS ? "Vol. último " + num(uS.vol) + " kg" : ""].filter(Boolean).join(" · ");
-    const resumen = p ? ((planes.length > 1 || p.nombre) ? nomPlan(p, idx) + " · " : "") + resumenPlan(p) : deHoy.length ? deHoy.length + (deHoy.length === 1 ? " serie hoy" : " series hoy") : "Sin plan";
+    const info = [ult ? "Último: " + ult.kg + " kg × " + ult.rep + xTxt(e, ult.x) : "Sin registros todavía", tend, volHoy ? "Vol. hoy " + num(volHoy) + " kg" : uS ? "Vol. último " + num(uS.vol) + " kg" : ""].filter(Boolean).join(" · ");
+    const resumen = p ? ((planes.length > 1 || p.nombre) ? nomPlan(p, idx) + " · " : "") + resumenPlan(p, e) : deHoy.length ? deHoy.length + (deHoy.length === 1 ? " serie hoy" : " series hoy") : "Sin plan";
     const circs = (p ? p.items.map(x => '<i class="circ' + (vivo && x.ok ? " on" : "") + '"></i>') : deHoy.map(() => '<i class="circ on"></i>')).join("");
     const listo = p && vivo && hechasP === p.items.length;
-    const cab = '<button class="ej-cab" onclick="abrirEj(' + e.id + ')" aria-expanded="' + abierto + '"><span class="ej-l1"><b>' + esc(e.nombre) + '</b>' + spark(v) + '<span class="flecha">' + (abierto ? "⌄" : "›") + '</span></span>' +
+    const cab = '<button class="ej-cab" onclick="abrirEj(' + e.id + ')" aria-expanded="' + abierto + '"><span class="ej-l1"><b>' + nombreEj(e) + '</b>' + spark(v) + '<span class="flecha">' + (abierto ? "⌄" : "›") + '</span></span>' +
       '<span class="ej-l2"><span>' + resumen + '</span><span class="circs">' + circs + '</span></span><span class="ej-l3 dim">' + info + '</span></button>';
     if (!abierto) return '<div class="ejer' + (listo ? " listo" : "") + '">' + cab + '</div>';
     /* Detalle (solo del ejercicio abierto) */
-    const series = deHoy.length ? '<div class="series">' + deHoy.map((s, n) => '<span class="serie' + (s.pr ? " pr" : "") + '">Serie ' + (n + 1) + ': <b>' + s.kg + ' kg × ' + s.rep + '</b>' + (s.pr ? " ★" : "") +
+    const series = deHoy.length ? '<div class="series">' + deHoy.map((s, n) => '<span class="serie' + (s.pr ? " pr" : "") + '">Serie ' + (n + 1) + ': <b>' + s.kg + ' kg × ' + s.rep + xTxt(e, s.x) + '</b>' + (s.pr ? " ★" : "") +
       '<button onclick="borrarSerie(' + e.id + ',' + s.i + ')" aria-label="Borrar serie ' + (n + 1) + '">×</button></span>').join("") + '</div>' : "";
-    const chips = planes.length > 1 ? '<div class="elige" style="flex-wrap:wrap">' + planes.map((q, i) => '<button class="btn sec' + (q === p ? " on" : "") + '" style="width:auto;margin:6px 6px 0 0;padding:6px 10px;font-size:15px" onclick="elegirPlan(' + e.id + ',' + i + ')">' + nomPlan(q, i) + ' · ' + resumenPlan(q) + '</button>').join("") + '</div>' : "";
-    const plan = p ? '<div class="plan">' + chips + '<div class="fila"><b>' + nomPlan(p, idx) + ': ' + resumenPlan(p) + '</b><span class="dim">' + hechasP + '/' + p.items.length + ' hechas</span></div>' +
+    const chips = planes.length > 1 ? '<div class="elige" style="flex-wrap:wrap">' + planes.map((q, i) => '<button class="btn sec' + (q === p ? " on" : "") + '" style="width:auto;margin:6px 6px 0 0;padding:6px 10px;font-size:15px" onclick="elegirPlan(' + e.id + ',' + i + ')">' + nomPlan(q, i) + ' · ' + resumenPlan(q, e) + '</button>').join("") + '</div>' : "";
+    const plan = p ? '<div class="plan">' + chips + '<div class="fila"><b>' + nomPlan(p, idx) + ': ' + resumenPlan(p, e) + '</b><span class="dim">' + hechasP + '/' + p.items.length + ' hechas</span></div>' +
       p.items.map((x, i) => { const ok = vivo && x.ok;
-        return ok ? '<div class="fila pl hecha"><span>Serie ' + (i + 1) + '</span><span class="dim">' + x.kg + ' kg × ' + x.rep + '</span><span class="xp">✓</span></div>'
-          : '<div class="fila pl"><span>Serie ' + (i + 1) + '</span><input id="pk' + e.id + '_' + i + '" inputmode="decimal" aria-label="Peso de la serie ' + (i + 1) + '" value="' + x.kg + '"><input id="pr' + e.id + '_' + i + '" inputmode="numeric" aria-label="Repeticiones de la serie ' + (i + 1) + '" value="' + x.rep + '">' +
-            '<button class="btn" style="width:auto;margin:0;padding:8px 14px" onclick="hacerSeriePlan(' + e.id + ',' + i + ')" aria-label="Hacer serie ' + (i + 1) + '">✓</button></div>'; }).join("") +
+        const sub = !ok && x.x ? x.x.map((y, q) => '<div class="fila pl sub"><span class="dim">+ ' + esc((e.partes || [])[q] || "") + '</span><input id="qk' + e.id + '_' + i + '_' + q + '" inputmode="decimal" placeholder="kg" aria-label="Peso de ' + esc((e.partes || [])[q] || "") + ' en la serie ' + (i + 1) + '" value="' + (y.kg || "") + '"><input id="qr' + e.id + '_' + i + '_' + q + '" inputmode="numeric" placeholder="reps" aria-label="Repeticiones de ' + esc((e.partes || [])[q] || "") + ' en la serie ' + (i + 1) + '" value="' + y.rep + '"><span class="esp"></span></div>').join("") : "";
+        return ok ? '<div class="fila pl hecha"><span>Serie ' + (i + 1) + '</span><span class="dim">' + x.kg + ' kg × ' + x.rep + xTxt(e, x.x) + '</span><span class="xp">✓</span></div>'
+          : '<div class="pl2"><div class="fila pl"><span>Serie ' + (i + 1) + '</span><input id="pk' + e.id + '_' + i + '" inputmode="decimal" aria-label="Peso de la serie ' + (i + 1) + '" value="' + x.kg + '"><input id="pr' + e.id + '_' + i + '" inputmode="numeric" aria-label="Repeticiones de la serie ' + (i + 1) + '" value="' + x.rep + '">' +
+            '<button class="btn" style="width:auto;margin:0;padding:8px 14px" onclick="hacerSeriePlan(' + e.id + ',' + i + ')" aria-label="Hacer serie ' + (i + 1) + '">✓</button></div>' + sub + '</div>'; }).join("") +
       '<button class="btn sec" onclick="quitarPlan(' + e.id + ')">Quitar este plan</button></div>' : "";
     const planForm = planAbierto.has(e.id) ? '<div class="plan"><div class="dim">Por ejemplo: 3 series × 4 repeticiones con 100 kg. Después podrás ajustar cada serie.</div>' +
       '<input id="pN' + e.id + '" placeholder="Nombre (opcional): Lunes, Día A…" maxlength="20" aria-label="Nombre del plan">' +
       '<div class="fila"><input id="pS' + e.id + '" inputmode="numeric" placeholder="series" aria-label="Número de series"><input id="pR' + e.id + '" inputmode="numeric" placeholder="reps" aria-label="Repeticiones por serie"><input id="pK' + e.id + '" inputmode="decimal" placeholder="kg" aria-label="Peso en kg"></div>' +
+      (e.partes || []).map((q, j) => '<div class="dim" style="margin-top:8px">+ ' + esc(q) + ' (justo después, en cada serie)</div><div class="fila"><input id="pXr' + e.id + '_' + j + '" inputmode="numeric" placeholder="reps" aria-label="Repeticiones de ' + esc(q) + '"><input id="pXk' + e.id + '_' + j + '" inputmode="decimal" placeholder="kg (opc.)" aria-label="Peso de ' + esc(q) + '"></div>').join("") +
       '<button class="btn" onclick="crearPlan(' + e.id + ')">Crear plan</button></div>' : "";
     const opciones = [[0, "Sin carpeta"], ...E.carpetas.map(x => [x.id, x.nombre])];
     const mover = E.carpetas.length ? '<select class="mover" aria-label="Mover a otra carpeta" onchange="moverEjercicio(' + e.id + ',this.value)">' +
       opciones.map(([id, n]) => '<option value="' + id + '"' + (id === (e.carpeta || 0) ? " selected" : "") + '>' + esc(n) + '</option>').join("") + '</select>' : "";
     return '<div class="ejer abierto' + (listo ? " listo" : "") + '">' + cab + '<div class="ej-cuerpo">' +
       '<div class="fila"><span class="dim">Récord: ' + rec + ' kg</span>' + mover + '<button class="del" onclick="borrarEjercicio(' + e.id + ')" aria-label="Borrar ejercicio">×</button></div>' + series + plan + planForm +
-      '<div class="fila" style="margin-top:8px"><input id="kg' + e.id + '" inputmode="decimal" placeholder="kg" aria-label="Peso en kg" value="' + (ult ? ult.kg : "") + '"><input id="rep' + e.id + '" inputmode="numeric" placeholder="reps" aria-label="Repeticiones" value="' + (ult ? ult.rep : "") + '">' +
-      '<button class="btn" style="width:auto;margin:0;padding:10px 16px" onclick="registrar(' + e.id + ')">+ Serie ' + (deHoy.length + 1) + '</button></div>' +
+      (e.partes ? '<div class="dim" style="margin-top:8px">' + esc(e.nombre) + '</div>' : '') +
+      '<div class="fila" style="margin-top:' + (e.partes ? 4 : 8) + 'px"><input id="kg' + e.id + '" inputmode="decimal" placeholder="kg" aria-label="Peso en kg" value="' + (ult ? ult.kg : "") + '"><input id="rep' + e.id + '" inputmode="numeric" placeholder="reps" aria-label="Repeticiones" value="' + (ult ? ult.rep : "") + '">' +
+      (e.partes ? '</div>' + e.partes.map((q, j) => '<div class="dim" style="margin-top:8px">+ ' + esc(q) + '</div><div class="fila" style="margin-top:4px"><input id="xk' + e.id + '_' + j + '" inputmode="decimal" placeholder="kg (opc.)" aria-label="Peso de ' + esc(q) + '" value="' + (ult && ult.x && ult.x[j] && ult.x[j].kg ? ult.x[j].kg : "") + '"><input id="xr' + e.id + '_' + j + '" inputmode="numeric" placeholder="reps" aria-label="Repeticiones de ' + esc(q) + '" value="' + (ult && ult.x && ult.x[j] ? ult.x[j].rep : "") + '"></div>').join("") +
+        '<button class="btn" style="margin-top:10px" onclick="registrar(' + e.id + ')">+ Serie ' + (deHoy.length + 1) + '</button>' :
+        '<button class="btn" style="width:auto;margin:0;padding:10px 16px" onclick="registrar(' + e.id + ')">+ Serie ' + (deHoy.length + 1) + '</button></div>') +
       '<div class="btns"><button class="btn sec" onclick="verPlan(' + e.id + ')">' + (planAbierto.has(e.id) ? "Cancelar" : p ? "Nuevo plan" : "Planificar") + '</button>' +
       '<button class="btn sec" onclick="repetirUltimo(' + e.id + ')">Repetir último</button>' +
       '<button class="btn sec" onclick="verGrafica(' + e.id + ')">' + (abierta ? "Ocultar progreso" : "Ver progreso") + '</button></div>' +
@@ -1251,6 +1379,7 @@ const TUTO = [
     "<li>Los formularios de «Nueva carpeta» y «Nuevo ejercicio» se abren con el botón +.</li>" +
     "<li>Entra en una carpeta para añadir ejercicios. En cada ejercicio escribe los <b>kg</b> y las <b>repeticiones</b> y pulsa <b>+ Serie</b>. Cada serie se guarda por separado, así que puedes poner un peso distinto en cada una. Si te equivocas, bórrala con ×. Para borrar un ejercicio entero hay que pulsar × dos veces.</li>" +
     "<li><b>Planificar</b>: pon el ejercicio con sus series, repeticiones y kg (por ejemplo 3 × 4 con 100 kg). Se divide en series: ajusta el peso o las repeticiones de cada una y márcala con ✓ cuando la hagas. Puedes guardar varios planes por ejercicio (por ejemplo uno para cada día, con su nombre: Lunes, Día A…) con «Nuevo plan» y elegir cuál usar hoy. «Repetir último» crea un plan con tu último entrenamiento. Cada plan se queda guardado y cada día vuelve a empezar.</li>" +
+    "<li><b>Combinados</b> (para atletas): en «Nuevo ejercicio» puedes añadir una segunda (y tercera) parte que se hace justo después en cada serie, por ejemplo <b>Media sentadilla explosiva + Salto al cajón</b>. Cada serie guarda los kg y las repeticiones de cada parte (en las que van con tu peso corporal deja el kg vacío). También funcionan con «Planificar» y «Repetir último». Los récords, el volumen y la gráfica se calculan con la primera parte.</li>" +
     "<li>Pulsa <b>Ver progreso</b> para ver una gráfica de barras con tu peso máximo o tu volumen de cada día, y tus últimas sesiones.</li>" +
     "<li>Si superas tu récord de días anteriores ganas +" + PR_XP + " XP y Fuerza +1 (una vez al día por ejercicio y máximo " + PR_MAX_DIA + " al día). Un día solo cuenta como entrenado con " + SERIES_DIA_MIN + " series o más.</li>" +
     "<li>Usa el desplegable de cada ejercicio para <b>moverlo</b> a otra carpeta. Si borras una carpeta, sus ejercicios pasan a «Sin carpeta» y no pierdes nada.</li>" +
