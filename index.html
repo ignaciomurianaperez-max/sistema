@@ -263,6 +263,40 @@ button.logro.on{color:var(--glow)}button.logro.eq{background:var(--line);color:#
 .sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0 8px}
 .sgrid>div{border:1px solid color-mix(in srgb,var(--line) 55%,transparent);border-radius:4px;padding:9px 2px;text-align:center;background:color-mix(in srgb,var(--bg) 35%,transparent)}
 .sgrid b{display:block;font-size:24px;line-height:1.1;color:var(--glow)}.sgrid span{font-size:11.5px;letter-spacing:.7px;text-transform:uppercase;color:var(--dim)}
+
+/* ============ v24: Estadísticas como símbolo + pantallas alternas del Sistema ============ */
+button.menu{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--text);cursor:pointer;padding:12px 15px}
+button.menu .ico{width:36px;height:36px;flex:none;color:var(--glow);filter:drop-shadow(0 0 7px color-mix(in srgb,var(--glow) 65%,transparent))}
+button.menu .mt{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+button.menu .mt b{font-size:17px;letter-spacing:2.4px;text-transform:uppercase}
+button.menu .mt small{font-size:14px;color:var(--dim)}
+button.menu .chev{font-size:28px;line-height:1;color:var(--glow);opacity:.8}
+.bdg{min-width:32px;height:28px;padding:0 8px;border-radius:14px;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;color:#fff;background:var(--line);box-shadow:0 0 12px var(--glow)}
+body:not([data-anim="off"]) .bdg{animation:bdgPulso 1.8s ease-in-out infinite}
+@keyframes bdgPulso{50%{box-shadow:0 0 20px var(--glow),0 0 4px var(--glow)}}
+button.menu:active{transform:scale(.99)}
+.sysScreen{position:fixed;inset:0;z-index:8;display:none}.sysScreen.on{display:block}.sysScreen.centro.on{display:flex;align-items:center;justify-content:center;padding:20px}
+.sysBack{position:absolute;inset:0;background:#050914cc}
+.sysPanel{position:absolute;top:0;right:0;bottom:0;width:min(100%,460px);overflow-y:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top,0px) + 14px) 16px 30px;border-left:1px solid color-mix(in srgb,var(--line) 70%,transparent);
+  background:linear-gradient(158deg,color-mix(in srgb,var(--brillo) 9%,transparent),transparent 34%),color-mix(in srgb,var(--panel) 95%,transparent);box-shadow:-14px 0 44px #0009,inset 1px 0 0 color-mix(in srgb,var(--glow) 35%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px)}
+.sysTop{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:6px}.sysTop h2{margin:0}
+.sysX{width:40px;height:40px;flex:none;border-radius:6px;border:1px solid color-mix(in srgb,var(--line) 70%,transparent);background:color-mix(in srgb,var(--bg) 40%,transparent);color:var(--glow);font:inherit;font-size:18px;cursor:pointer}
+.sysBox{position:relative;width:100%;max-width:420px;margin:0;text-align:left;max-height:calc(100vh - 40px);overflow-y:auto;background:linear-gradient(158deg,color-mix(in srgb,var(--brillo) 10%,transparent),transparent 36%),color-mix(in srgb,var(--panel) 94%,transparent)}
+.sysBox h2{justify-content:center}.sysBox h2::after{display:none}
+.infoVal{display:flex;align-items:baseline;gap:8px;justify-content:center;margin:2px 0 8px}.infoVal b{font-size:56px;line-height:1;color:var(--glow);text-shadow:0 0 18px color-mix(in srgb,var(--glow) 60%,transparent)}.infoVal span{color:var(--dim);text-transform:uppercase;letter-spacing:2px;font-size:13px}
+/* animaciones: el panel entra por el lateral; la ventana de información se abre como un holograma (línea que se ensancha y luego se despliega) */
+@keyframes panelIn{from{transform:translateX(100%)}to{transform:none}}
+@keyframes panelOut{to{transform:translateX(100%)}}
+@keyframes velo{from{opacity:0}to{opacity:1}}
+@keyframes holo{0%{opacity:0;transform:scale(.15,.015)}35%{opacity:1;transform:scale(1,.02)}100%{opacity:1;transform:scale(1,1)}}
+@keyframes holoOut{to{opacity:0;transform:scale(.92,.02)}}
+body:not([data-anim="off"]) #panelStats.on .sysPanel{animation:panelIn .3s cubic-bezier(.2,.8,.2,1)}
+body:not([data-anim="off"]) #panelStats.sale .sysPanel{animation:panelOut .22s ease-in forwards}
+body:not([data-anim="off"]) .sysScreen.on .sysBack{animation:velo .25s ease-out}
+body:not([data-anim="off"]) .sysScreen.sale .sysBack{animation:velo .22s ease-in reverse forwards}
+body:not([data-anim="off"]) #panelInfo.on .sysBox{animation:holo .42s cubic-bezier(.2,.8,.2,1)}
+body:not([data-anim="off"]) #panelInfo.sale .sysBox{animation:holoOut .2s ease-in forwards}
+@media (prefers-reduced-motion:reduce){#panelStats .sysPanel,#panelInfo .sysBox,.sysBack,.bdg{animation:none!important}}
 </style>
 </head>
 <body>
@@ -277,6 +311,20 @@ button.logro.on{color:var(--glow)}button.logro.eq{background:var(--line);color:#
   <div class="dim" id="inCuenta" style="min-height:1.3em"></div>
 </div>
 <div id="aviso"></div>
+<div class="sysScreen" id="panelStats" role="dialog" aria-modal="true" aria-label="Estadísticas">
+  <div class="sysBack" onclick="cerrarPanel('panelStats')"></div>
+  <div class="sysPanel">
+    <div class="sysTop"><h2>[Estadísticas]</h2><button class="sysX" data-foco onclick="cerrarPanel('panelStats')" aria-label="Cerrar estadísticas">✕</button></div>
+    <p class="dim" id="puntos"></p>
+    <div id="radar"></div>
+    <div id="stats"></div>
+    <p class="dim" style="font-size:14px;margin-top:10px">Toca la «i» de una estadística para ver qué la hace subir.</p>
+  </div>
+</div>
+<div class="sysScreen centro" id="panelInfo" role="dialog" aria-modal="true" aria-label="Información de la estadística">
+  <div class="sysBack" onclick="cerrarPanel('panelInfo')"></div>
+  <div class="win sysBox"><h2 id="infoTit"></h2><div id="infoCuerpo"></div><button class="btn" data-foco onclick="cerrarPanel('panelInfo')">Cerrar</button></div>
+</div>
 <div id="semana"><div class="win"><h2 id="seTit"></h2><div id="seCuerpo"></div><button class="btn" onclick="cerrarSemana()">Continuar</button></div></div>
 <div id="nivelup"><div class="onda"></div><div class="onda d2"></div><div class="win"><h2>[Sistema] Has subido de nivel</h2><div id="nuEvo" style="display:flex;justify-content:center;align-items:center;gap:8px"></div><b id="nuNivel"></b><p id="nuRango" class="dim"></p><button class="btn" onclick="cerrarNivel()">Continuar</button></div></div>
 <div id="penal"><div class="win"><h2>[Zona de penalización]</h2><p id="penTxt"></p><button class="btn" onclick="$('penal').classList.remove('on')">Entendido</button></div></div>
@@ -306,7 +354,11 @@ button.logro.on{color:var(--glow)}button.logro.eq{background:var(--line);color:#
       <div class="dim" id="enTxt"></div>
     </div>
     <div class="win hero"><svg class="rincon2" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="gF3" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".55" stop-color="#050914"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></linearGradient><linearGradient id="gL3" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".55" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></linearGradient></defs><g fill="url(#gF3)" stroke="url(#gL3)" stroke-width="1.5" stroke-linejoin="round"><path d="M24 200 L40 158 L78 134 L122 134 L162 158 L178 200Z"/><path d="M78 100 L122 100 L128 132 L100 146 L72 132Z"/><path d="M62 94 L82 50 Q92 26 116 10 L126 16 Q110 30 114 48 L138 94 L170 104 L100 112 L30 104Z"/></g><ellipse cx="89" cy="122" rx="5" ry="5.5" filter="url(#fOj)" style="fill:var(--ojo)"/><ellipse cx="111" cy="122" rx="5" ry="5.5" filter="url(#fOj)" style="fill:var(--ojo)"/><path d="M82 117 Q80 114 77 114 M118 117 Q120 114 123 114" fill="none" style="stroke:var(--ojo)" stroke-width="1.6" stroke-linecap="round"/><path d="M32 60 L48 200" fill="none" style="stroke:var(--glow)" stroke-opacity=".85" stroke-width="3" stroke-linecap="round"/><circle cx="30" cy="50" r="9" filter="url(#fOj)" style="fill:var(--ojo)" fill-opacity=".7"/></svg><svg class="rincon" viewBox="0 0 200 200" aria-hidden="true"><defs><linearGradient id="gF2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".55" stop-color="#050914"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></linearGradient><linearGradient id="gL2" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".55" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></linearGradient></defs><g fill="url(#gF2)" stroke="url(#gL2)" stroke-width="1.5" stroke-linejoin="round"><path d="M8 200 L16 146 L50 114 L82 102 L118 102 L150 114 L184 146 L192 200Z"/><path d="M100 6 L132 28 L142 68 L132 104 L100 120 L68 104 L58 68 L68 28Z"/></g><path d="M70 62 Q100 44 130 62 L126 98 Q100 114 74 98Z" fill="#02050c" stroke="none"/><path d="M70 62 Q100 44 130 62" fill="none" style="stroke:var(--glow)" stroke-opacity=".6" stroke-width="1.5"/><path d="M74 67 L94 76 L92 82 L72 73Z M126 67 L106 76 L108 82 L128 73Z" filter="url(#fOj)" style="fill:var(--ojo)"/></svg><h2>[Personaje]</h2><div id="avatar"></div><div class="dim" id="fase"></div><div class="elige" id="elige"></div></div>
-    <div class="win"><h2>[Estadísticas]</h2><p class="dim" id="puntos"></p><div id="stats"></div></div>
+    <button class="win menu" id="btnStats" onclick="abrirPanel('panelStats')" aria-haspopup="dialog">
+      <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.6 20.9 9 17.5 19.6H6.5L3.1 9Z"/><path d="M12 7.2 16.6 10.5 14.9 15.8H9.1L7.4 10.5Z" opacity=".6"/><path d="M12 2.6V12M20.9 9 12 12M17.5 19.6 12 12M6.5 19.6 12 12M3.1 9 12 12" opacity=".35"/></svg>
+      <span class="mt"><b>Estadísticas</b><small id="statsResumen"></small></span>
+      <span class="bdg" id="statsBadge"></span><span class="chev" aria-hidden="true">›</span>
+    </button>
     <div class="win" id="winLogros"><h2>[Logros]</h2><div class="dim" id="lgCont"></div>
       <div id="lgProx"></div>
       <div class="logros" id="lgOn"></div><div class="dim" id="lgAyuda" style="font-size:14px;margin-top:6px">Toca un logro desbloqueado para equipar su título.</div>
@@ -483,8 +535,38 @@ const LOGROS = [
   ["s10", "Equilibrado", "Lleva todas las estadísticas a 10", "Equilibrado", () => Math.min(...STATS.map(k => E.stats[k])), 10],
   ["s25", "Polímata", "Lleva todas las estadísticas a 25", "Polímata", () => Math.min(...STATS.map(k => E.stats[k])), 25]
 ];
-let statAbierta = "";
-function verGuia(s) { statAbierta = statAbierta === s ? "" : s; pintar(); }
+/* Pantallas alternas: el panel de Estadísticas entra desde el lateral y la ventana de información se abre como un holograma */
+function abrirPanel(id) {
+  const p = $(id); clearTimeout(p._t); p.classList.remove("sale"); p.classList.add("on"); vib(8);
+  const f = p.querySelector("[data-foco]"); if (f) f.focus({ preventScroll: true });
+}
+function cerrarPanel(id) {
+  const p = $(id); if (!p.classList.contains("on")) return;
+  if (!E.anim) { p.classList.remove("on", "sale"); return; }
+  p.classList.add("sale"); clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove("on", "sale"), 220);
+}
+document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarPanel($("panelInfo").classList.contains("on") ? "panelInfo" : "panelStats"); });
+function verGuia(s) {
+  const g = GUIA[s];
+  $("infoTit").textContent = "[Info] " + s;
+  $("infoCuerpo").innerHTML = '<div class="infoVal"><b>' + E.stats[s] + '</b><span>puntos</span></div><p>' + g.que + '</p><div class="dim">Misiones que la suben (ejemplos)</div><ul>' +
+    g.ej.map(e => '<li>' + e[0] + ' <span class="dim">(' + DIF_NOMBRE[e[1]] + ')</span></li>').join("") + '</ul>' +
+    '<div class="dim" style="margin-bottom:10px">Ahora tienes ' + (n => n + (n === 1 ? ' misión' : ' misiones'))(E.misiones.filter(m => m.stat === s).length) + ' de ' + s + '.</div>';
+  abrirPanel("panelInfo");
+}
+/* Radar de estadísticas (pentágono) */
+function radar() {
+  const n = STATS.length, mx = Math.max(10, Math.ceil(Math.max(...STATS.map(k => E.stats[k])) / 10) * 10), R = 80, c = 100;
+  const pt = (i, f) => { const a = -Math.PI / 2 + i * 2 * Math.PI / n; return [Math.round((c + R * f * Math.cos(a)) * 10) / 10, Math.round((c + R * f * Math.sin(a)) * 10) / 10]; };
+  const poli = f => STATS.map((_, i) => pt(i, f).join(",")).join(" ");
+  const val = STATS.map((k, i) => pt(i, E.stats[k] / mx).join(",")).join(" ");
+  return '<svg viewBox="-44 -4 288 212" role="img" aria-label="Radar de estadísticas" style="width:100%;max-width:340px;display:block;margin:6px auto 10px;overflow:visible">' +
+    [1 / 3, 2 / 3, 1].map(f => '<polygon points="' + poli(f) + '" fill="none" style="stroke:var(--line)" stroke-width=".8" opacity="' + (f === 1 ? .9 : .5) + '"/>').join("") +
+    STATS.map((_, i) => '<line x1="' + c + '" y1="' + c + '" x2="' + pt(i, 1)[0] + '" y2="' + pt(i, 1)[1] + '" style="stroke:var(--line)" stroke-width=".6" opacity=".5"/>').join("") +
+    '<polygon points="' + val + '" style="fill:var(--glow);stroke:var(--glow)" fill-opacity=".22" stroke-width="1.6" stroke-linejoin="round"/>' +
+    STATS.map((k, i) => { const q = pt(i, E.stats[k] / mx), l = pt(i, 1.2), ancla = l[0] < c - 6 ? "end" : l[0] > c + 6 ? "start" : "middle";
+      return '<circle cx="' + q[0] + '" cy="' + q[1] + '" r="2.6" style="fill:var(--glow)"/><text x="' + l[0] + '" y="' + (l[1] + 3) + '" text-anchor="' + ancla + '" font-size="9.5" style="fill:var(--text)" letter-spacing=".5">' + k + ' ' + E.stats[k] + '</text>'; }).join("") + '</svg>';
+}
 
 /* ============ 2. GUARDADO (aislado: aquí se cambiará por Firebase) ============ */
 const Almacen = {
@@ -1108,12 +1190,12 @@ function pintar() {
   $("fase").textContent = "Evolución " + (fase + 1) + " de 7 · " + (sig ? "la siguiente llega en el nivel " + sig[0] : "evolución máxima");
   $("elige").innerHTML = PERSONAJES.map((n, i) => '<button class="btn sec' + (i === E.personaje ? ' on' : '') + '" onclick="elegir(' + i + ')">' + n + '</button>').join("");
   $("puntos").textContent = E.puntos > 0 ? "Tienes " + E.puntos + " puntos por repartir" : "Gana puntos con la misión diaria (+" + PUNTOS_DIARIA + ") y al subir de nivel (+" + PUNTOS_NIVEL + ")";
-  $("stats").innerHTML = STATS.map(s => {
-    const g = GUIA[s], abierta = statAbierta === s;
-    return '<div class="stat"><span>' + s + '<button class="inf' + (abierta ? " on" : "") + '" onclick="verGuia(\'' + s + '\')" aria-label="Información de ' + s + '" aria-expanded="' + abierta + '">i</button></span><b>' + E.stats[s] + '</b>' +
-      (E.puntos > 0 ? '<button class="pt" onclick="repartir(\'' + s + '\')" aria-label="Subir ' + s + '">+</button>' : '') +
-      (abierta ? '<div class="guia">' + g.que + '<ul>' + g.ej.map(e => '<li>' + e[0] + ' <span class="dim">(' + DIF_NOMBRE[e[1]] + ')</span></li>').join("") + '</ul></div>' : '') + '</div>';
-  }).join("");
+  $("radar").innerHTML = radar();
+  $("stats").innerHTML = STATS.map(s =>
+    '<div class="stat"><span>' + s + '<button class="inf" onclick="verGuia(\'' + s + '\')" aria-label="Información de ' + s + '">i</button></span><b>' + E.stats[s] + '</b>' +
+    (E.puntos > 0 ? '<button class="pt" onclick="repartir(\'' + s + '\')" aria-label="Subir ' + s + '">+</button>' : '') + '</div>').join("");
+  $("statsResumen").textContent = E.puntos > 0 ? E.puntos + (E.puntos === 1 ? " punto por repartir" : " puntos por repartir") : "Poder total: " + STATS.reduce((a, k) => a + E.stats[k], 0);
+  $("statsBadge").textContent = E.puntos > 0 ? "+" + E.puntos : ""; $("statsBadge").style.display = E.puntos > 0 ? "" : "none";
   const hoyL = misionesHoy(), futuras = E.misiones.filter(m => m.desde && m.desde > hoy());
   $("lista").innerHTML = hoyL.map(m =>
     '<div class="mision' + (m.hecha ? " hecha" : "") + '">' +
@@ -1648,7 +1730,7 @@ const TUTO = [
   ["Pestaña Estado",
     "<ul><li><b>Nivel y rango</b>: tu nivel, la barra de XP y la racha de días cumpliendo. El rango va de E a S y, más allá, S+: la Deidad de las sombras.</li>" +
     "<li><b>Personaje</b>: elige entre Cazador, Hechicera o Sombra. Evoluciona al subir de rango y la interfaz cambia de azul a violeta y a dorado.</li>" +
-    "<li><b>Estadísticas</b>: Fuerza, Estabilidad, Vitalidad, Inteligencia y Disciplina. Al subir de nivel todas suben +" + BONO_NIVEL + " y ganas " + PUNTOS_NIVEL + " puntos para repartir con el botón +.</li>" +
+    "<li><b>Estadísticas</b>: pulsa el símbolo para abrir su pantalla, con un radar y las cinco: Fuerza, Estabilidad, Vitalidad, Inteligencia y Disciplina. Al subir de nivel todas suben +" + BONO_NIVEL + " y ganas " + PUNTOS_NIVEL + " puntos para repartir con el botón +.</li>" +
     "<li><b>Energía</b>: cada misión te gasta energía (fácil " + COSTE_ENERGIA["fácil"] + ", media " + COSTE_ENERGIA.media + ", difícil " + COSTE_ENERGIA["difícil"] + ", épica " + COSTE_ENERGIA["épica"] + ") y fallar una te quita " + ENERGIA_PENAL + ". Si llega a 0 quedas agotado y ganas la mitad de XP. La misión diaria la recupera por completo, y tu máximo sube con la Vitalidad.</li>" +
     "<li><b>Logros</b>: cada uno da un título que puedes equipar (tócalo) y sale sobre tu nombre. Verás tu progreso hacia los siguientes.</li>" +
     "<li><b>Registro</b>: tus totales y el <b>informe semanal</b>: cada lunes sale el resumen de la semana con una nota de S a E.</li></ul>"],
