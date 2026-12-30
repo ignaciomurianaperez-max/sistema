@@ -231,7 +231,7 @@ nav button.on::before{content:"";position:absolute;top:0;left:22%;right:22%;heig
 @keyframes chkPop{0%{box-shadow:0 0 0 0 var(--glow);transform:scale(1)}35%{transform:scale(1.22)}100%{box-shadow:0 0 0 14px transparent;transform:scale(1)}}
 @keyframes onda{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(20)}}
 @keyframes nuNum{0%{opacity:0;transform:scale(.3)}60%{opacity:1;transform:scale(1.25)}100%{transform:scale(1)}}
-body:not([data-anim="off"]) .pant.on>.win,body:not([data-anim="off"]) #gLista>.win,body:not([data-anim="off"]) #gDentro>.win{animation:holo .46s cubic-bezier(.2,.8,.2,1) backwards}      /* las pestañas se abren como el holograma de la «i» */
+body:not([data-anim="off"]) .pant.on>.win,body:not([data-anim="off"]) #gLista>.win,body:not([data-anim="off"]) #gDentro>.win{animation:holoTab .46s cubic-bezier(.2,.8,.2,1) backwards}      /* las pestañas se abren como el holograma de la «i» */
 body:not([data-anim="off"]) .pant.on>.win:nth-child(2),body:not([data-anim="off"]) #gLista>.win:nth-child(2),body:not([data-anim="off"]) #gDentro>.win:nth-child(2){animation-delay:0.05s}
 body:not([data-anim="off"]) .pant.on>.win:nth-child(3),body:not([data-anim="off"]) #gLista>.win:nth-child(3),body:not([data-anim="off"]) #gDentro>.win:nth-child(3){animation-delay:0.1s}
 body:not([data-anim="off"]) .pant.on>.win:nth-child(4),body:not([data-anim="off"]) #gLista>.win:nth-child(4),body:not([data-anim="off"]) #gDentro>.win:nth-child(4){animation-delay:0.15s}
@@ -288,6 +288,8 @@ button.menu:active{transform:scale(.99)}
 @keyframes panelIn{from{transform:translateX(100%)}to{transform:none}}
 @keyframes panelOut{to{transform:translateX(100%)}}
 @keyframes velo{from{opacity:0}to{opacity:1}}
+/* Apertura de pestañas: revelado con recorte (línea que se ensancha y se abre). No escala el contenido, así que los dibujos con brillo (ojos, siluetas) no se emborronan */
+@keyframes holoTab{0%{opacity:0;clip-path:inset(50% 38% 50% 38% round 6px)}35%{opacity:1;clip-path:inset(49.5% -40px 49.5% -40px round 6px)}100%{opacity:1;clip-path:inset(-40px -40px -40px -40px round 6px)}}
 @keyframes holo{0%{opacity:0;transform:scale(.15,.015)}35%{opacity:1;transform:scale(1,.02)}100%{opacity:1;transform:scale(1,1)}}
 @keyframes holoOut{to{opacity:0;transform:scale(.92,.02)}}
 body:not([data-anim="off"]) #panelStats.on .sysPanel{animation:panelIn .3s cubic-bezier(.2,.8,.2,1)}
