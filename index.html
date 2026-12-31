@@ -303,7 +303,31 @@ body:not([data-anim="off"]) .sysScreen.on .sysBack{animation:velo .25s ease-out}
 body:not([data-anim="off"]) .sysScreen.sale .sysBack{animation:velo .22s ease-in reverse forwards}
 body:not([data-anim="off"]) #panelInfo.on .sysBox{animation:holo .42s cubic-bezier(.2,.8,.2,1)}
 body:not([data-anim="off"]) #panelInfo.sale .sysBox{animation:holoOut .2s ease-in forwards}
-@media (prefers-reduced-motion:reduce){#panelStats .sysPanel,#panelInfo .sysBox,.sysBack,.bdg{animation:none!important}}
+body[data-modo="claro"] .sysBox{background:linear-gradient(158deg,#fff,transparent 40%),color-mix(in srgb,var(--panel) 98%,transparent)}      /* en claro las ventanas emergentes son opacas para que se lean */
+/* Temporizador del gimnasio */
+.gTimer{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--text);cursor:pointer}
+.gTimer svg{flex:none}.gTimer b{display:block;font-size:18px;letter-spacing:1px}.gTimer .flecha{margin-left:auto;color:var(--glow);font-size:26px}
+#panelTimer .sysBox,#panelPapelera .sysBox{text-align:center;padding:16px 18px 18px;max-height:calc(100dvh - 40px)}
+.tmModos{display:flex;gap:6px;margin:10px 0 4px}.tmModos .btn{margin:0;flex:1 1 auto;width:auto;min-width:0;padding:10px 2px;font-size:clamp(12px,3.7vw,15px);letter-spacing:0;min-height:44px}.tmModos .btn.on{background:var(--line);color:#fff}
+.tmAro{position:relative;width:min(230px,58vw,34dvh);min-width:150px;aspect-ratio:1;margin:12px auto 10px}.tmAro svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
+.tmAro div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tmAro b{font-size:clamp(42px,14vw,60px);line-height:1;font-variant-numeric:tabular-nums}.tmAro span{font-size:16px;letter-spacing:1px;color:var(--glow);font-weight:700}.tmAro small{color:var(--dim);font-size:15px;min-height:1.3em}
+.tmAro.trabajo{--glow:var(--ok)}
+.tmFila{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:5px 0;text-align:left}
+.tmPaso{display:flex;align-items:center;gap:6px}.tmPaso b{min-width:56px;text-align:center;font-size:20px;font-variant-numeric:tabular-nums}.tmPaso button{width:44px;height:44px;border-radius:6px;border:1px solid var(--line);background:color-mix(in srgb,var(--bg) 40%,transparent);color:var(--glow);font:inherit;font-weight:700;font-size:22px;line-height:1;cursor:pointer}
+.tmRap{display:flex;gap:6px;margin:4px 0 6px}.tmRap .btn{margin:0;padding:8px 0;font-size:16px;min-height:44px}.tmRap .btn.on{border-color:var(--glow);box-shadow:inset 0 0 12px color-mix(in srgb,var(--glow) 35%,transparent)}
+.tmBots{display:flex;gap:8px;margin-top:10px}.tmBots .btn{margin:0;min-height:48px}
+.tmAuto{display:flex;align-items:center;gap:12px;text-align:left;margin-top:12px;padding-top:12px;border-top:1px solid color-mix(in srgb,var(--line) 35%,transparent);cursor:pointer}.tmAuto input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--line)}
+#tmPill{position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);z-index:7;display:none;align-items:center;gap:10px;min-height:46px;padding:8px 16px;border-radius:24px;border:1px solid var(--glow);background:color-mix(in srgb,var(--panel) 92%,transparent);color:var(--text);font:700 20px "Rajdhani",system-ui,sans-serif;font-variant-numeric:tabular-nums;box-shadow:0 0 18px color-mix(in srgb,var(--glow) 45%,transparent);cursor:pointer}
+#tmPill.on{display:flex}#tmPill i{width:10px;height:10px;transform:rotate(45deg);background:var(--glow);flex:none}#tmPill.trabajo i{background:var(--ok)}#tmPill span{font-size:15px;color:var(--dim)}
+/* Papelera y «Deshacer» */
+#deshacer{position:fixed;left:12px;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 70px);max-width:456px;margin:0 auto;z-index:8;display:none;align-items:center;gap:12px;padding:10px 10px 10px 16px;border-radius:8px;border:1px solid var(--glow);background:var(--panel);box-shadow:0 0 18px color-mix(in srgb,var(--glow) 45%,transparent)}
+#deshacer.on{display:flex}#deshacer span{flex:1;overflow-wrap:anywhere}#deshacer .btn{width:auto;margin:0;padding:10px 16px;min-height:44px}
+body.conDeshacer #tmPill{bottom:calc(env(safe-area-inset-bottom,0px) + 142px)}
+.papel{display:flex;align-items:center;gap:12px;padding:10px 0;text-align:left;border-bottom:1px solid color-mix(in srgb,var(--line) 30%,transparent)}.papel>div{flex:1;min-width:0;overflow-wrap:anywhere}.papel .btn{width:auto;margin:0;padding:10px 14px;min-height:44px}
+body:not([data-anim="off"]) #panelTimer.on .sysBox,body:not([data-anim="off"]) #panelPapelera.on .sysBox{animation:holo .42s cubic-bezier(.2,.8,.2,1)}
+body:not([data-anim="off"]) #panelTimer.sale .sysBox,body:not([data-anim="off"]) #panelPapelera.sale .sysBox{animation:holoOut .2s ease-in forwards}
+@media (prefers-reduced-motion:reduce){#panelStats .sysPanel,#panelInfo .sysBox,#panelTimer .sysBox,#panelPapelera .sysBox,.sysBack,.bdg{animation:none!important}}
 </style>
 </head>
 <body>
@@ -343,6 +367,16 @@ body:not([data-anim="off"]) #panelInfo.sale .sysBox{animation:holoOut .2s ease-i
   <div class="sysBack" onclick="cerrarPanel('panelInfo')"></div>
   <div class="win sysBox"><h2 id="infoTit"></h2><div id="infoCuerpo"></div><button class="btn" data-foco onclick="cerrarPanel('panelInfo')">Cerrar</button></div>
 </div>
+<div class="sysScreen centro" id="panelTimer" role="dialog" aria-modal="true" aria-label="Temporizador">
+  <div class="sysBack" onclick="cerrarPanel('panelTimer')"></div>
+  <div class="win sysBox"><div class="sysTop"><h2>[Temporizador]</h2><button class="sysX" data-foco onclick="cerrarPanel('panelTimer')" aria-label="Cerrar temporizador">✕</button></div><div id="tmCuerpo"></div></div>
+</div>
+<div class="sysScreen centro" id="panelPapelera" role="dialog" aria-modal="true" aria-label="Papelera">
+  <div class="sysBack" onclick="cerrarPanel('panelPapelera')"></div>
+  <div class="win sysBox"><div class="sysTop"><h2>[Papelera]</h2><button class="sysX" data-foco onclick="cerrarPanel('panelPapelera')" aria-label="Cerrar papelera">✕</button></div><div id="paCuerpo"></div></div>
+</div>
+<button id="tmPill" onclick="abrirTimer()" aria-label="Abrir el temporizador"><i></i><b id="tmPillT"></b><span id="tmPillN"></span></button>
+<div id="deshacer" role="status"><span id="deTxt"></span><button class="btn" onclick="deshacer()">Deshacer</button></div>
 <div id="semana"><div class="win"><h2 id="seTit"></h2><div id="seCuerpo"></div><button class="btn" onclick="cerrarSemana()">Continuar</button></div></div>
 <div id="nivelup"><div class="onda"></div><div class="onda d2"></div><div class="win"><h2>[Sistema] Has subido de nivel</h2><div id="nuEvo" style="display:flex;justify-content:center;align-items:center;gap:8px"></div><b id="nuNivel"></b><p id="nuRango" class="dim"></p><button class="btn" onclick="cerrarNivel()">Continuar</button></div></div>
 <div id="penal"><div class="win"><h2>[Zona de penalización]</h2><p id="penTxt"></p><button class="btn" onclick="$('penal').classList.remove('on')">Entendido</button></div></div>
@@ -404,14 +438,17 @@ body:not([data-anim="off"]) #panelInfo.sale .sysBox{animation:holoOut .2s ease-i
         <div class="sub" id="fisFase" style="margin-top:6px"></div>
         <div class="barra"><i id="fisBarra"></i></div>
         <div class="dim" id="fisTxt"></div></div>
+      <button class="win gTimer" onclick="abrirTimer()" aria-haspopup="dialog"><svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="var(--glow)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="18" r="11"/><path d="M16 18V11M13 3h6M16 3v4M25 8l2 2"/></svg><span><b>TEMPORIZADOR</b><span class="dim">Descansos, plancha y cronómetro</span></span><span class="flecha">›</span></button>
       <div class="win"><h2>[Carpetas de entrenamiento]</h2><div id="carpetas"></div>
         <p class="dim" id="cVacio">Crea tu primera carpeta abajo: por ejemplo Pecho, Pierna o Día A.</p></div>
       <div class="win"><button class="btn" id="btnNC" onclick="alternarForm('c')">+ Nueva carpeta</button>
         <div id="fNC" style="display:none"><input id="cNombre" placeholder="Grupo muscular o rutina, por ejemplo: Pecho" maxlength="30">
-        <button class="btn" onclick="crearCarpeta()">Crear carpeta</button></div></div>
+        <button class="btn" onclick="crearCarpeta()">Crear carpeta</button></div>
+        <button class="btn sec" id="btnPapelera" onclick="abrirPapelera()" style="display:none"></button></div>
     </div>
     <div id="gDentro" style="display:none">
       <button class="volver" onclick="abrirCarpeta(null)">‹ Carpetas</button>
+      <button class="win gTimer" onclick="abrirTimer()" aria-haspopup="dialog"><svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="var(--glow)" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="16" cy="18" r="11"/><path d="M16 18V11M13 3h6M16 3v4M25 8l2 2"/></svg><span><b>TEMPORIZADOR</b><span class="dim">Descansos, plancha y cronómetro</span></span><span class="flecha">›</span></button>
       <div class="win"><h2 id="cTitulo"></h2><div class="dim" id="cResumen"></div><div id="gBuscarW" style="display:none"><input id="gBuscar" placeholder="Buscar ejercicio…" oninput="buscarEj(this.value)" aria-label="Buscar ejercicio"></div><div id="ejercicios"></div><p class="dim" id="gVacio">Añade tu primer ejercicio abajo.</p></div>
       <div class="win"><button class="btn" id="btnNE" onclick="alternarForm('e')">+ Nuevo ejercicio</button>
         <div id="fNE" style="display:none"><input id="gNombre" placeholder="Por ejemplo: press banca" maxlength="40">
@@ -424,7 +461,7 @@ body:not([data-anim="off"]) #panelInfo.sale .sysBox{animation:holoOut .2s ease-i
         <input id="cRenombrar" maxlength="30" placeholder="Nombre de la carpeta">
         <button class="btn sec" onclick="renombrarCarpeta()">Cambiar nombre</button>
         <button class="btn sec" id="btnBorrarC" onclick="borrarCarpeta()">Borrar carpeta</button>
-        <p class="dim">Al borrarla, sus ejercicios y récords no se pierden: pasan a «Sin carpeta».</p></div>
+        <p class="dim">Al borrarla, sus ejercicios y récords no se pierden: pasan a «Sin carpeta». Podrás restaurarla durante 30 días desde la papelera.</p></div>
     </div>
   </section>
 
@@ -502,6 +539,7 @@ const KG_MAX = 600, REPS_MAX = 100;                   // topes razonables al reg
 const PR_SUBIDA_MIN = 0.5, PR_SALTO_MAX = 1.25;       // un récord debe superar el anterior en 0,5 kg y no más de un 25 %
 const PR_MAX_DIA = 3, SERIES_DIA_MIN = 3;             // récords con XP por día y series mínimas para contar un día entrenado
 const PLAN_MAX_SERIES = 12, PLANES_MAX = 7, PARTES_MAX = 3;                           // series máximas de un plan de ejercicio
+const PAPELERA_DIAS = 30, PAPELERA_MAX = 30;          // cuánto tiempo y cuántas cosas guarda la papelera del gimnasio
 const NOMBRE_DIA = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
 const diariaHecha = () => E.diaria >= hoy();          // ya cobrada hoy (o en una fecha posterior si el reloj ha retrocedido)
 const multRacha = () => (RACHA_BONOS.find(r => E.racha >= r[0]) || [0, 1])[1];
@@ -563,7 +601,7 @@ function cerrarPanel(id) {
   if (!E.anim) { p.classList.remove("on", "sale"); return; }
   p.classList.add("sale"); clearTimeout(p._t); p._t = setTimeout(() => p.classList.remove("on", "sale"), 220);
 }
-document.addEventListener("keydown", e => { if (e.key === "Escape") cerrarPanel($("panelInfo").classList.contains("on") ? "panelInfo" : "panelStats"); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") ["panelInfo", "panelTimer", "panelPapelera", "panelStats"].some(id => $(id).classList.contains("on") && (cerrarPanel(id), true)); });
 function verGuia(s) {
   const g = GUIA[s];
   $("infoTit").textContent = "[Info] " + s;
@@ -707,9 +745,9 @@ function sanear() {
     let id = limitar(c.id, 1, 9e15, Date.now() + i); while (cu.has(id) || id === 0) id++; cu.add(id); return { id, nombre: txt(c.nombre, 40) || "Carpeta" };
   });
   const eu = new Set();
-  E.gym = (Array.isArray(E.gym) ? E.gym : []).filter(e => e && typeof e === "object").slice(0, 200).map((e, i) => {
+  const limpiarEj = (e, i) => {
     let id = limitar(e.id, 1, 9e15, Date.now() + i); while (eu.has(id)) id++; eu.add(id);
-    const carpeta = cu.has(Number(e.carpeta)) ? Number(e.carpeta) : 0;
+    const carpeta = limitar(e.carpeta, 0, 9e15, 0);
     const partes = (Array.isArray(e.partes) ? e.partes : []).map(q => txt(q, 40).trim()).filter(Boolean).slice(0, PARTES_MAX - 1);   // ejercicio combinado: partes que se hacen justo después de la principal
     const conX = (obj, x) => {                         // las partes extra de cada serie (kg opcional, reps obligatorias): solo valen si coinciden con las partes del ejercicio
       const l = (Array.isArray(x) ? x : []).slice(0, partes.length).map(y => ({ kg: Math.min(KG_MAX, Math.max(0, Math.round(Number(y && y.kg) * 10) / 10 || 0)), rep: limitar(y && y.rep, 1, REPS_MAX, 1) }));
@@ -724,6 +762,13 @@ function sanear() {
       kg: Math.min(KG_MAX, Math.max(0.5, Math.round(Number(x && x.kg) * 10) / 10 || 1)), rep: limitar(x && x.rep, 1, REPS_MAX, 1), ok: !!(x && x.ok) }, x && x.x)) }));
     if (planes.length) { o.planes = planes; o.sel = limitar(e.sel, 0, planes.length - 1, 0); }
     return o;
+  };
+  E.gym = (Array.isArray(E.gym) ? E.gym : []).filter(e => e && typeof e === "object").slice(0, 200).map(limpiarEj);
+  E.gym.forEach(e => { if (!cu.has(e.carpeta)) e.carpeta = 0; });
+  E.papelera = (Array.isArray(E.papelera) ? E.papelera : []).filter(q => q && (q.t === "e" || q.t === "c") && q.d && typeof q.d === "object").slice(-PAPELERA_MAX).map((q, i) => {      // lo borrado del gimnasio, para poder restaurarlo
+    const f = FECHA_RE.test(q.f) ? q.f : hoy();
+    return q.t === "e" ? { t: "e", f, d: limpiarEj(q.d, 300 + i) }
+      : { t: "c", f, d: { id: limitar(q.d.id, 1, 9e15, Date.now() + 600 + i), nombre: txt(q.d.nombre, 40) || "Carpeta" }, ej: (Array.isArray(q.ej) ? q.ej : []).map(Number).filter(x => x > 0).slice(0, 200) };
   });
   const lg = E.logros && typeof E.logros === "object" && !Array.isArray(E.logros) ? E.logros : null;           // logros: solo ids conocidos con fecha válida
   const lgNuevo = {}; LOGROS.forEach(l => { if (lg && FECHA_RE.test(lg[l[0]])) lgNuevo[l[0]] = lg[l[0]]; });
@@ -957,9 +1002,12 @@ function renombrarCarpeta() {
 function borrarCarpeta() {                            // doble pulsación para confirmar
   const b = $("btnBorrarC");
   if (!resetC) { resetC = true; b.textContent = "Pulsa otra vez para confirmar"; setTimeout(() => { resetC = false; b.textContent = "Borrar carpeta"; }, 4000); return; }
-  E.gym.forEach(e => { if (e.carpeta === gAbierta) e.carpeta = 0; });
-  E.carpetas = E.carpetas.filter(c => c.id !== gAbierta);
-  gAbierta = null; resetC = false; b.textContent = "Borrar carpeta"; guardar(); aviso("Carpeta borrada");
+  const c = E.carpetas.find(x => x.id === gAbierta); if (!c) return;
+  const ids = ejDe(c.id).map(e => e.id);
+  ejDe(c.id).forEach(e => e.carpeta = 0);
+  E.carpetas = E.carpetas.filter(x => x.id !== c.id);
+  gAbierta = null; resetC = false; b.textContent = "Borrar carpeta";
+  aPapelera({ t: "c", f: hoy(), d: { id: c.id, nombre: c.nombre }, ej: ids }); guardar();
 }
 function moverEjercicio(id, c) {
   const ej = E.gym.find(e => e.id === id); ej.carpeta = +c; guardar();
@@ -969,10 +1017,168 @@ function moverEjercicio(id, c) {
 function borrarEjercicio(id) {                        // doble pulsación para confirmar
   const ej = E.gym.find(e => e.id === id); if (!ej) return;
   if (borrandoEj !== id) { borrandoEj = id; setTimeout(() => { if (borrandoEj === id) borrandoEj = 0; }, 4000);
-    return aviso("[Sistema] Pulsa × otra vez para borrar «" + ej.nombre + "» con todos sus registros", 5000); }
+    return aviso("[Sistema] Pulsa × otra vez para borrar «" + ej.nombre + "»", 5000); }
   borrandoEj = 0; if (ejAbierto === id) ejAbierto = null;
-  E.gym = E.gym.filter(e => e.id !== id); guardar();
+  E.gym = E.gym.filter(e => e.id !== id);
+  aPapelera({ t: "e", f: hoy(), d: ej }); guardar();
 }
+/* Papelera: lo que borras del gimnasio se guarda PAPELERA_DIAS días. «Deshacer» sale justo al borrar; después se restaura desde la papelera */
+let deTimer = 0, deUltimo = null, vaciando = false;
+function purgarPapelera() { if (relojListo) { const lim = sumaDias(hoy(), -PAPELERA_DIAS); E.papelera = (E.papelera || []).filter(q => q.f > lim); } }
+function aPapelera(q) {
+  purgarPapelera();
+  E.papelera = [...(E.papelera || []), q].slice(-PAPELERA_MAX);
+  deUltimo = q; $("deTxt").textContent = (q.t === "c" ? "Carpeta «" : "Ejercicio «") + q.d.nombre + (q.t === "c" ? "» borrada" : "» borrado");
+  $("deshacer").classList.add("on"); document.body.classList.add("conDeshacer");
+  clearTimeout(deTimer); deTimer = setTimeout(quitarDeshacer, 8000);
+}
+function quitarDeshacer() { clearTimeout(deTimer); deUltimo = null; $("deshacer").classList.remove("on"); document.body.classList.remove("conDeshacer"); }
+function deshacer() {
+  const q = deUltimo; quitarDeshacer();
+  const i = q ? E.papelera.findIndex(x => x.t === q.t && x.d.id === q.d.id) : -1;
+  if (i >= 0) restaurar(i);
+}
+function restaurar(i) {
+  const q = E.papelera[i]; if (!q) return;
+  let donde = "";
+  if (q.t === "e") {
+    if (E.gym.length >= 200) return aviso("Ya tienes muchos ejercicios: borra alguno antes de restaurar otro");
+    const c = E.carpetas.find(x => x.id === q.d.carpeta); if (!c) q.d.carpeta = 0;
+    while (E.gym.some(e => e.id === q.d.id)) q.d.id++;
+    E.gym.push(q.d); donde = " en " + (c ? "«" + c.nombre + "»" : "«Sin carpeta»");
+  } else {
+    if (E.carpetas.length >= 60) return aviso("Ya tienes muchas carpetas: borra alguna antes de restaurar otra");
+    const vieja = q.d.id; while (E.carpetas.some(c => c.id === q.d.id)) q.d.id++;
+    E.carpetas.push(q.d);
+    E.gym.forEach(e => { if (!e.carpeta && q.ej.includes(e.id)) e.carpeta = q.d.id; });      // vuelven sus ejercicios, menos los que hayas movido a otra carpeta
+    E.papelera.forEach(x => { if (x.t === "e" && (x.d.carpeta === vieja || (!x.d.carpeta && q.ej.includes(x.d.id)))) x.d.carpeta = q.d.id; });
+  }
+  E.papelera = E.papelera.filter(x => x !== q);
+  if (deUltimo && deUltimo.d.id === q.d.id) quitarDeshacer();
+  guardar(); aviso("[Sistema] " + (q.t === "c" ? "Carpeta «" + q.d.nombre + "» restaurada" : "Ejercicio «" + q.d.nombre + "» restaurado" + donde));
+  if (!E.papelera.length) cerrarPanel("panelPapelera");
+}
+function vaciarPapelera() {                           // doble pulsación para confirmar
+  if (!vaciando) { vaciando = true; pintarPapelera(); setTimeout(() => { vaciando = false; pintarPapelera(); }, 4000); return; }
+  vaciando = false; E.papelera = []; quitarDeshacer(); guardar(); cerrarPanel("panelPapelera"); aviso("Papelera vaciada");
+}
+function abrirPapelera() { purgarPapelera(); vaciando = false; pintarPapelera(); abrirPanel("panelPapelera"); }
+function pintarPapelera() {
+  const l = E.papelera || [], b = $("btnPapelera");
+  b.style.display = l.length ? "block" : "none"; b.textContent = "Papelera (" + l.length + ")";
+  const quedan = f => Math.max(1, PAPELERA_DIAS - Math.round((new Date(hoy() + "T12:00") - new Date(f + "T12:00")) / 864e5));
+  $("paCuerpo").innerHTML = l.length ? '<p class="dim">Lo que borras del gimnasio se guarda ' + PAPELERA_DIAS + ' días.</p>' + l.map((q, i) => {
+    const n = q.t === "e" ? q.d.reg.length : q.ej.length, k = quedan(q.f);
+    return '<div class="papel"><div><b>' + (q.t === "e" ? nombreEj(q.d) : esc(q.d.nombre)) + '</b><div class="dim">' + (q.t === "e" ? "Ejercicio · " + n + (n === 1 ? " serie" : " series") : "Carpeta · " + n + (n === 1 ? " ejercicio" : " ejercicios")) +
+      ' · ' + (k === 1 ? "queda 1 día" : "quedan " + k + " días") + '</div></div><button class="btn" onclick="restaurar(' + i + ')">Restaurar</button></div>'; }).reverse().join("") +
+    '<button class="btn sec" style="margin-top:14px" onclick="vaciarPapelera()">' + (vaciando ? "Pulsa otra vez: no se podrá recuperar" : "Vaciar papelera") + '</button>' : '<p class="dim">La papelera está vacía.</p>';
+}
+/* ============ Temporizador ============
+   Tres modos: descanso (cuenta atrás), ejercicio (series de tiempo con descansos, para plancha y similares) y cronómetro.
+   Se calcula con la hora de fin, así que no se desvía si el móvil frena la página. Se guarda solo en este dispositivo. */
+const TM_KEY = "sistema-temporizador", TM_AVISO = 5;
+const TM_LIM = { d: [5, 900, 15], t: [5, 900, 5], r: [0, 600, 5], n: [1, 20, 1] };
+let TM = { modo: "d", d: 90, t: 45, r: 30, n: 3, auto: false, run: null }, tmInt = 0, tmListo = "", tmUlt = -1, tmBloqueo = null;
+const mmss = x => Math.floor(x / 60) + ":" + String(x % 60).padStart(2, "0");
+(function () {
+  try {
+    const g = JSON.parse(localStorage.getItem(TM_KEY)); if (!g || typeof g !== "object") return;
+    if (["d", "e", "c"].includes(g.modo)) TM.modo = g.modo; TM.auto = !!g.auto;
+    Object.keys(TM_LIM).forEach(k => TM[k] = limitar(g[k], TM_LIM[k][0], TM_LIM[k][1], TM[k]));
+    const q = g.run;
+    if (q && q.crono && q.ini > 0) TM.run = { crono: true, on: !!q.on, ini: +q.ini, acum: Math.max(0, +q.acum || 0) };
+    else if (q && Array.isArray(q.fases) && q.fases[q.i] && q.fases.every(f => Array.isArray(f) && ["prep", "trabajo", "descanso"].includes(f[0]) && f[1] > 0)) TM.run = { fases: q.fases, i: q.i, on: !!q.on, fin: +q.fin || 0, resto: +q.resto || 0, extra: Math.max(0, +q.extra || 0) };
+  } catch (e) {}
+})();
+function tmGuardar() { try { localStorage.setItem(TM_KEY, JSON.stringify(TM)); } catch (e) {} }
+function tmAudio() { if (!E.sonido) return; try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state !== "running") ac.resume(); } catch (e) {} }      // se activa con un toque: el móvil no deja sonar sin él
+function pitido(notas, vibra) {
+  vib(vibra); if (!E.sonido || !ac) return;
+  try { notas.forEach(([f, ini, dur]) => { const o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + ini;
+    o.type = "square"; o.frequency.value = f; g.gain.setValueAtTime(0.14, t); g.gain.setValueAtTime(0.14, t + dur * .7); g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+    o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + dur + .02); }); } catch (e) {}
+}
+async function tmPantalla() {                         // mantiene la pantalla encendida mientras corre (si el móvil lo permite)
+  try {
+    const quiero = !!(TM.run && TM.run.on) && !document.hidden;
+    if (quiero && !tmBloqueo && navigator.wakeLock) {
+      const w = await navigator.wakeLock.request("screen"); w.addEventListener("release", () => { if (tmBloqueo === w) tmBloqueo = null; });
+      if (tmBloqueo || !(TM.run && TM.run.on)) w.release(); else tmBloqueo = w;
+    } else if (!quiero && tmBloqueo) { const w = tmBloqueo; tmBloqueo = null; w.release(); }
+  } catch (e) {}
+}
+function tmReloj() { clearInterval(tmInt); tmInt = TM.run && TM.run.on ? setInterval(tmTic, 200) : 0; tmPantalla(); }
+function tmCambio() { tmUlt = -1; tmGuardar(); tmReloj(); pintarTimer(); }
+function abrirTimer() { tmTic(); pintarTimer(); abrirPanel("panelTimer"); }
+function tmModo(m) { TM.modo = m; tmListo = ""; tmCambio(); }
+function tmPon(k, v) { TM[k] = limitar(v, TM_LIM[k][0], TM_LIM[k][1], TM[k]); tmListo = ""; tmGuardar(); pintarTimer(); }
+function tmAuto(v) { TM.auto = v; tmGuardar(); }
+function tmEmpezar(modo) {
+  tmAudio(); tmListo = ""; const m = modo || TM.modo, t = Date.now();
+  if (m === "c") TM.run = { crono: true, on: true, ini: t, acum: 0 };
+  else {
+    const f = []; if (m === "d") f.push(["descanso", TM.d]);
+    else { f.push(["prep", TM_AVISO]); for (let i = 0; i < TM.n; i++) { f.push(["trabajo", TM.t]); if (i < TM.n - 1 && TM.r > 0) f.push(["descanso", TM.r]); } }
+    TM.run = { fases: f, i: 0, on: true, fin: t + f[0][1] * 1000, resto: 0, extra: 0 };
+  }
+  tmCambio();
+}
+function tmPausa() {
+  const q = TM.run; if (!q) return; tmAudio(); tmTic(); if (TM.run !== q) return; const t = Date.now();
+  if (q.crono) { if (q.on) q.acum += t - q.ini; else q.ini = t; }
+  else if (q.on) q.resto = Math.max(0, q.fin - t); else q.fin = t + q.resto;
+  q.on = !q.on; tmCambio();
+}
+function tmParar() { TM.run = null; tmListo = ""; tmCambio(); }
+function tmMas(s) {                                   // alarga o acorta la cuenta en marcha
+  const q = TM.run; if (!q || q.crono) return;
+  q.extra = Math.max(0, (q.extra || 0) + s); if (q.on) q.fin += s * 1000; else q.resto = Math.max(0, q.resto + s * 1000);
+  tmUlt = -1; tmGuardar(); tmTic();
+}
+const tmMs = q => q.crono ? q.acum + (q.on ? Date.now() - q.ini : 0) : Math.max(0, q.on ? q.fin - Date.now() : q.resto);
+function tmTic() {
+  const q = TM.run; if (!q) return;
+  if (!q.crono && q.on && Date.now() >= q.fin) {
+    const tarde = Date.now() - q.fin > 3000;          // el móvil tenía la app parada: se pone al día sin pitar todo lo atrasado
+    while (q.i < q.fases.length && Date.now() >= q.fin) { q.i++; q.extra = 0; if (q.i < q.fases.length) q.fin += q.fases[q.i][1] * 1000; }
+    if (q.i >= q.fases.length) {
+      const solo = q.fases.length === 1; TM.run = null; tmListo = solo ? "Descanso terminado" : "Ejercicio completado";
+      pitido([[880, 0, .18], [880, .26, .18], [1320, .52, .5]], [250, 100, 250, 100, 400]);
+      if (document.hidden) notificar("[Sistema] " + tmListo, solo ? "A por la siguiente serie." : "Buen trabajo.");
+      else if (!$("panelTimer").classList.contains("on")) aviso("[Sistema] " + tmListo + (solo ? ": a por la siguiente serie" : ""), 5000);
+      return tmCambio();
+    }
+    if (!tarde) pitido(q.fases[q.i][0] === "trabajo" ? [[1180, 0, .45]] : [[620, 0, .2], [470, .22, .35]], [200]);
+    return tmCambio();
+  }
+  const s = q.crono ? Math.floor(tmMs(q) / 1000) : Math.ceil(tmMs(q) / 1000);
+  if (s !== tmUlt) { if (!q.crono && q.on && tmUlt > 0 && s <= 3 && s > 0) pitido([[740, 0, .1]], 40); tmUlt = s; }
+  tmNumeros(s);
+}
+const TM_NOM = { prep: "Prepárate", trabajo: "Aguanta", descanso: "Descanso" };
+function tmNumeros(s) {                               // solo cambia los números: no repinta el resto de la app
+  const q = TM.run, t = mmss(s), f = q && !q.crono ? q.fases[q.i] : null;
+  $("tmPillT").textContent = t;
+  if ($("tmNum")) { $("tmNum").textContent = t; const L = 2 * Math.PI * 92; $("tmArco").style.strokeDashoffset = f ? L * (1 - Math.min(1, tmMs(q) / ((f[1] + (q.extra || 0)) * 1000))) : q && q.crono ? L * (1 - (tmMs(q) / 1000 % 60) / 60) : 0; }
+}
+function pintarTimer() {
+  const q = TM.run, f = q && !q.crono ? q.fases[q.i] : null, modo = q ? (q.crono ? "c" : q.fases.length === 1 ? "d" : "e") : TM.modo;
+  const nombre = q ? (q.on ? "" : "En pausa · ") + (f ? TM_NOM[f[0]] : "Cronómetro") : tmListo || { d: "Descanso", e: "Ejercicio", c: "Cronómetro" }[modo];
+  const tot = f ? q.fases.filter(x => x[0] === "trabajo").length : 0, va = f ? q.fases.slice(0, q.i + 1).filter(x => x[0] === "trabajo").length : 0;
+  const nota = f && tot ? (f[0] === "trabajo" ? "Serie " + va + " de " + tot : "Siguiente: serie " + (va + 1) + " de " + tot) : !q && modo === "e" ? TM.n + (TM.n === 1 ? " serie" : " series") : "";
+  const paso = (k, n, tx) => { const st = TM_LIM[k][2]; return '<div class="tmFila"><span>' + n + '</span><span class="tmPaso"><button onclick="tmPon(\'' + k + '\',' + (TM[k] - st) + ')" aria-label="Menos: ' + n + '">−</button><b>' + tx + '</b><button onclick="tmPon(\'' + k + '\',' + (TM[k] + st) + ')" aria-label="Más: ' + n + '">+</button></span></div>'; };
+  const ajustes = q ? "" : modo === "d" ? '<div class="tmRap">' + [30, 60, 90, 120, 180].map(x => '<button class="btn sec' + (TM.d === x ? " on" : "") + '" onclick="tmPon(\'d\',' + x + ')">' + mmss(x) + '</button>').join("") + '</div>' + paso("d", "Descanso", mmss(TM.d))
+    : modo === "e" ? paso("t", "Tiempo por serie", mmss(TM.t)) + paso("n", "Series", TM.n) + paso("r", "Descanso", TM.r ? mmss(TM.r) : "No") : "";
+  const bots = !q ? '<button class="btn" onclick="tmEmpezar()">Empezar</button>'
+    : '<button class="btn sec" onclick="tmParar()">' + (q.crono ? "A cero" : "Cancelar") + '</button>' + (f && f[0] === "descanso" ? '<button class="btn sec" onclick="tmMas(15)" aria-label="Sumar 15 segundos">+15 s</button>' : "") + '<button class="btn" onclick="tmPausa()">' + (q.on ? "Pausar" : "Seguir") + '</button>';
+  $("tmCuerpo").innerHTML = (q ? "" : '<div class="tmModos">' + [["d", "Descanso"], ["e", "Ejercicio"], ["c", "Cronómetro"]].map(([k, n]) => '<button class="btn sec' + (modo === k ? " on" : "") + '" aria-pressed="' + (modo === k) + '" onclick="tmModo(\'' + k + '\')">' + n + '</button>').join("") + '</div>') +
+    '<div class="tmAro' + (f && f[0] === "trabajo" ? " trabajo" : "") + '"><svg viewBox="0 0 200 200" aria-hidden="true"><circle cx="100" cy="100" r="92" fill="none" stroke="var(--line)" stroke-opacity=".3" stroke-width="7"/><circle id="tmArco" cx="100" cy="100" r="92" fill="none" style="stroke:var(--glow)" stroke-width="7" stroke-linecap="round" stroke-dasharray="' + 2 * Math.PI * 92 + '"/></svg><div><span>' + nombre + '</span><b id="tmNum" role="timer"></b><small>' + nota + '</small></div></div>' +
+    ajustes + '<div class="tmBots">' + bots + '</div>' +
+    (modo === "d" && !q ? '<label class="tmAuto"><input type="checkbox"' + (TM.auto ? " checked" : "") + ' onchange="tmAuto(this.checked)"><span>Empezar el descanso solo al registrar una serie</span></label>' : "");
+  $("tmPill").className = q ? "on" + (f && f[0] === "trabajo" ? " trabajo" : "") : ""; $("tmPillN").textContent = nombre;
+  tmNumeros(q ? (q.crono ? Math.floor(tmMs(q) / 1000) : Math.ceil(tmMs(q) / 1000)) : modo === "d" ? TM.d : modo === "e" ? TM.t : 0);
+}
+function descansoAuto() { if (TM.auto && !(TM.run && (TM.run.crono || TM.run.fases.length > 1))) tmEmpezar("d"); }
 function registrar(id) {
   const ej = E.gym.find(e => e.id === id);
   if (anotarSerie(ej, parseFloat($("kg" + id).value.replace(",", ".")), parseInt($("rep" + id).value, 10), leerX(ej, "xk" + id + "_", "xr" + id + "_"))) guardar();
@@ -1002,6 +1208,7 @@ function anotarSerie(ej, kg, rep, x) {
     E.prs++; E.stats.Fuerza++; sonido("ok"); ganarXP(PR_XP);
     aviso("[Sistema] Nuevo récord en " + ej.nombre + ": +" + PR_XP + " XP, Fuerza +1");
   } else aviso("[Sistema] Serie " + ej.reg.filter(r => r.f === hoy()).length + " registrada: " + kg + " kg × " + rep + (np ? xTxt(ej, x) : "") + nota, nota ? 6000 : undefined);
+  descansoAuto();
   return true;
 }
 /* Plan de un ejercicio: «3 series × 4 reps con 100 kg» se divide en series que puedes ajustar una a una y marcar con ✓ al hacerlas.
@@ -1393,7 +1600,7 @@ function pintarFisico() {
 }
 function pintarGym() {
   if (gAbierta && !E.carpetas.some(c => c.id === gAbierta)) gAbierta = null;
-  pintarFisico();
+  pintarFisico(); pintarPapelera();
   const fuera = gAbierta === null;
   $("gLista").style.display = fuera ? "block" : "none";
   $("gDentro").style.display = fuera ? "none" : "block";
@@ -1781,6 +1988,8 @@ const TUTO = [
     "<li>Pulsa <b>Ver progreso</b> para ver una gráfica de barras con tu peso máximo o tu volumen de cada día, y tus últimas sesiones.</li>" +
     "<li>Si superas tu récord de días anteriores ganas +" + PR_XP + " XP y Fuerza +1 (una vez al día por ejercicio y máximo " + PR_MAX_DIA + " al día). Un día solo cuenta como entrenado con " + SERIES_DIA_MIN + " series o más.</li>" +
     "<li>Usa el desplegable de cada ejercicio para <b>moverlo</b> a otra carpeta. Si borras una carpeta, sus ejercicios pasan a «Sin carpeta» y no pierdes nada.</li>" +
+    "<li><b>Temporizador</b>: descansos, ejercicios por tiempo como la plancha (con sus series) y cronómetro. Sigue contando aunque cambies de pestaña.</li>" +
+    "<li><b>Papelera</b>: si borras una carpeta o un ejercicio sin querer, pulsa «Deshacer» o restáuralo desde la papelera (guarda lo borrado " + PAPELERA_DIAS + " días).</li>" +
     "<li>Vuelve a la lista con «‹ Carpetas» o pulsando otra vez Gimnasio.</li></ul>"],
   ["Pestaña Ajustes",
     "<ul><li>Cambia tu <b>nombre</b>, el sonido y la vibración, y la apariencia (clara u oscura).</li>" +
@@ -1858,6 +2067,8 @@ pintar();
 Promise.race([sincronizarReloj(), new Promise(r => setTimeout(r, 3200))]).then(() => { relojListo = true; revisarDia(); cupoHoy(); pintar(); avisarAjustes(); revisarSemana(); revisarRecordatorio(); if (E.aviso.on) segundoPlano(true); guardarCfgAviso(); });
 document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizarReloj().then(vigilar); });
 setInterval(vigilar, 60000);
+pintarTimer(); tmTic(); tmReloj();
+document.addEventListener("visibilitychange", () => { tmTic(); tmPantalla(); });
 
 /* Pantalla de inicio: al pulsar Comenzar se pliega la ventana y se abre la de la estatua; después (o al tocarla) se entra en la app.
    El mensaje inicial y el tutorial salen después, solo la primera vez */
