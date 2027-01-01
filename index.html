@@ -303,11 +303,10 @@ body:not([data-anim="off"]) .sysScreen.on .sysBack{animation:velo .25s ease-out}
 body:not([data-anim="off"]) .sysScreen.sale .sysBack{animation:velo .22s ease-in reverse forwards}
 body:not([data-anim="off"]) #panelInfo.on .sysBox{animation:holo .42s cubic-bezier(.2,.8,.2,1)}
 body:not([data-anim="off"]) #panelInfo.sale .sysBox{animation:holoOut .2s ease-in forwards}
-body[data-modo="claro"] .sysBox{background:linear-gradient(158deg,#fff,transparent 40%),color-mix(in srgb,var(--panel) 98%,transparent)}      /* en claro las ventanas emergentes son opacas para que se lean */
 /* Temporizador del gimnasio */
 .gTimer{display:flex;align-items:center;gap:14px;width:100%;text-align:left;font:inherit;color:var(--text);cursor:pointer}
 .gTimer svg{flex:none}.gTimer b{display:block;font-size:18px;letter-spacing:1px}.gTimer .flecha{margin-left:auto;color:var(--glow);font-size:26px}
-#panelTimer .sysBox,#panelPapelera .sysBox{text-align:center;padding:16px 18px 18px;max-height:calc(100dvh - 40px)}
+#panelTimer .sysBox,#panelPapelera .sysBox{text-align:center}
 .tmModos{display:flex;gap:6px;margin:10px 0 4px}.tmModos .btn{margin:0;flex:1 1 auto;width:auto;min-width:0;padding:10px 2px;font-size:clamp(12px,3.7vw,15px);letter-spacing:0;min-height:44px}.tmModos .btn.on{background:var(--line);color:#fff}
 .tmAro{position:relative;width:min(230px,58vw,34dvh);min-width:150px;aspect-ratio:1;margin:12px auto 10px}.tmAro svg{width:100%;height:100%;transform:rotate(-90deg);display:block}
 .tmAro div{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
@@ -328,6 +327,52 @@ body.conDeshacer #tmPill{bottom:calc(env(safe-area-inset-bottom,0px) + 142px)}
 body:not([data-anim="off"]) #panelTimer.on .sysBox,body:not([data-anim="off"]) #panelPapelera.on .sysBox{animation:holo .42s cubic-bezier(.2,.8,.2,1)}
 body:not([data-anim="off"]) #panelTimer.sale .sysBox,body:not([data-anim="off"]) #panelPapelera.sale .sysBox{animation:holoOut .2s ease-in forwards}
 @media (prefers-reduced-motion:reduce){#panelStats .sysPanel,#panelInfo .sysBox,#panelTimer .sysBox,#panelPapelera .sysBox,.sysBack,.bdg{animation:none!important}}
+
+/* ============ v31: ventanas del Sistema con rieles de energía ============
+   Diseño propio dibujado con máscaras SVG: toma los colores del tema (azul, violeta o dorado) y no usa filtros de desenfoque.
+   Ventana normal: borde fino. Ventana principal: rieles arriba y abajo. Ventana emergente: rieles grandes, marco interior y botones de contorno. */
+:root{--rielA:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'%3E%3Cpath d='M0 3H400V9H312l-7 4H95l-7-4H0Z' fill-opacity='.8'/%3E%3Cpath d='M0 5h400v1.6H0Z'/%3E%3Cpath d='M0 13H80l8 5h62M400 13h-80l-8 5h-62' fill='none' stroke='%23000' stroke-opacity='.45' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M97 7L110 15.2L119 11.5L126 6.2L136 7.9L143 13.8L157 11.7L164 9.5L180 17.0L192 0.5L198 18.7L213 7.1L220 11.5L229 9.7' fill='none' stroke='%23000' stroke-opacity='0.71' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M102 7L116 4.2L127 2.4L139 2.8L152 0.5L162 11.2L170 12.8L177 18.2L186 2.0L197 8.2L209 15.0L216 11.5L226 14.2' fill='none' stroke='%23000' stroke-opacity='0.88' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M79 7L94 5.2L103 5.1L115 0.5L126 16.4L136 0.5L149 17.4L162 11.8L177 10.3L187 3.2L200 15.2L208 9.0L215 18.4L222 12.0L231 0.5L237 16.3L248 0.5' fill='none' stroke='%23000' stroke-opacity='0.82' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M99 7L108 3.9L123 11.6L131 7.0L139 8.8L151 15.4L160 14.8L170 8.2L181 17.5L192 5.1L205 7.0L220 6.1L233 16.2L243 0.5' fill='none' stroke='%23000' stroke-opacity='0.63' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M91 7L99 15.0L106 7.3L118 14.7L129 13.0L145 6.1L153 6.4L162 0.5L174 0.5L185 13.6L201 13.0L212 6.6L225 11.4L239 0.5' fill='none' stroke='%23000' stroke-opacity='0.68' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M72 7L79 9.3L91 15.9L107 9.3L121 6.3L131 3.2L139 9.1L152 0.5L162 10.0L178 19.7L192 12.1L205 0.5L214 1.9L220 7.3L226 7.1L239 12.9L255 0.5' fill='none' stroke='%23000' stroke-opacity='0.89' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M107 7L117 13.0L127 0.5L139 10.1L145 13.0L157 4.8L172 12.7L185 12.4L193 13.3L205 3.5L212 17.8L223 4.5L236 11.3' fill='none' stroke='%23000' stroke-opacity='0.90' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M122 3.7h15V10.7h-8Z' fill-opacity='0.99'/%3E%3Cpath d='M177 2.1h12V10.7h-4Z' fill-opacity='0.99'/%3E%3Cpath d='M176 2.6h17V12.2h-8Z' fill-opacity='0.91'/%3E%3Cpath d='M128 1.8h9V11.2h-7Z' fill-opacity='0.63'/%3E%3Cpath d='M151 1.4h17V11.8h-6Z' fill-opacity='0.79'/%3E%3Cpath d='M204 2.3h17V12.5h-7Z' fill-opacity='0.76'/%3E%3C/svg%3E");--rielB:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 24' preserveAspectRatio='none'%3E%3Cpath d='M0 3H400V9H312l-7 4H95l-7-4H0Z' fill-opacity='.8'/%3E%3Cpath d='M0 5h400v1.6H0Z'/%3E%3Cpath d='M0 13H80l8 5h62M400 13h-80l-8 5h-62' fill='none' stroke='%23000' stroke-opacity='.45' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M183 7L196 3.5L210 8.6L224 0.5L232 7.4L238 2.1L245 14.2L259 8.5L265 12.7L281 7.1L293 0.5L300 4.4L307 14.7L322 5.4L337 10.8' fill='none' stroke='%23000' stroke-opacity='0.51' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M172 7L181 3.8L188 8.4L202 9.1L210 19.3L226 16.6L240 1.3L252 7.6L262 4.7L277 12.5L291 22.0L302 3.3L311 13.3L327 6.9' fill='none' stroke='%23000' stroke-opacity='0.49' stroke-width='1.4' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M161 7L167 9.0L174 1.6L186 3.4L195 11.2L208 7.6L220 10.9L234 2.9L249 8.1L264 11.9L272 4.5L278 9.7L289 5.4L305 4.0L312 7.9L322 6.9L333 0.5L341 0.5' fill='none' stroke='%23000' stroke-opacity='0.70' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M158 7L169 9.1L177 6.2L186 4.5L193 9.9L202 23.0L216 0.5L226 7.8L238 23.0L251 12.4L265 8.8L279 14.5L290 2.0L301 11.3L313 3.5L321 8.1L334 7.1' fill='none' stroke='%23000' stroke-opacity='0.88' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M179 7L188 14.5L201 6.1L214 9.4L222 4.7L232 11.6L246 16.6L252 11.9L261 11.6L277 0.5L289 16.2L297 10.7L310 4.6L324 1.9' fill='none' stroke='%23000' stroke-opacity='0.79' stroke-width='0.8' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M158 7L169 3.3L176 8.4L189 4.0L197 6.1L204 2.7L214 2.9L223 21.0L234 0.5L241 3.2L253 0.5L268 7.5L277 5.5L289 0.5L296 15.1L305 0.5' fill='none' stroke='%23000' stroke-opacity='0.59' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M186 7L192 12.3L203 0.5L215 17.3L226 9.2L237 2.9L245 12.2L251 3.5L265 10.0L279 6.8L287 0.9L297 0.5L313 8.8' fill='none' stroke='%23000' stroke-opacity='0.49' stroke-width='1' vector-effect='non-scaling-stroke'/%3E%3Cpath d='M204 2.1h13V11.1h-6Z' fill-opacity='0.82'/%3E%3Cpath d='M253 3.2h13V14.1h-5Z' fill-opacity='0.74'/%3E%3Cpath d='M240 1.9h10V12.6h-8Z' fill-opacity='0.95'/%3E%3Cpath d='M203 1.6h16V13.6h-4Z' fill-opacity='0.59'/%3E%3Cpath d='M242 2.9h10V13.7h-9Z' fill-opacity='1.00'/%3E%3Cpath d='M203 2.3h14V11.9h-7Z' fill-opacity='0.59'/%3E%3C/svg%3E");--rielF:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 10' preserveAspectRatio='none'%3E%3Cpath d='M0 0H400V1.5H270l-5 3.5H135l-5-3.5H0Z'/%3E%3Cpath d='M168 7h64v1.5h-64Z' fill-opacity='.5'/%3E%3C/svg%3E")}
+.win{position:relative;border-radius:2px;border-color:color-mix(in srgb,var(--line) 55%,transparent);--rh:7px;--r1:var(--rielF);--r2:var(--rielF)}
+.win.prim,#nivelup .win,#penal .win,#conflicto .win,#semana .win,#tuto .win,.sysBox{--r1:var(--rielA);--r2:var(--rielB);outline:none;border-radius:2px;border-width:0 1px}
+.win.prim{--rh:20px;padding:28px 18px 26px}
+.win::before,.win.prim::before,#nivelup .win::before,#penal .win::before,#conflicto .win::before,#semana .win::before,#tuto .win::before{content:"";position:absolute;inset:0;z-index:2;opacity:1;pointer-events:none;
+  background:linear-gradient(90deg,var(--line),var(--glow) 24%,color-mix(in srgb,var(--glow) 35%,#fff) 42%,color-mix(in srgb,var(--glow) 35%,#fff) 60%,var(--glow) 78%,var(--line));
+  -webkit-mask:var(--r1) top/100% var(--rh) no-repeat,var(--r2) bottom/100% var(--rh) no-repeat;mask:var(--r1) top/100% var(--rh) no-repeat,var(--r2) bottom/100% var(--rh) no-repeat}
+body[data-modo="claro"] .pant .win::before{background:linear-gradient(90deg,var(--line),var(--glow))}
+.win.prim{box-shadow:0 -5px 20px -7px var(--glow),0 7px 20px -7px var(--glow),inset 0 18px 26px -20px var(--glow),inset 0 -18px 26px -20px var(--glow)}
+/* emergentes: siempre oscuras, también con la apariencia clara */
+#nivelup,#penal,#conflicto,#semana,#tuto,.sysScreen,#inicio{--bg:#03060e;--panel:#071022;--line:#2a5bd7;--glow:#4aa3ff;--text:#e6f1ff;--dim:#93a9d6;--ok:#38d9a9;--bad:#ff5d73;--brillo:#dce8ff;--sombra:#000b;--sombra-in:#0007;color:var(--text)}
+:is(#nivelup,#penal,#conflicto,#semana,#tuto,.sysScreen,#inicio):is([data-tema="violeta"] *){--line:#7a3cf0;--glow:#b57bff}
+:is(#nivelup,#penal,#conflicto,#semana,#tuto,.sysScreen,#inicio):is([data-tema="dorado"] *){--line:#c99a1d;--glow:#ffd45c}
+#penal#penal{--line:#a3163a;--glow:#ff5d73}
+#nivelup .win,#penal .win,#conflicto .win,#semana .win,#tuto .win,body .sysScreen .win.sysBox{--rh:26px;padding:44px 24px 40px;max-width:430px;width:100%;border:1px solid color-mix(in srgb,var(--line) 45%,transparent);border-width:0 1px;
+  background:repeating-linear-gradient(128deg,transparent 0 26px,color-mix(in srgb,var(--glow) 5%,transparent) 26px 27px,transparent 27px 38px,color-mix(in srgb,var(--glow) 3%,transparent) 38px 44px),radial-gradient(90% 60% at 50% 45%,color-mix(in srgb,var(--line) 20%,transparent),transparent 75%),color-mix(in srgb,var(--panel) 95%,transparent);
+  box-shadow:0 -8px 34px -8px var(--glow),0 10px 34px -8px var(--glow),inset 0 30px 34px -26px var(--glow),inset 0 -30px 34px -26px var(--glow)}
+#nivelup .win::after,#penal .win::after,#conflicto .win::after,#semana .win::after,#tuto .win::after,.sysBox::after{content:"";position:absolute;inset:31px 11px 28px;border:1px solid color-mix(in srgb,var(--brillo) 42%,transparent);pointer-events:none;z-index:1}
+#semana .win,#tuto .win,.sysScreen .sysBox{display:flex;flex-direction:column;overflow:hidden;max-height:calc(100dvh - 40px)}
+#seCuerpo,#tuTxt,#infoCuerpo,#tmCuerpo,#paCuerpo{flex:0 1 auto;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain}
+#semana .win>*,#tuto .win>*,.sysBox>*{flex-shrink:0}#semana .win>#seCuerpo,#tuto .win>#tuTxt,.sysBox>:is(#infoCuerpo,#tmCuerpo,#paCuerpo){flex-shrink:1}
+:is(#nivelup,#penal,#conflicto,#semana,#tuto,.sysBox) h2{justify-content:center;min-height:42px;margin:0 0 12px;padding:8px 10px;border:1px solid color-mix(in srgb,var(--brillo) 40%,transparent);color:#fff;font-size:16px;letter-spacing:2px;text-align:center;text-shadow:0 0 12px var(--glow),0 0 3px var(--glow);background:color-mix(in srgb,var(--bg) 55%,transparent)}
+:is(#nivelup,#penal,#conflicto,#semana,#tuto,.sysBox) h2::after{display:none}
+.sysBox .sysTop{align-items:stretch;gap:8px;margin-bottom:10px}.win.sysBox .sysTop h2{flex:1;margin:0!important}.sysBox .sysX{width:44px;height:auto;min-height:44px;border-radius:0;border-color:color-mix(in srgb,var(--brillo) 40%,transparent);color:#fff}
+:is(#nivelup,#penal,#conflicto,#semana,#tuto,.sysBox,#inicio) .btn{border-radius:1px;border:1px solid color-mix(in srgb,var(--brillo) 65%,transparent);color:#fff;text-shadow:0 0 10px var(--glow);background:color-mix(in srgb,var(--line) 34%,var(--bg));box-shadow:0 0 14px -3px var(--glow),inset 0 0 14px -5px var(--glow)}
+:is(#nivelup,#penal,#conflicto,#semana,#tuto,.sysBox,#inicio) .btn.sec{border-color:color-mix(in srgb,var(--brillo) 30%,transparent);color:var(--text);text-shadow:none;background:color-mix(in srgb,var(--bg) 70%,transparent);box-shadow:none}
+:is(#nivelup,#penal,#conflicto,#semana,#tuto,.sysBox) .btn.sec.on{color:#fff;border-color:var(--glow);background:var(--line)}
+#inicio .win.prim{--rh:26px;border-radius:2px}#inElegido{padding:44px 22px 40px!important}#inEstatua{padding:32px 12px 30px!important}#inicio .win.prim img{border-radius:0}
+.penL{display:block;margin:12px 0;color:var(--glow);font-weight:700;text-shadow:0 0 10px color-mix(in srgb,var(--glow) 60%,transparent)}.penL>span{display:block;overflow-wrap:anywhere}#penTxt b{color:var(--glow)}
+@keyframes rielLate{0%,100%{opacity:1}46%{opacity:.82}50%{opacity:1}54%{opacity:.75}60%{opacity:1}}
+body:not([data-anim="off"]) :is(#nivelup,#penal,#conflicto,#semana,#tuto) .win::before,body:not([data-anim="off"]) .sysBox::before{animation:rielLate 3.6s linear infinite}
+@media (prefers-reduced-motion:reduce){.win::before{animation:none!important}}
+#tuto #tuPaso{margin-bottom:6px;text-align:center}
+/* panel de Estadísticas: los mismos rieles, arriba y al final */
+.sysPanel::before,.sysPanel::after{content:"";display:block;height:24px;margin:-8px -16px 10px;background:linear-gradient(90deg,var(--line),var(--glow) 24%,color-mix(in srgb,var(--glow) 35%,#fff) 42%,color-mix(in srgb,var(--glow) 35%,#fff) 60%,var(--glow) 78%,var(--line));-webkit-mask:var(--rielA) center/100% 100% no-repeat;mask:var(--rielA) center/100% 100% no-repeat}
+.sysPanel::after{margin:16px -16px 0;-webkit-mask-image:var(--rielB);mask-image:var(--rielB)}
+@media (max-width:360px){.sysScreen.centro{padding:12px!important}body .sysScreen .win.sysBox{padding-left:20px;padding-right:20px}.tmPaso{gap:2px}.tmPaso b{min-width:46px;font-size:18px}.tmFila{gap:4px;font-size:16px}}
+/* misiones cerradas */
+#falladas h3{margin:14px 0 6px;font-size:14px;letter-spacing:2px;text-transform:uppercase;color:var(--bad)}
+.mision.fallada{border-color:color-mix(in srgb,var(--bad) 40%,transparent);border-left:3px solid var(--bad)}.fallada .chk{display:flex;align-items:center;justify-content:center;border-color:color-mix(in srgb,var(--bad) 60%,transparent);color:var(--bad);box-shadow:none;cursor:default}
+.fallada .tit{color:var(--dim);overflow-wrap:anywhere}.fallada>.xp{color:var(--bad);text-shadow:none}
+#cierre{margin-top:8px;font-size:14px}#cierre:empty{display:none}#cierre.poco{color:var(--bad);font-weight:700}
 </style>
 </head>
 <body>
@@ -422,8 +467,8 @@ body:not([data-anim="off"]) #panelTimer.sale .sysBox,body:not([data-anim="off"])
   </section>
 
   <section id="p-misiones" class="pant">
-    <div class="win lado prim"><svg class="fondo" viewBox="0 -40 200 240" aria-hidden="true"><defs><linearGradient id="gF" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".6" stop-color="#050914"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></linearGradient><linearGradient id="gL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".6" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></linearGradient></defs><g fill="url(#gF)" stroke="url(#gL)" stroke-width="1.5" stroke-linejoin="round"><path d="M80 96 L56 84 L52 58 L40 80 L18 66 L28 96 L8 118 L30 150 L34 200 L166 200 L170 150 L192 118 L172 96 L182 66 L160 80 L148 58 L144 84 L120 96 L100 128Z"/><path d="M100 6 L114 30 L134 8 L128 46 L138 72 L120 94 L100 122 L80 94 L62 72 L72 46 L66 8 L86 30Z"/></g><path d="M79 49 L98 59 L96 64 L78 55Z M121 49 L102 59 L104 64 L122 55Z" style="fill:var(--ojo);stroke:var(--ojo)" stroke-width="3.6" stroke-opacity=".13" stroke-linejoin="round"/><path d="M79 49 L98 59 L96 64 L78 55Z M121 49 L102 59 L104 64 L122 55Z" style="fill:var(--ojo);stroke:var(--ojo)" stroke-width="1.8" stroke-opacity=".3" stroke-linejoin="round"/><path d="M79 49 L98 59 L96 64 L78 55Z M121 49 L102 59 L104 64 L122 55Z" style="fill:var(--ojo);stroke:var(--ojo)" stroke-width=".3" stroke-opacity="1" stroke-linejoin="round"/><path d="M90 12 L74 -6 L58 -18 L44 -22 M110 12 L126 -6 L142 -18 L156 -22" fill="none" style="stroke:var(--glow)" stroke-opacity=".85" stroke-width="1.5"/></svg><h2>[Misión diaria: prepárate para ser fuerte]</h2><div id="lista"></div><div class="sub" id="diaria" style="margin:10px 0 0"></div>
-      <p class="dim" id="vacio" style="display:none">No hay misiones para hoy. Crea una abajo: empezará mañana.</p><div id="manana"></div></div>
+    <div class="win lado prim"><svg class="fondo" viewBox="0 -40 200 240" aria-hidden="true"><defs><linearGradient id="gF" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".6" stop-color="#050914"/><stop offset="1" stop-color="#050914" stop-opacity="0"/></linearGradient><linearGradient id="gL" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="200"><stop offset=".6" style="stop-color:var(--glow)"/><stop offset="1" style="stop-color:var(--glow);stop-opacity:0"/></linearGradient></defs><g fill="url(#gF)" stroke="url(#gL)" stroke-width="1.5" stroke-linejoin="round"><path d="M80 96 L56 84 L52 58 L40 80 L18 66 L28 96 L8 118 L30 150 L34 200 L166 200 L170 150 L192 118 L172 96 L182 66 L160 80 L148 58 L144 84 L120 96 L100 128Z"/><path d="M100 6 L114 30 L134 8 L128 46 L138 72 L120 94 L100 122 L80 94 L62 72 L72 46 L66 8 L86 30Z"/></g><path d="M79 49 L98 59 L96 64 L78 55Z M121 49 L102 59 L104 64 L122 55Z" style="fill:var(--ojo);stroke:var(--ojo)" stroke-width="3.6" stroke-opacity=".13" stroke-linejoin="round"/><path d="M79 49 L98 59 L96 64 L78 55Z M121 49 L102 59 L104 64 L122 55Z" style="fill:var(--ojo);stroke:var(--ojo)" stroke-width="1.8" stroke-opacity=".3" stroke-linejoin="round"/><path d="M79 49 L98 59 L96 64 L78 55Z M121 49 L102 59 L104 64 L122 55Z" style="fill:var(--ojo);stroke:var(--ojo)" stroke-width=".3" stroke-opacity="1" stroke-linejoin="round"/><path d="M90 12 L74 -6 L58 -18 L44 -22 M110 12 L126 -6 L142 -18 L156 -22" fill="none" style="stroke:var(--glow)" stroke-opacity=".85" stroke-width="1.5"/></svg><h2>[Misión diaria: prepárate para ser fuerte]</h2><div id="lista"></div><div class="sub" id="diaria" style="margin:10px 0 0"></div><div id="cierre" class="dim"></div>
+      <p class="dim" id="vacio" style="display:none">No hay misiones para hoy. Crea una abajo: empezará mañana.</p><div id="manana"></div><div id="falladas"></div></div>
     <div class="win"><h2 id="formTit">Nueva misión</h2>
       <input id="nTitulo" placeholder="Por ejemplo: correr 20 minutos" maxlength="60">
       <select id="nStat"></select>
@@ -514,6 +559,7 @@ const PUNTOS_DIARIA = 3;                              // puntos libres al comple
 /* Energía: cada misión cuesta esfuerzo y fallar te desgasta. A 0 quedas agotado (XP a la mitad). La misión diaria la recupera por completo */
 const ENERGIA_BASE = 100, ENERGIA_POR_VIT = 10;       // máximo = base + 10 por cada punto de Vitalidad por encima de 1
 const COSTE_ENERGIA = { "fácil": 5, "media": 10, "difícil": 20, "épica": 40 };   // energía que gasta cada misión
+const FALLADAS_MAX = 20;                              // misiones falladas que se muestran, como mucho
 const ENERGIA_PENAL = 15;                             // energía que pierdes por cada misión no cumplida
 const XP_AGOTADO = 0.5;                               // multiplicador de XP cuando la energía está a 0
 const PR_XP = 15;                                    // XP por batir un récord personal
@@ -740,6 +786,7 @@ function sanear() {
     if (FECHA_RE.test(m.desde)) o.desde = m.desde;
     return o;
   });
+  E.falladas = (Array.isArray(E.falladas) ? E.falladas : []).filter(q => q && FECHA_RE.test(q.f)).slice(-FALLADAS_MAX).map(q => ({ f: q.f, titulo: txt(q.titulo, 60).trim() || "Misión", dif: XP_DIF[q.dif] ? q.dif : "media" }));
   const cu = new Set();
   E.carpetas = (Array.isArray(E.carpetas) ? E.carpetas : []).filter(c => c && typeof c === "object").slice(0, 60).map((c, i) => {
     let id = limitar(c.id, 1, 9e15, Date.now() + i); while (cu.has(id) || id === 0) id++; cu.add(id); return { id, nombre: txt(c.nombre, 40) || "Carpeta" };
@@ -836,7 +883,9 @@ function ganarXP(cant) {
 /* Si la app se queda abierta toda la noche, al volver se cierra el día de ayer antes de aceptar nada */
 function chequear() { if (relojListo && E.ultimoDia !== hoy()) revisarDia(); }
 function alternar(id) {
-  chequear();
+  const dia = E.ultimoDia; chequear();
+  if (E.ultimoDia !== dia) return aviso("[Sistema] Ha empezado un nuevo día: las misiones de ayer ya están cerradas", 5000);      // el toque era para la lista de ayer: no debe completar la de hoy
+  if (!relojListo && dia !== hoy()) return aviso("[Sistema] Comprobando la fecha: inténtalo en unos segundos", 3000);
   const m = E.misiones.find(x => x.id === id);
   if (!m || !activaEnFecha(m, ahora())) return aviso("[Sistema] Esa misión no está activa hoy");
   if (m.hecha) return aviso("[Sistema] Esa misión ya está completada");   // como en la serie, lo hecho no se deshace
@@ -871,22 +920,24 @@ function revisarDiaria() {
 function revisarDia() {
   if (E.ultimoDia === hoy()) return;
   if (E.ultimoDia > hoy()) return;                      // el reloj ha retrocedido: no se reinicia el día (evita repetir misiones cambiando la fecha)
-  const fin = deStr(hoy()); let dia = deStr(E.ultimoDia), falladas = 0, xpPerdida = 0, primero = true, racha = E.racha;
+  const fin = deStr(hoy()); let dia = deStr(E.ultimoDia), falladas = 0, xpPerdida = 0, cerradas = [], primero = true, racha = E.racha;
   for (; dia < fin; dia.setDate(dia.getDate() + 1)) {
     const prog = E.misiones.filter(m => activaEnFecha(m, dia));
     const sinHacer = prog.filter(m => !(primero && m.hecha));     // el primer día cuenta lo que sí hiciste
     const abandonado = primero && E.abandono === E.ultimoDia;     // si borraste una misión pendiente ese día, no cuenta como día cumplido
-    falladas += sinHacer.length;
+    falladas += sinHacer.length; sinHacer.forEach(m => cerradas.push({ f: fecha(dia), titulo: m.titulo, dif: m.dif }));
     xpPerdida += sinHacer.reduce((a, m) => a + (PENAL_DIF[m.dif] || 25), 0);   // cuanto más difícil, más pierdes
     if (sinHacer.length || abandonado) racha = 0;
     else if (prog.length || (primero && E.cumplido === E.ultimoDia)) { racha++; E.mejorRacha = Math.max(E.mejorRacha, racha); }   // los días sin misiones programadas no suman racha
     primero = false;
   }
-  E.racha = racha;
+  E.racha = racha; E.falladas = cerradas.slice(-FALLADAS_MAX);      // se ven hoy en Misiones, cerradas: ya no se pueden completar
   if (falladas > 0) {
     E.xp = Math.max(0, E.xp - xpPerdida); sube(hd(), "perd", xpPerdida, 1e6);
     E.energia = Math.max(0, E.energia - falladas * ENERGIA_PENAL);
-    $("penTxt").textContent = "No completaste la misión diaria (" + falladas + " sin cumplir). Penalización: -" + xpPerdida + " XP y -" + falladas * ENERGIA_PENAL + " de energía.";
+    const vis = cerradas.slice(-5), mas = cerradas.length - vis.length;
+    $("penTxt").innerHTML = (falladas === 1 ? "Se acabó el día y esta misión quedó sin completar. Ya no se puede recuperar:" : "Se acabó el día y estas misiones quedaron sin completar. Ya no se pueden recuperar:") +
+      '<span class="penL">' + vis.map(q => '<span>✕ ' + esc(q.titulo) + '</span>').join("") + (mas ? '<span>y ' + mas + ' más</span>' : "") + '</span>Penalización: <b>-' + xpPerdida + " XP</b> y <b>-" + falladas * ENERGIA_PENAL + " de energía</b>.";
     $("penal").classList.add("on");
     sonido("penal");
   }
@@ -1429,6 +1480,10 @@ function pintar() {
     '<span class="xp">+' + xpMision(m) + '</span>' +
     '<button class="del" onclick="editarMision(' + m.id + ')" aria-label="Editar misión">✎</button>' +
     '<button class="del" onclick="borrarMision(' + m.id + ')" aria-label="Borrar misión">×</button></div>').join("");
+  const ayer = sumaDias(hoy(), -1);
+  $("falladas").innerHTML = (E.falladas || []).length ? '<h3>Cerradas sin completar</h3>' + E.falladas.map(q =>
+    '<div class="mision fallada"><span class="chk" aria-hidden="true">✕</span><div class="tit">' + esc(q.titulo) + '<div class="dim">' + (q.f === ayer ? "Ayer" : "Día " + fCorta(q.f)) + ' · fallada</div></div><span class="xp">−' + PENAL_DIF[q.dif] + '</span></div>').join("") : "";
+  pintarCierre();
   $("vacio").style.display = hoyL.length ? "none" : "block";
   $("manana").innerHTML = futuras.length ? '<h3 style="margin:14px 0 6px;font-size:14px">Empiezan mañana</h3>' + futuras.map(m =>
     '<div class="mision"><div class="tit">' + esc(m.titulo) + '<div class="dim">' + esc(m.stat) + ' · ' + DIF_NOMBRE[m.dif] + '</div></div>' +
@@ -1438,6 +1493,12 @@ function pintar() {
     hoyL.length < MIN_MISIONES_DIARIA ? "Misión diaria: necesitas al menos " + MIN_MISIONES_DIARIA + " misiones hoy para cobrarla (tienes " + hoyL.length + ")" :
     E.abandono === hoy() ? "Misión diaria perdida: borraste una misión de hoy" :
     "Misión diaria: " + hoyL.filter(m => m.hecha).length + " de " + hoyL.length + " · completa todas para +" + PUNTOS_DIARIA + " puntos, energía total y una caja misteriosa";
+}
+function pintarCierre() {                             // cuánto queda para que se cierren las misiones de hoy
+  const n = misionesHoy().filter(m => !m.hecha).length, d = ahora(), min = Math.ceil((new Date(d.getFullYear(), d.getMonth(), d.getDate() + 1) - d) / 60000), h = Math.floor(min / 60);
+  $("cierre").textContent = n ? "Se cierran a medianoche: quedan " + (h ? h + " h " : "") + min % 60 + " min" : "";
+  $("cierre").classList.toggle("poco", min <= 120);
+  clearTimeout(pintarCierre.t); if (min <= 2) pintarCierre.t = setTimeout(vigilar, Math.max(500, min * 60000 - 59000));      // cerca de medianoche se revisa más a menudo
 }
 function pintarLogros() {
   const on = LOGROS.filter(l => E.logros[l[0]]), off = LOGROS.filter(l => !E.logros[l[0]]), eq = LOGROS.find(l => l[0] === E.titulo);
@@ -1920,7 +1981,7 @@ async function segundoPlano(on) {
     if (on) await reg.periodicSync.register("recordatorio", { minInterval: 6 * 3600 * 1000 }); else await reg.periodicSync.unregister("recordatorio");
   } catch (e) {}
 }
-function vigilar() { chequear(); revisarSemana(); revisarRecordatorio(); }
+function vigilar() { chequear(); pintarCierre(); revisarSemana(); revisarRecordatorio(); }
 
 /* Mensaje inicial: sale una sola vez, después de pulsar Comenzar (y antes del tutorial). Se puede volver a ver desde Ajustes */
 const GUION = [
@@ -1972,6 +2033,7 @@ const TUTO = [
     "<li>Crea las tuyas abajo: elige la estadística, la dificultad (fácil " + XP_DIF["fácil"] + ", normal " + XP_DIF.media + ", difícil " + XP_DIF["difícil"] + " y épica " + XP_DIF["épica"] + " XP) y los días de la semana. Tú eliges la dificultad y el Sistema decide la XP. Solo puedes tener " + MAX_EPICAS + " épicas a la vez y " + MAX_DIFICILES + " difíciles por día.</li>" +
     "<li>Edítalas con ✎ y bórralas con ×. Las misiones nuevas <b>empiezan mañana</b> (aparecen en «Empiezan mañana»). Una misión de hoy queda fijada: no puedes cambiar su dificultad ni sus días. Cuando la completas ya puedes borrarla y poner otra (empezará mañana); borrar una pendiente cuenta como fallarla. Máximo " + MAX_MISIONES_DIA + " misiones por día.</li>" +
     "<li><b>Misión diaria</b>: al completar todas las misiones de hoy (hacen falta al menos " + MIN_MISIONES_DIARIA + ") ganas +" + PUNTOS_DIARIA + " puntos para repartir, +" + BONO_DIARIA_XP + " XP, recuperas toda la energía y abres una caja misteriosa con un premio al azar. Una vez al día.</li>" +
+    "<li><b>A medianoche se cierran</b>: las misiones que no hayas completado quedan como falladas y ya no se pueden marcar. Las que se repiten vuelven a salir el día que les toque.</li>" +
     "<li><b>Racha</b>: con 3 días seguidos cumpliendo (los días sin misiones programadas no cuentan) tu XP se multiplica ×1.1, y con 7 días ×1.25.</li>" +
     "<li><b>Cuidado</b>: cada misión que no cumplas te quita al día siguiente la misma XP que te habría dado (fácil " + PENAL_DIF["fácil"] + ", normal " + PENAL_DIF.media + ", difícil " + PENAL_DIF["difícil"] + ", épica " + PENAL_DIF["épica"] + ") y tu racha vuelve a 0. Ponle a cada misión la dificultad real: inflarla es una apuesta.</li></ul>"],
   ["Pestaña Gimnasio: tu físico",
